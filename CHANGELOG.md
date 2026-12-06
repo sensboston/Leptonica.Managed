@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.2
 
 - TIFF output is now byte-identical to native Leptonica with libtiff for 1 bpp images without text (G4, G3, RLE,
   PackBits, LZW): the classic TIFF header is 8 bytes (it was written as 16 bytes, which left 8 zero bytes
