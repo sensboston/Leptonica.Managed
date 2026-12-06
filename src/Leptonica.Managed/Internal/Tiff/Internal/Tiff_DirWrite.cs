@@ -1476,36 +1476,26 @@ namespace BitMiracle.LibTiff.Classic
             int[] t = new int[2 * dir.tdir_count];
             for (int i = 0; i < dir.tdir_count; i++)
             {
-                int sign = 1;
-                float fv = v[i];
-                if (fv < 0)
+                double fv = v[i];
+                if (dir.tdir_type == TiffType.RATIONAL)
                 {
-                    if (dir.tdir_type == TiffType.RATIONAL)
+                    if (!(fv >= 0))
                     {
                         WarningExt(this, m_clientdata, m_name,
                             "\"{0}\": Information lost writing value ({1:G}) as (unsigned) RATIONAL",
                             FieldWithTag(dir.tdir_tag).Name, fv);
-                        fv = 0;
                     }
-                    else
-                    {
-                        fv = -fv;
-                        sign = -1;
-                    }
-                }
 
-                int den = 1;
-                if (fv > 0)
+                    doubleToRational(fv, out uint num, out uint den);
+                    t[2 * i + 0] = (int)num;
+                    t[2 * i + 1] = (int)den;
+                }
+                else
                 {
-                    while (fv < (1L << (31 - 3)) && den < (1L << (31 - 3)))
-                    {
-                        fv *= 1 << 3;
-                        den *= 1 << 3;
-                    }
+                    doubleToSrational(fv, out int num, out int den);
+                    t[2 * i + 0] = num;
+                    t[2 * i + 1] = den;
                 }
-
-                t[2 * i + 0] = (int)(sign * (fv + 0.5));
-                t[2 * i + 1] = den;
             }
 
             if (m_header.tiff_version == TIFF_BIGTIFF_VERSION && dir.tdir_count == 1)
@@ -1523,6 +1513,155 @@ namespace BitMiracle.LibTiff.Classic
                 return true;
             }
             return writeData(ref dir, t, 2 * dir.tdir_count);
+        }
+
+        // The conversion of a double to a rational number follows libtiff 4.x
+        // (ToRationalEuclideanGCD, DoubleToRational and DoubleToSrational of tif_dirwrite.c).
+        private static void toRationalEuclideanGCD(double value, bool useSignedRange, bool useSmallRange, out ulong num, out ulong denom)
+        {
+            ulong[] numSum = { 0, 1, 0 };
+            ulong[] denomSum = { 1, 0, 0 };
+            ulong nMax = useSmallRange ? (ulong)((2147483647L - 1) / 2) : (ulong)((9223372036854775807L - 1) / 2);
+            double fMax = (double)nMax;
+            ulong maxDenom = useSignedRange ? 2147483647UL : 0xFFFFFFFFUL;
+            ulong returnLimit = maxDenom;
+
+            ulong bigDenom = 1;
+            while (value != Math.Floor(value) && value < fMax && bigDenom < nMax)
+            {
+                bigDenom <<= 1;
+                value *= 2;
+            }
+
+            ulong bigNum = (ulong)value;
+            const int MaxIterations = 64;
+            for (int i = 0; i < MaxIterations; i++)
+            {
+                if (bigDenom == 0)
+                    break;
+
+                ulong val = bigNum / bigDenom;
+                ulong aux = bigNum;
+                bigNum = bigDenom;
+                bigDenom = aux % bigDenom;
+
+                aux = val;
+                if (denomSum[1] * val + denomSum[0] >= maxDenom)
+                {
+                    aux = (maxDenom - denomSum[0]) / denomSum[1];
+                    if (aux * 2 >= val || denomSum[1] >= maxDenom)
+                        i = MaxIterations + 1; // exit but execute the rest of the loop body
+                    else
+                        break;
+                }
+
+                numSum[2] = aux * numSum[1] + numSum[0];
+                numSum[0] = numSum[1];
+                numSum[1] = numSum[2];
+                denomSum[2] = aux * denomSum[1] + denomSum[0];
+                denomSum[0] = denomSum[1];
+                denomSum[1] = denomSum[2];
+            }
+
+            while (numSum[1] > returnLimit || denomSum[1] > returnLimit)
+            {
+                numSum[1] /= 2;
+                denomSum[1] /= 2;
+            }
+
+            num = numSum[1];
+            denom = denomSum[1];
+        }
+
+        private static void doubleToRational(double value, out uint num, out uint denom)
+        {
+            if (!(value >= 0))
+            {
+                num = denom = 0;
+                return;
+            }
+
+            if (value > 0xFFFFFFFFUL)
+            {
+                num = 0xFFFFFFFFU;
+                denom = 0;
+                return;
+            }
+
+            if (value == (uint)value)
+            {
+                num = (uint)value;
+                denom = 1;
+                return;
+            }
+
+            if (value < 1.0 / 0xFFFFFFFFUL)
+            {
+                num = 0;
+                denom = 0xFFFFFFFFU;
+                return;
+            }
+
+            toRationalEuclideanGCD(value, false, false, out ulong n1, out ulong d1);
+            toRationalEuclideanGCD(value, false, true, out ulong n2, out ulong d2);
+            double diff1 = Math.Abs(value - ((double)n1 / (double)d1));
+            double diff2 = Math.Abs(value - ((double)n2 / (double)d2));
+            if (diff1 < diff2)
+            {
+                num = (uint)n1;
+                denom = (uint)d1;
+            }
+            else
+            {
+                num = (uint)n2;
+                denom = (uint)d2;
+            }
+        }
+
+        private static void doubleToSrational(double value, out int num, out int denom)
+        {
+            int neg = 1;
+            if (value < 0)
+            {
+                neg = -1;
+                value = -value;
+            }
+
+            if (value > 0x7FFFFFFFL)
+            {
+                num = 0x7FFFFFFF;
+                denom = 0;
+                return;
+            }
+
+            if (value == (int)value)
+            {
+                num = (int)(neg * value);
+                denom = 1;
+                return;
+            }
+
+            if (value < 1.0 / 0x7FFFFFFFL)
+            {
+                num = 0;
+                denom = 0x7FFFFFFF;
+                return;
+            }
+
+            toRationalEuclideanGCD(value, true, false, out ulong n1, out ulong d1);
+            toRationalEuclideanGCD(value, true, true, out ulong n2, out ulong d2);
+            double diff1 = Math.Abs(value - ((double)n1 / (double)d1));
+            double diff2 = Math.Abs(value - ((double)n2 / (double)d2));
+            if (diff1 < diff2)
+            {
+                num = (int)(neg * (long)n1);
+                denom = (int)d1;
+            }
+            else
+            {
+                num = (int)(neg * (long)n2);
+                denom = (int)d2;
+            }
         }
 
         private bool writeFloatArray(ref TiffDirEntry dir, float[] v)

@@ -1352,24 +1352,23 @@ public sealed partial class Pix
             : Photometric.MINISWHITE;
         pminisblack = (photo == Photometric.MINISBLACK) ? 1 : 0;
 
-        int nstrips = tif.NumberOfStrips();
-        if (nstrips <= 0)
-            throw Lept.Fail(func, "no strips found in g4 tiff");
-
-        using MemoryStream rawOut = new MemoryStream();
-        for (int s = 0; s < nstrips; s++)
-        {
-            long stripSize = tif.RawStripSize(s);
-            if (stripSize < 0 || rawOut.Length + stripSize > MaxNumTiffBytes)
-                throw Lept.Fail(func, "g4 strip data too large");
-            byte[] stripBuf = new byte[(int)stripSize];
-            int nread = tif.ReadRawStrip(s, stripBuf, 0, (int)stripSize);
-            if (nread < 0)
-                throw Lept.Fail(func, "failed reading raw g4 strip");
-            rawOut.Write(stripBuf, 0, nread);
-        }
-
-        return rawOut.ToArray();
+        // Like leptonica: skip the 8-byte header and take the bytes up to the first
+        // directory. The directory offset is word aligned by libtiff, so an odd-sized
+        // strip is followed by one padding byte, which is part of the result.
+        byte[] inarray = File.ReadAllBytes(filein);
+        if (inarray.Length < 8)
+            throw Lept.Fail(func, "tiff header too short");
+        long diroff = (inarray[0] == 0x4d)
+            ? ((long)inarray[4] << 24) | ((long)inarray[5] << 16) | ((long)inarray[6] << 8) | inarray[7]
+            : ((long)inarray[7] << 24) | ((long)inarray[6] << 16) | ((long)inarray[5] << 8) | inarray[4];
+        long nbytes = diroff - 8;
+        if (nbytes > MaxNumTiffBytes)
+            throw Lept.Fail(func, "g4 strip data too large");
+        if (nbytes < 0 || diroff > inarray.Length)
+            throw Lept.Fail(func, "bad tiff directory offset");
+        byte[] data = new byte[nbytes];
+        Array.Copy(inarray, 8, data, 0, (int)nbytes);
+        return data;
     }
 
     /*--------------------------------------------------------------*

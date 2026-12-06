@@ -69,10 +69,9 @@ namespace BitMiracle.LibTiff.Classic
             }
             else
             {
+                // classic header: 8 bytes only, like libtiff (the first strip starts right after it)
                 if (res)
                     res = writeIntOK((int)header.tiff_diroff);
-              if (res)
-                res = writelongOK(0);
             }
             return res;
         }

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- TIFF output is now byte-identical to native Leptonica with libtiff for 1 bpp images without text (G4, G3, RLE,
+  PackBits, LZW): the classic TIFF header is 8 bytes (it was written as 16 bytes, which left 8 zero bytes
+  before the first strip), and the X and Y resolution rationals are computed like libtiff 4.x
+  (300 is stored as 300/1).
+- `Pix.ExtractG4DataFromFile` returns the bytes between the header and the directory, like
+  `extractG4DataFromFile`: for a strip of odd length this includes the padding byte, so the G4 data of
+  `GenerateCIData` and `GenerateCIDataForPdf` matches native Leptonica.
+
 ## 1.0.1
 
 - Faster JPEG decoding: a new baseline Huffman decoder, bit-exact with the previous one
