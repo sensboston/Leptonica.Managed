@@ -158,8 +158,8 @@ public class BmpIoTests
     [Fact]
     public void InvalidHeadersAndArgumentsThrow()
     {
-        Assert.Throws<ArgumentException>(() => Pix.ReadStreamBmp(null!));
-        Assert.Throws<ArgumentException>(() => Pix.WriteMemBmp(null!));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.ReadStreamBmp(null!));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.WriteMemBmp(null!));
         Assert.Throws<LeptonicaException>(() => Pix.ReadMemBmp(new byte[10]));
 
         byte[] badMagic = new byte[60];

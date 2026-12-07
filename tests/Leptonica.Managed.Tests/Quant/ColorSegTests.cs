@@ -86,8 +86,8 @@ public class ColorSegTests
     [Fact]
     public void Cluster_InvalidInput()
     {
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 8).ColorSegmentCluster(60, 10, 0));
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 8).ColorSegment(60, 10, 3, 4, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 8).ColorSegmentCluster(60, 10, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 8).ColorSegment(60, 10, 3, 4, 0));
     }
 
     [Fact]
@@ -120,8 +120,8 @@ public class ColorSegTests
         pixs.SetPixel(5, 5, 1);
         pixs.ColorSegmentClean(1, new int[256]);
         Assert.Equal(1u, Get(pixs, 5, 5));
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 8).ColorSegmentClean(3, new int[256]));
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 32).ColorSegmentClean(3, new int[256]));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 8).ColorSegmentClean(3, new int[256]));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 32).ColorSegmentClean(3, new int[256]));
     }
 
     [Fact]
@@ -134,7 +134,7 @@ public class ColorSegTests
         Assert.True(Pix.Equal(copy, pixd));
         pixd.ColorSegmentRemoveColors(pixs, 10);
         Assert.True(Pix.Equal(copy, pixd));
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 8).ColorSegmentRemoveColors(pixs, 2));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 8).ColorSegmentRemoveColors(pixs, 2));
     }
 
     [Fact]
@@ -162,8 +162,8 @@ public class ColorSegTests
         pixd.AssignToNearestColor(pixs, mask, 4, null);
         Assert.Equal(0u, Get(pixd, 5, 2));
         Assert.Equal(3u, Get(pixd, 6, 2));
-        Assert.Throws<ArgumentException>(() => pixd.AssignToNearestColor(pixs, null, 7, null));
-        Assert.Throws<ArgumentException>(() => pixd.AssignToNearestColor(Pix.Create(5, 5, 8), null, 4, null));
+        Assert.ThrowsAny<ArgumentException>(() => pixd.AssignToNearestColor(pixs, null, 7, null));
+        Assert.ThrowsAny<ArgumentException>(() => pixd.AssignToNearestColor(Pix.Create(5, 5, 8), null, 4, null));
     }
 
     [Fact]

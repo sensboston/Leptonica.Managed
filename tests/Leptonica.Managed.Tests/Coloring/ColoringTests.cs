@@ -44,7 +44,7 @@ public class ColoringTests
         Assert.Equal(Rgb(255, 255, 255), Pix.PixelFractionalShift(100, 150, 200, 1.0f));
         Assert.Equal(Rgb(50, 75, 100), Pix.PixelFractionalShift(100, 150, 200, -0.5f));
         Assert.Equal(Rgb(178, 203, 228), Pix.PixelFractionalShift(100, 150, 200, 0.5f));
-        Assert.Throws<ArgumentException>(() => Pix.PixelFractionalShift(1, 2, 3, 1.5f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.PixelFractionalShift(1, 2, 3, 1.5f));
     }
 
     [Fact]
@@ -68,8 +68,8 @@ public class ColoringTests
         Assert.Same(pix, Pix.LinearMapToTargetColor(pix, pix, Rgb(100, 150, 200), Rgb(30, 220, 90)));
         Assert.Equal(Get(pixd, 3, 0), Get(pix, 3, 0));
 
-        Assert.Throws<ArgumentException>(() => Pix.LinearMapToTargetColor(null, Gray(1, 2), 0, 0));
-        Assert.Throws<ArgumentException>(() => Pix.LinearMapToTargetColor(pixd, pix, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.LinearMapToTargetColor(null, Gray(1, 2), 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.LinearMapToTargetColor(pixd, pix, 0, 0));
     }
 
     [Fact]
@@ -82,8 +82,8 @@ public class ColoringTests
         Assert.Equal(src, Get(Pix.MapWithInvariantHue(null, pix, src, 0.0f), 0, 0));
         uint half = Pix.PixelFractionalShift(120, 60, 200, 0.5f);
         Assert.Equal(half, Get(Pix.MapWithInvariantHue(null, pix, src, 0.5f), 0, 0));
-        Assert.Throws<ArgumentException>(() => Pix.MapWithInvariantHue(null, pix, src, 2.0f));
-        Assert.Throws<ArgumentException>(() => Pix.MapWithInvariantHue(null, Gray(1), src, 0.5f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.MapWithInvariantHue(null, pix, src, 2.0f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.MapWithInvariantHue(null, Gray(1), src, 0.5f));
     }
 
     [Fact]
@@ -103,7 +103,7 @@ public class ColoringTests
             Assert.Equal(Get(pixf, x, 0), Pix.PixelShiftByComponent(r, g, b, 0x0, Rgb(200, 30, 150)));
         }
         Assert.Same(pix, Pix.ShiftByComponent(pix, pix, 0x0, Rgb(200, 30, 150)));
-        Assert.Throws<ArgumentException>(() => Pix.ShiftByComponent(null, Gray(1, 2), 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.ShiftByComponent(null, Gray(1, 2), 0, 0));
     }
 
     [Fact]
@@ -143,8 +143,8 @@ public class ColoringTests
         Assert.Same(rgb, Pix.SnapColor(rgb, rgb, Rgb(200, 100, 50), Rgb(1, 2, 3), 3));
         Assert.Equal(Rgb(1, 2, 3), Get(rgb, 1, 0));
 
-        Assert.Throws<ArgumentException>(() => Pix.SnapColor(null, Pix.Create(4, 4, 4), 0, 0, 1));
-        Assert.Throws<ArgumentException>(() => Pix.SnapColor(gray, snapped, 0, 0, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.SnapColor(null, Pix.Create(4, 4, 4), 0, 0, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.SnapColor(gray, snapped, 0, 0, 1));
     }
 
     [Fact]
@@ -174,7 +174,7 @@ public class ColoringTests
         /* in place */
         Assert.Same(pix, Pix.SnapColorCmap(pix, pix, Rgb(200, 100, 50), Rgb(10, 20, 30), 2));
         Assert.Equal(3, pix.Colormap!.Count);
-        Assert.Throws<ArgumentException>(() => Pix.SnapColorCmap(null, Gray(1), 0, 0, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.SnapColorCmap(null, Gray(1), 0, 0, 1));
     }
 
     [Fact]
@@ -202,10 +202,10 @@ public class ColoringTests
         Assert.NotEqual(Rgb(200, 200, 200), Get(region, 1, 0));
         Assert.Equal(Rgb(200, 200, 200), Get(region, 2, 0));
 
-        Assert.Throws<ArgumentException>(() => Gray(1).ColorGray(null, L.L_PAINT_LIGHT, 255, 1, 2, 3));
-        Assert.Throws<ArgumentException>(() => Gray(1).ColorGray(null, L.L_PAINT_DARK, 0, 1, 2, 3));
-        Assert.Throws<ArgumentException>(() => Gray(1).ColorGray(null, 7, 5, 1, 2, 3));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 4).ColorGray(null, L.L_PAINT_LIGHT, 5, 1, 2, 3));
+        Assert.ThrowsAny<ArgumentException>(() => Gray(1).ColorGray(null, L.L_PAINT_LIGHT, 255, 1, 2, 3));
+        Assert.ThrowsAny<ArgumentException>(() => Gray(1).ColorGray(null, L.L_PAINT_DARK, 0, 1, 2, 3));
+        Assert.ThrowsAny<ArgumentException>(() => Gray(1).ColorGray(null, 7, 5, 1, 2, 3));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 4).ColorGray(null, L.L_PAINT_LIGHT, 5, 1, 2, 3));
     }
 
     [Fact]
@@ -221,8 +221,8 @@ public class ColoringTests
         Assert.NotEqual(Rgb(200, 200, 200), Get(res, 1, 0));
         Assert.Equal(Rgb(200, 200, 200), Get(res, 2, 0));
         Assert.Equal(Rgb(200, 200, 200), Get(res, 3, 0));
-        Assert.Throws<ArgumentException>(() => gray.ColorGrayMasked(gray, L.L_PAINT_LIGHT, 0, 1, 2, 3));
-        Assert.Throws<ArgumentException>(() => gray.ColorGrayMasked(mask, L.L_PAINT_LIGHT, 255, 1, 2, 3));
+        Assert.ThrowsAny<ArgumentException>(() => gray.ColorGrayMasked(gray, L.L_PAINT_LIGHT, 0, 1, 2, 3));
+        Assert.ThrowsAny<ArgumentException>(() => gray.ColorGrayMasked(mask, L.L_PAINT_LIGHT, 255, 1, 2, 3));
     }
 
     [Fact]
@@ -237,8 +237,8 @@ public class ColoringTests
         Assert.NotEqual(Rgb(200, 200, 200), Get(res, 0, 0));
         Assert.Equal(Rgb(200, 200, 200), Get(res, 1, 0));
         Assert.NotEqual(Rgb(200, 200, 200), Get(res, 3, 0));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 1).ColorGrayRegions(boxa, L.L_PAINT_LIGHT, 0, 1, 2, 3));
-        Assert.Throws<ArgumentException>(() => gray.ColorGrayRegions(boxa, 9, 0, 1, 2, 3));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 1).ColorGrayRegions(boxa, L.L_PAINT_LIGHT, 0, 1, 2, 3));
+        Assert.ThrowsAny<ArgumentException>(() => gray.ColorGrayRegions(boxa, 9, 0, 1, 2, 3));
 
         /* a gray colormapped image stays colormapped */
         Pix cmapped = gray.ConvertTo8(true);

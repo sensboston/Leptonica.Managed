@@ -44,7 +44,7 @@ public class ConvertFilesTests
             Assert.Equal(24, outA2.Height);
             Assert.False(File.Exists(Path.Combine(dirOut2, "b_rgb.png")));
 
-            Assert.Throws<ArgumentException>(() =>
+            Assert.ThrowsAny<ArgumentException>(() =>
                 Pix.ConvertFilesTo1bpp(dirIn, null, 3, 0, 0, 0, dirOut1, L.IFF_PNG));
         } finally {
             if (Directory.Exists(root))

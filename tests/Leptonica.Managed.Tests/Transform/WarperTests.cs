@@ -29,7 +29,7 @@ public class WarperTests
     [Fact]
     public void RandomHarmonicWarpRequires8bpp()
     {
-        Assert.Throws<System.ArgumentException>(() =>
+        Assert.ThrowsAny<System.ArgumentException>(() =>
             Pix.Create(10, 10, 32).RandomHarmonicWarp(1f, 1f, 0.1f, 0.1f, 1, 1, 1, 255));
     }
 
@@ -39,7 +39,7 @@ public class WarperTests
         Pix pix = Ramp8(20, 10);
         Pix cap = pix.SimpleCaptcha(5, 2, 3, 0xff000000, 0);
         Assert.Equal((30, 20, 32), (cap.Width, cap.Height, cap.Depth));
-        Assert.Throws<System.ArgumentException>(() => pix.SimpleCaptcha(5, 5, 3, 0, 0));
+        Assert.ThrowsAny<System.ArgumentException>(() => pix.SimpleCaptcha(5, 5, 3, 0, 0));
     }
 
     [Fact]
@@ -66,7 +66,7 @@ public class WarperTests
     public void Interpolated1bppStretchThrowsLikeUpstream()
     {
         Pix pix = Pix.Create(16, 4, 1);
-        Assert.Throws<System.ArgumentException>(() =>
+        Assert.ThrowsAny<System.ArgumentException>(() =>
             pix.StretchHorizontal(L.L_WARP_TO_LEFT, L.L_LINEAR_WARP, 3, L.L_INTERPOLATED, L.L_BRING_IN_WHITE));
         Pix s = pix.StretchHorizontal(L.L_WARP_TO_LEFT, L.L_LINEAR_WARP, 3, L.L_SAMPLED, L.L_BRING_IN_WHITE);
         Assert.Equal(1, s.Depth);

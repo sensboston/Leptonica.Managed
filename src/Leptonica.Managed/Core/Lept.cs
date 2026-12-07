@@ -19,6 +19,72 @@ public class LeptonicaException : Exception
 }
 
 /// <summary>
+/// Invalid input on an ERROR_PTR / ERROR_INT path of the C library ("Error in {func}: {msg}"):
+/// the C function would print the message and return NULL or an error code. It is an
+/// <see cref="ArgumentException"/>, so existing catch blocks keep working; <see cref="LeptCompat"/>
+/// turns it (and <see cref="LeptonicaException"/>) back into the C result.
+/// </summary>
+public class LeptonicaArgumentException : ArgumentException
+{
+    /// <summary>Initializes a new instance with a message.</summary>
+    /// <param name="message">The message that describes the error.</param>
+    public LeptonicaArgumentException(string message) : base(message) { }
+
+    /// <summary>Initializes a new instance with a message and the exception that caused it.</summary>
+    /// <param name="message">The message that describes the error.</param>
+    /// <param name="innerException">The exception that caused this one.</param>
+    public LeptonicaArgumentException(string message, Exception? innerException) : base(message, innerException) { }
+}
+
+/// <summary>
+/// C error semantics for callers that port C code which checks Leptonica results (for example
+/// Tesseract): where the C function would print an error and return NULL or 1, these helpers return
+/// null or 1 instead of throwing. Only the C error paths are caught (<see cref="LeptonicaException"/>
+/// and <see cref="LeptonicaArgumentException"/>); other exceptions are bugs and propagate.
+/// </summary>
+public static class LeptCompat
+{
+    /// <summary>Returns the result of <paramref name="call"/>, or null where the C function returns NULL.</summary>
+    /// <typeparam name="T">The result type (Pix, Box, Boxa, ...).</typeparam>
+    /// <param name="call">The Leptonica.Managed call.</param>
+    /// <returns>The result, or null on a C error path.</returns>
+    public static T? CallOrNull<T>(Func<T?> call) where T : class
+    {
+        ArgumentNullException.ThrowIfNull(call);
+        try
+        {
+            return call();
+        }
+        catch (Exception e) when (IsCError(e))
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Runs <paramref name="call"/>; returns 0, or 1 where the C function returns an error code.</summary>
+    /// <param name="call">The Leptonica.Managed call.</param>
+    /// <returns>0 on success, 1 on a C error path.</returns>
+    public static int CallOrError(Action call)
+    {
+        ArgumentNullException.ThrowIfNull(call);
+        try
+        {
+            call();
+            return 0;
+        }
+        catch (Exception e) when (IsCError(e))
+        {
+            return 1;
+        }
+    }
+
+    /// <summary>True for the exceptions that stand for a C ERROR_PTR / ERROR_INT / ERROR_FLOAT return.</summary>
+    /// <param name="e">The exception.</param>
+    /// <returns>True when <paramref name="e"/> is a C error path.</returns>
+    public static bool IsCError(Exception e) => e is LeptonicaException || e is LeptonicaArgumentException;
+}
+
+/// <summary>
 /// Message severity, as in environ.h (L_SEVERITY_*).
 /// </summary>
 public enum LogSeverity
@@ -176,7 +242,7 @@ internal static class Lept
 {
     /// <summary>Invalid input (bad parameter values or combinations).</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
-    public static ArgumentException Arg(string func, string msg) => new($"Error in {func}: {msg}");
+    public static LeptonicaArgumentException Arg(string func, string msg) => new($"Error in {func}: {msg}");
 
     /// <summary>Failure that is not about the arguments.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
@@ -188,7 +254,7 @@ internal static class Lept
 
     [DoesNotReturn]
     [MethodImpl(MethodImplOptions.NoInlining)]
-    public static void ThrowArg(string func, string msg) => throw new ArgumentException($"Error in {func}: {msg}");
+    public static void ThrowArg(string func, string msg) => throw new LeptonicaArgumentException($"Error in {func}: {msg}");
 
     [DoesNotReturn]
     [MethodImpl(MethodImplOptions.NoInlining)]

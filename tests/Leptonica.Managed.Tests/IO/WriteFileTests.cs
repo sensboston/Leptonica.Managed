@@ -98,8 +98,8 @@ public class WriteFileTests : IDisposable
         Assert.Equal("pdf", WriteFile.GetFormatExtension(L.IFF_LPDF));
         Assert.Equal("default", WriteFile.GetFormatExtension(L.IFF_DEFAULT));
         Assert.Equal("", WriteFile.GetFormatExtension(L.IFF_SPIX));
-        Assert.Throws<ArgumentException>(() => WriteFile.GetFormatExtension(-1));
-        Assert.Throws<ArgumentException>(() => WriteFile.GetFormatExtension(20));
+        Assert.ThrowsAny<ArgumentException>(() => WriteFile.GetFormatExtension(-1));
+        Assert.ThrowsAny<ArgumentException>(() => WriteFile.GetFormatExtension(20));
         Assert.Equal(20, WriteFile.NumImageFileFormatExtensions);
     }
 
@@ -187,8 +187,8 @@ public class WriteFileTests : IDisposable
     {
         Pix pix = MakeGray(4, 4, 8);
         using MemoryStream ms = new MemoryStream();
-        Assert.Throws<ArgumentException>(() => Pix.WriteStream(ms, pix, L.IFF_UNKNOWN));
-        Assert.Throws<ArgumentException>(() => Pix.WriteStream(ms, pix, 99));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.WriteStream(ms, pix, L.IFF_UNKNOWN));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.WriteStream(ms, pix, 99));
     }
 
     [Fact]
@@ -196,7 +196,7 @@ public class WriteFileTests : IDisposable
     {
         Pix pix = MakeGray(4, 4, 8);
         string file = Path.Combine(dir, "u.bin");
-        Assert.Throws<ArgumentException>(() => Pix.Write(file, pix, 99));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Write(file, pix, 99));
     }
 
     [Fact]
@@ -262,9 +262,9 @@ public class WriteFileTests : IDisposable
     public void PixaWriteFiles_InvalidFormat()
     {
         Pixa pixa = Pixa.Create(1);
-        Assert.Throws<ArgumentException>(() => Pixa.WriteFiles("x", pixa, L.IFF_UNKNOWN));
-        Assert.Throws<ArgumentException>(() => Pixa.WriteFiles("x", pixa, -1));
-        Assert.Throws<ArgumentException>(() => Pixa.WriteFiles("x", pixa, 20));
+        Assert.ThrowsAny<ArgumentException>(() => Pixa.WriteFiles("x", pixa, L.IFF_UNKNOWN));
+        Assert.ThrowsAny<ArgumentException>(() => Pixa.WriteFiles("x", pixa, -1));
+        Assert.ThrowsAny<ArgumentException>(() => Pixa.WriteFiles("x", pixa, 20));
     }
 
     /*------------------------------ display ----------------------------*/

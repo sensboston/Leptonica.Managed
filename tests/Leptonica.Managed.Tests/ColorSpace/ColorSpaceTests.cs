@@ -26,7 +26,7 @@ public class ColorSpaceTests
     [Fact]
     public void HsvToRgbInvalidHueThrows()
     {
-        Assert.Throws<System.ArgumentException>(() => Pix.ConvertHSVToRGB(241, 100, 100, out _, out _, out _));
+        Assert.ThrowsAny<System.ArgumentException>(() => Pix.ConvertHSVToRGB(241, 100, 100, out _, out _, out _));
     }
 
     [Fact]

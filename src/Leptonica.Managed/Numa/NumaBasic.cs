@@ -569,7 +569,7 @@ public sealed partial class Numa
             try {
                 return ReadStream(fp);
             } catch (ArgumentException e) {
-                throw new ArgumentException($"Error in numaRead: na not read: {filename}", e);
+                throw new LeptonicaArgumentException($"Error in numaRead: na not read: {filename}", e);
             }
         }
     }
@@ -995,7 +995,7 @@ public sealed partial class Numaa
             try {
                 return ReadStream(fp);
             } catch (ArgumentException e) {
-                throw new ArgumentException($"Error in numaaRead: naa not read: {filename}", e);
+                throw new LeptonicaArgumentException($"Error in numaaRead: naa not read: {filename}", e);
             }
         }
     }

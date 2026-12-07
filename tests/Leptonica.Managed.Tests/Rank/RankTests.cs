@@ -145,17 +145,17 @@ public class RankTests
     public void RankFilter_InvalidArguments()
     {
         Pix gray = RandomGray(1, 10, 10);
-        Assert.Throws<ArgumentException>(() => gray.RankFilter(0, 3, 0.5f));
-        Assert.Throws<ArgumentException>(() => gray.RankFilter(3, 3, 1.5f));
-        Assert.Throws<ArgumentException>(() => gray.RankFilter(3, 3, -0.1f));
-        Assert.Throws<ArgumentException>(() => Pix.Create(10, 10, 1).RankFilter(3, 3, 0.5f));
-        Assert.Throws<ArgumentException>(() => Pix.Create(10, 10, 32).RankFilterGray(3, 3, 0.5f));
-        Assert.Throws<ArgumentException>(() => gray.RankFilterRGB(3, 3, 0.5f));
+        Assert.ThrowsAny<ArgumentException>(() => gray.RankFilter(0, 3, 0.5f));
+        Assert.ThrowsAny<ArgumentException>(() => gray.RankFilter(3, 3, 1.5f));
+        Assert.ThrowsAny<ArgumentException>(() => gray.RankFilter(3, 3, -0.1f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(10, 10, 1).RankFilter(3, 3, 0.5f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(10, 10, 32).RankFilterGray(3, 3, 0.5f));
+        Assert.ThrowsAny<ArgumentException>(() => gray.RankFilterRGB(3, 3, 0.5f));
         PixColormap cmap = PixColormap.CreateLinear(8, 256);
         Pix cm = Pix.Create(10, 10, 8);
         cm.SetColormap(cmap);
-        Assert.Throws<ArgumentException>(() => cm.RankFilter(3, 3, 0.5f));
-        Assert.Throws<ArgumentException>(() => cm.RankFilterGray(3, 3, 0.5f));
+        Assert.ThrowsAny<ArgumentException>(() => cm.RankFilter(3, 3, 0.5f));
+        Assert.ThrowsAny<ArgumentException>(() => cm.RankFilterGray(3, 3, 0.5f));
     }
 
     [Fact]

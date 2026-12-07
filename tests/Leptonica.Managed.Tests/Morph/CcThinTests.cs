@@ -179,8 +179,8 @@ public class CcThinTests
     [Fact]
     public void MakeThinSets_InvalidIndex()
     {
-        Assert.Throws<ArgumentException>(() => Sela.MakeThinSets(0, 0));
-        Assert.Throws<ArgumentException>(() => Sela.MakeThinSets(12, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Sela.MakeThinSets(0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Sela.MakeThinSets(12, 0));
     }
 
     [Fact]
@@ -201,12 +201,12 @@ public class CcThinTests
     public void InvalidArguments()
     {
         Pix pix = Rect(10, 10, 2, 2, 7, 7);
-        Assert.Throws<ArgumentException>(() => pix.ThinConnected(5, 8, 0));
-        Assert.Throws<ArgumentException>(() => pix.ThinConnected(L.L_THIN_FG, 6, 0));
-        Assert.Throws<ArgumentException>(() => Pix.Create(10, 10, 8).ThinConnected(L.L_THIN_FG, 8, 0));
-        Assert.Throws<ArgumentException>(() => pix.ThinConnectedBySet(0, Sela.MakeThinSets(1, 0), 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.ThinConnected(5, 8, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.ThinConnected(L.L_THIN_FG, 6, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(10, 10, 8).ThinConnected(L.L_THIN_FG, 8, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.ThinConnectedBySet(0, Sela.MakeThinSets(1, 0), 0));
         Pixa pixa = Pixa.Create(1);
         pixa.AddPix(Pix.Create(10, 10, 8), L.L_COPY);
-        Assert.Throws<ArgumentException>(() => pixa.ThinConnected(L.L_THIN_FG, 8, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.ThinConnected(L.L_THIN_FG, 8, 0));
     }
 }

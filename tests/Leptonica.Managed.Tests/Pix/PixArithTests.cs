@@ -128,8 +128,8 @@ public class PixArithTests
     [Fact]
     public void AddConstantGrayRejectsOtherDepths()
     {
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 1).AddConstantGray(1));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 4).AddConstantGray(1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 1).AddConstantGray(1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 4).AddConstantGray(1));
     }
 
     [Theory]
@@ -176,8 +176,8 @@ public class PixArithTests
     [Fact]
     public void MultConstantGrayErrors()
     {
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).MultConstantGray(-1.0f));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 1).MultConstantGray(1.0f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).MultConstantGray(-1.0f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 1).MultConstantGray(1.0f));
     }
 
     /*------------------------------------------------------------*
@@ -287,15 +287,15 @@ public class PixArithTests
         Pix b = Pix.Create(4, 4, 8);
         Pix c = Pix.Create(4, 4, 16);
         Pix e = Pix.Create(4, 4, 1);
-        Assert.Throws<ArgumentException>(() => Pix.AddGray(null, a, a));
-        Assert.Throws<ArgumentException>(() => Pix.AddGray(b, a, b));
-        Assert.Throws<ArgumentException>(() => Pix.AddGray(null, a, c));
-        Assert.Throws<ArgumentException>(() => Pix.AddGray(c, a, b));
-        Assert.Throws<ArgumentException>(() => Pix.AddGray(null, e, Pix.Create(4, 4, 1)));
-        Assert.Throws<ArgumentException>(() => Pix.SubtractGray(null, a, a));
-        Assert.Throws<ArgumentException>(() => Pix.SubtractGray(b, a, b));
-        Assert.Throws<ArgumentException>(() => Pix.SubtractGray(null, a, c));
-        Assert.Throws<ArgumentException>(() => Pix.SubtractGray(c, a, b));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.AddGray(null, a, a));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.AddGray(b, a, b));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.AddGray(null, a, c));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.AddGray(c, a, b));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.AddGray(null, e, Pix.Create(4, 4, 1)));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.SubtractGray(null, a, a));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.SubtractGray(b, a, b));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.SubtractGray(null, a, c));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.SubtractGray(c, a, b));
     }
 
     [Fact]
@@ -332,8 +332,8 @@ public class PixArithTests
     public void MultiplyGrayErrors()
     {
         Pix g = Pix.Create(4, 4, 8);
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 16).MultiplyGray(g, 1.0f));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).MultiplyGray(Pix.Create(4, 4, 32), 1.0f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 16).MultiplyGray(g, 1.0f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).MultiplyGray(Pix.Create(4, 4, 32), 1.0f));
     }
 
     /*------------------------------------------------------------*
@@ -372,11 +372,11 @@ public class PixArithTests
         var rng = new Random(7100);
         Pix pixs = RandomPix(rng, 10, 10, 8);
         AssertPixEqual(pixs, Pix.ThresholdToValue(null, pixs, 50, 50));
-        Assert.Throws<ArgumentException>(() => Pix.ThresholdToValue(Pix.Create(10, 10, 8), pixs, 1, 2));
-        Assert.Throws<ArgumentException>(() => Pix.ThresholdToValue(null, pixs, -1, 2));
-        Assert.Throws<ArgumentException>(() => Pix.ThresholdToValue(null, pixs, 1, 256));
-        Assert.Throws<ArgumentException>(() => Pix.ThresholdToValue(null, Pix.Create(4, 4, 16), 1, 0x10000));
-        Assert.Throws<ArgumentException>(() => Pix.ThresholdToValue(null, Pix.Create(4, 4, 1), 0, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.ThresholdToValue(Pix.Create(10, 10, 8), pixs, 1, 2));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.ThresholdToValue(null, pixs, -1, 2));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.ThresholdToValue(null, pixs, 1, 256));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.ThresholdToValue(null, Pix.Create(4, 4, 16), 1, 0x10000));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.ThresholdToValue(null, Pix.Create(4, 4, 1), 0, 1));
     }
 
     /*------------------------------------------------------------*
@@ -433,9 +433,9 @@ public class PixArithTests
     public void AccumulateErrors()
     {
         Pix pixs = Pix.Create(4, 4, 8);
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).Accumulate(pixs, L.L_ARITH_ADD));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 32).Accumulate(Pix.Create(4, 4, 4), L.L_ARITH_ADD));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 32).Accumulate(pixs, L.L_ARITH_MULTIPLY));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).Accumulate(pixs, L.L_ARITH_ADD));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 32).Accumulate(Pix.Create(4, 4, 4), L.L_ARITH_ADD));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 32).Accumulate(pixs, L.L_ARITH_MULTIPLY));
     }
 
     [Theory]
@@ -480,9 +480,9 @@ public class PixArithTests
     [Fact]
     public void FinalAccumulateErrors()
     {
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).FinalAccumulate(0, 8));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 32).FinalAccumulate(0, 4));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).FinalAccumulateThreshold(0, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).FinalAccumulate(0, 8));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 32).FinalAccumulate(0, 4));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).FinalAccumulateThreshold(0, 1));
     }
 
     [Fact]
@@ -523,7 +523,7 @@ public class PixArithTests
                     Assert.Equal((uint)val, Naive.GetPixel(pix, j, i));
                 }
         }
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).MultConstAccumulate(1.0f, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).MultConstAccumulate(1.0f, 0));
     }
 
     [Fact]
@@ -591,8 +591,8 @@ public class PixArithTests
         Assert.Equal(3, small.Width);
         Assert.Equal(4, small.Height);
         Assert.Equal(20u, Naive.GetPixel(small, 2, 3));
-        Assert.Throws<ArgumentException>(() => Uniform(3, 3, 8, 0).AbsDifference(Uniform(3, 3, 16, 0)));
-        Assert.Throws<ArgumentException>(() => Pix.Create(3, 3, 1).AbsDifference(Pix.Create(3, 3, 1)));
+        Assert.ThrowsAny<ArgumentException>(() => Uniform(3, 3, 8, 0).AbsDifference(Uniform(3, 3, 16, 0)));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(3, 3, 1).AbsDifference(Pix.Create(3, 3, 1)));
     }
 
     /*------------------------------------------------------------*
@@ -614,8 +614,8 @@ public class PixArithTests
                 uint exp = Rgb(Math.Min(255, r1 + r2), Math.Min(255, g1 + g2), Math.Min(255, b1 + b2));
                 Assert.Equal(exp, Naive.GetPixel(pixd, j, i));
             }
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).AddRGB(pixs1));
-        Assert.Throws<ArgumentException>(() => pixs1.AddRGB(Pix.Create(4, 4, 8)));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).AddRGB(pixs1));
+        Assert.ThrowsAny<ArgumentException>(() => pixs1.AddRGB(Pix.Create(4, 4, 8)));
     }
 
     /*------------------------------------------------------------*
@@ -671,10 +671,10 @@ public class PixArithTests
     {
         Pix a = Pix.Create(4, 4, 8);
         Pix b = Pix.Create(4, 4, 8);
-        Assert.Throws<ArgumentException>(() => Pix.MinOrMax(null, a, a, L.L_CHOOSE_MIN));
-        Assert.Throws<ArgumentException>(() => Pix.MinOrMax(null, a, b, L.L_CHOOSE_MAXDIFF));
-        Assert.Throws<ArgumentException>(() => Pix.MinOrMax(null, a, Pix.Create(4, 4, 16), L.L_CHOOSE_MIN));
-        Assert.Throws<ArgumentException>(() => Pix.MinOrMax(null, Pix.Create(4, 4, 1), Pix.Create(4, 4, 1), L.L_CHOOSE_MIN));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.MinOrMax(null, a, a, L.L_CHOOSE_MIN));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.MinOrMax(null, a, b, L.L_CHOOSE_MAXDIFF));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.MinOrMax(null, a, Pix.Create(4, 4, 16), L.L_CHOOSE_MIN));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.MinOrMax(null, Pix.Create(4, 4, 1), Pix.Create(4, 4, 1), L.L_CHOOSE_MIN));
     }
 
     /*------------------------------------------------------------*
@@ -748,10 +748,10 @@ public class PixArithTests
     [Fact]
     public void MaxDynamicRangeErrors()
     {
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 2).MaxDynamicRange(L.L_LINEAR_SCALE));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).MaxDynamicRange(0));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).MaxDynamicRangeRGB(L.L_LINEAR_SCALE));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 32).MaxDynamicRangeRGB(3));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 2).MaxDynamicRange(L.L_LINEAR_SCALE));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).MaxDynamicRange(0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).MaxDynamicRangeRGB(L.L_LINEAR_SCALE));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 32).MaxDynamicRangeRGB(3));
     }
 
     [Theory]

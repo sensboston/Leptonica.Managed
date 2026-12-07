@@ -138,9 +138,9 @@ public class CompareTests
     public void CompareBinary_InvalidType()
     {
         Pix p = Pix.Create(4, 4, 1);
-        Assert.Throws<ArgumentException>(() => p.CompareBinary(p, 7, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => p.CompareBinary(p, 7, out _, out _));
         Pix g = Pix.Create(4, 4, 8);
-        Assert.Throws<ArgumentException>(() => g.CompareBinary(p, L.L_COMPARE_XOR, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => g.CompareBinary(p, L.L_COMPARE_XOR, out _, out _));
     }
 
     [Fact]
@@ -177,7 +177,7 @@ public class CompareTests
         Assert.Equal((4, 3, 32), (w, h, depth));
         Assert.Equal(red, Get(d, 2, 1));
         Assert.Equal(Rgb(100, 100, 100), Get(d, 0, 0));
-        Assert.Throws<ArgumentException>(() => a.DisplayDiff(b, false, 0, red));
+        Assert.ThrowsAny<ArgumentException>(() => a.DisplayDiff(b, false, 0, red));
     }
 
     [Fact]
@@ -226,9 +226,9 @@ public class CompareTests
                             out _, out _);
         Assert.True(same);
         Assert.Equal(0.0f, diff);
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             MakeConst(4, 4, 1, 1).CompareGrayOrRGB(p8, L.L_COMPARE_ABS_DIFF, 0, out _, out _, out _, out _));
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             p4.CompareGrayOrRGB(p8, L.L_COMPARE_XOR, 0, out _, out _, out _, out _));
     }
 
@@ -237,7 +237,7 @@ public class CompareTests
     {
         Pix p8 = MakeConst(4, 4, 8, 85);
         Pix p32 = MakeConst(4, 4, 32, Rgb(1, 2, 3));
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             p8.CompareGrayOrRGB(p32, L.L_COMPARE_ABS_DIFF, 0, out _, out _, out _, out _));
     }
 
@@ -300,9 +300,9 @@ public class CompareTests
     public void CompareTiled_InvalidArguments()
     {
         Pix a = MakeConst(8, 8, 8, 100);
-        Assert.Throws<ArgumentException>(() => a.CompareTiled(a, 1, 4, L.L_MEAN_ABSVAL));
-        Assert.Throws<ArgumentException>(() => a.CompareTiled(a, 4, 4, 99));
-        Assert.Throws<ArgumentException>(() => a.CompareTiled(MakeConst(8, 8, 32, 0), 4, 4, L.L_MEAN_ABSVAL));
+        Assert.ThrowsAny<ArgumentException>(() => a.CompareTiled(a, 1, 4, L.L_MEAN_ABSVAL));
+        Assert.ThrowsAny<ArgumentException>(() => a.CompareTiled(a, 4, 4, 99));
+        Assert.ThrowsAny<ArgumentException>(() => a.CompareTiled(MakeConst(8, 8, 32, 0), 4, 4, L.L_MEAN_ABSVAL));
     }
 
     [Fact]
@@ -340,8 +340,8 @@ public class CompareTests
     {
         Pix p16 = Pix.Create(4, 4, 16);
         Pix p8 = Pix.Create(4, 4, 8);
-        Assert.Throws<ArgumentException>(() => p16.GetDifferenceHistogram(p8, 1));
-        Assert.Throws<ArgumentException>(() => MakeConst(4, 4, 4, 1).GetDifferenceHistogram(p8, 1));
+        Assert.ThrowsAny<ArgumentException>(() => p16.GetDifferenceHistogram(p8, 1));
+        Assert.ThrowsAny<ArgumentException>(() => MakeConst(4, 4, 4, 1).GetDifferenceHistogram(p8, 1));
     }
 
     [Fact]
@@ -366,7 +366,7 @@ public class CompareTests
         a.GetDifferenceStats(b, 1, 5, out fract, out ave, 0);
         Assert.Equal(1.0f, fract, 1e-6f);
         Assert.Equal((15 * 10 + 50) / 16.0f - 5, ave, 1e-4f);
-        Assert.Throws<ArgumentException>(() => a.GetDifferenceStats(b, 1, 0, out _, out _, 0));
+        Assert.ThrowsAny<ArgumentException>(() => a.GetDifferenceStats(b, 1, 0, out _, out _, 0));
     }
 
     [Fact]
@@ -377,8 +377,8 @@ public class CompareTests
         Assert.False(a.TestForSimilarity(b, 1, 20, 0.01f, 0.0f, 0));  /* 1/16 > 0.01 */
         Assert.False(a.TestForSimilarity(b, 1, 20, 0.1f, 10.0f, 0));  /* avediff 30 > 10 */
         Assert.True(a.TestForSimilarity(b, 1, 20, 0.1f, 30.0f, 0));
-        Assert.Throws<ArgumentException>(() => a.TestForSimilarity(MakeConst(5, 4, 8, 0), 1, 20, 0.1f, 0.0f, 0));
-        Assert.Throws<ArgumentException>(() => a.TestForSimilarity(b, 1, 0, 0.1f, 0.0f, 0));
+        Assert.ThrowsAny<ArgumentException>(() => a.TestForSimilarity(MakeConst(5, 4, 8, 0), 1, 20, 0.1f, 0.0f, 0));
+        Assert.ThrowsAny<ArgumentException>(() => a.TestForSimilarity(b, 1, 0, 0.1f, 0.0f, 0));
     }
 
     [Fact]
@@ -389,8 +389,8 @@ public class CompareTests
         double expected = -4.3429448 * Math.Log(250.0 / (255.0 * 255.0));
         Assert.Equal(expected, psnr, 1e-3);
         Assert.Equal(1000.0f, a.GetPSNR(Pix.Copy(null, a), 1));
-        Assert.Throws<ArgumentException>(() => a.GetPSNR(b, 0));
-        Assert.Throws<ArgumentException>(() => a.GetPSNR(MakeConst(4, 5, 8, 0), 1));
+        Assert.ThrowsAny<ArgumentException>(() => a.GetPSNR(b, 0));
+        Assert.ThrowsAny<ArgumentException>(() => a.GetPSNR(MakeConst(4, 5, 8, 0), 1));
     }
 
     [Fact]
@@ -417,7 +417,7 @@ public class CompareTests
         Assert.Equal(1.0f, fract);
         Assert.Equal(255u, Get(d1!, 3, 3));
         Assert.Equal(1, d2!.Depth);
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             black.GetPerceptualDiff(white, 1, 4, 50, out _, out _, out _));  /* even dilation */
     }
 
@@ -441,8 +441,8 @@ public class CompareTests
         pix.SetPixel(3, 2, 0);
         pix.Centroid8(1, out cx, out cy);
         Assert.Equal((3.0f, 2.0f), (cx, cy));
-        Assert.Throws<ArgumentException>(() => pix.Centroid8(0, out _, out _));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 1).Centroid8(1, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.Centroid8(0, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 1).Centroid8(1, out _, out _));
     }
 
     [Fact]
@@ -471,7 +471,7 @@ public class CompareTests
         box2.GetGeometry(out int x2, out int y2, out int w2, out int h2);
         Assert.Equal((0, 0, 7, 9), (x1, y1, w1, h1));
         Assert.Equal((3, 1, 7, 9), (x2, y2, w2, h2));
-        Assert.Throws<ArgumentException>(() => p1.CropAlignedToCentroid(p2, 0, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => p1.CropAlignedToCentroid(p2, 0, out _, out _));
     }
 
     private static Numa Ramp()
@@ -529,7 +529,7 @@ public class CompareTests
         Numaa naa = Numaa.Create(1);
         naa.AddNuma(Numa.Create(10), L.L_INSERT);
         Assert.Throws<LeptonicaException>(() => Pix.CompressGrayHistograms(naa, 1, 1));
-        Assert.Throws<ArgumentException>(() => Pix.UncompressGrayHistograms(new byte[8 + 100], out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.UncompressGrayHistograms(new byte[8 + 100], out _, out _));
     }
 
     private static Numa Spike(int pos)
@@ -585,7 +585,7 @@ public class CompareTests
                 pix.SetPixel(j, i, (uint)((i * 3 + j * 2) % 220));
         float score = pix.CompareGrayByHisto(Pix.Copy(null, pix), null, null, 0.9f, 255, 1, 3, false);
         Assert.Equal(1.0f, score);
-        Assert.Throws<ArgumentException>(() => pix.CompareGrayByHisto(pix, null, null, 0.4f, 255, 1, 3, false));
-        Assert.Throws<ArgumentException>(() => pix.CompareGrayByHisto(pix, null, null, 0.9f, 100, 1, 3, false));
+        Assert.ThrowsAny<ArgumentException>(() => pix.CompareGrayByHisto(pix, null, null, 0.4f, 255, 1, 3, false));
+        Assert.ThrowsAny<ArgumentException>(() => pix.CompareGrayByHisto(pix, null, null, 0.9f, 100, 1, 3, false));
     }
 }

@@ -123,10 +123,10 @@ public class CcBordTests
     public void ArgumentChecks()
     {
         Pix gray = Pix.Create(4, 4, 8);
-        Assert.Throws<ArgumentException>(() => gray.GetAllCCBorders());
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 1).GetOuterBordersPtaa());
+        Assert.ThrowsAny<ArgumentException>(() => gray.GetAllCCBorders());
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 1).GetOuterBordersPtaa());
         CCBorda ccba = FromRows(".#.").GetAllCCBorders();
-        Assert.Throws<ArgumentException>(() => ccba.StepChainsToPixCoords(7));
-        Assert.Throws<ArgumentException>(() => ccba.GetCcb(5));
+        Assert.ThrowsAny<ArgumentException>(() => ccba.StepChainsToPixCoords(7));
+        Assert.ThrowsAny<ArgumentException>(() => ccba.GetCcb(5));
     }
 }

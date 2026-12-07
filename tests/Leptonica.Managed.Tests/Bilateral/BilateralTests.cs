@@ -72,8 +72,8 @@ public class BilateralTests
             Assert.Equal(MathF.Exp(-(float)(x * x) / (float)(2.0 * 20.0f * 20.0f)), kel.Data[0][x]);
             Assert.True(kel.Data[0][x] < kel.Data[0][x - 1]);
         }
-        Assert.Throws<ArgumentException>(() => Pix.MakeRangeKernel(0.0f));
-        Assert.Throws<ArgumentException>(() => Pix.MakeRangeKernel(-3.0f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.MakeRangeKernel(0.0f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.MakeRangeKernel(-3.0f));
     }
 
     [Theory]
@@ -113,8 +113,8 @@ public class BilateralTests
     {
         Pix pixs = Noisy(30, 30, 3);
         L_Kernel spatial = L_Kernel.MakeGaussianKernel(2, 2, 1.0f, 1.0f);
-        Assert.Throws<ArgumentException>(() => Pix.Create(30, 30, 32).BilateralGrayExact(spatial, null));
-        Assert.Throws<ArgumentException>(() => pixs.BilateralGrayExact(spatial, spatial));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(30, 30, 32).BilateralGrayExact(spatial, null));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.BilateralGrayExact(spatial, spatial));
     }
 
     [Fact]
@@ -128,16 +128,16 @@ public class BilateralTests
                                           g.BilateralGrayExact(spatial, range),
                                           b.BilateralGrayExact(spatial, range));
         AssertSame(expected, rgb.BilateralExact(spatial, range));
-        Assert.Throws<ArgumentException>(() => Pix.Create(20, 20, 16).BilateralExact(spatial, range));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(20, 20, 16).BilateralExact(spatial, range));
     }
 
     [Fact]
     public void BlockBilateralExact_InvalidArguments()
     {
         Pix pixs = Noisy(30, 30, 3);
-        Assert.Throws<ArgumentException>(() => pixs.BlockBilateralExact(0.0f, 20.0f));
-        Assert.Throws<ArgumentException>(() => pixs.BlockBilateralExact(2.0f, 0.0f));
-        Assert.Throws<ArgumentException>(() => Pix.Create(30, 30, 1).BlockBilateralExact(2.0f, 20.0f));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.BlockBilateralExact(0.0f, 20.0f));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.BlockBilateralExact(2.0f, 0.0f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(30, 30, 1).BlockBilateralExact(2.0f, 20.0f));
     }
 
     [Fact]
@@ -232,13 +232,13 @@ public class BilateralTests
     public void Bilateral_InvalidArguments()
     {
         Pix pixs = Noisy(80, 80, 4);
-        Assert.Throws<ArgumentException>(() => pixs.Bilateral(3.0f, 40.0f, 5, 3));       // reduction
-        Assert.Throws<ArgumentException>(() => pixs.Bilateral(3.0f, 40.0f, 3, 1));       // ncomps < 4
-        Assert.Throws<ArgumentException>(() => pixs.Bilateral(3.0f, 40.0f, 31, 1));      // ncomps > 30
-        Assert.Throws<ArgumentException>(() => pixs.Bilateral(3.0f, 5.0f, 20, 1));       // range_stdev <= 5
-        Assert.Throws<ArgumentException>(() => pixs.Bilateral(3.0f, 20.0f, 4, 1));       // ncomps * range < 100
-        Assert.Throws<ArgumentException>(() => pixs.Bilateral(1.5f, 40.0f, 5, 4));       // sstdev < 0.5
-        Assert.Throws<ArgumentException>(() => Pix.Create(80, 80, 1).Bilateral(3.0f, 40.0f, 5, 1));
-        Assert.Throws<ArgumentException>(() => Pix.Create(80, 80, 32).BilateralGray(3.0f, 40.0f, 5, 1));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.Bilateral(3.0f, 40.0f, 5, 3));       // reduction
+        Assert.ThrowsAny<ArgumentException>(() => pixs.Bilateral(3.0f, 40.0f, 3, 1));       // ncomps < 4
+        Assert.ThrowsAny<ArgumentException>(() => pixs.Bilateral(3.0f, 40.0f, 31, 1));      // ncomps > 30
+        Assert.ThrowsAny<ArgumentException>(() => pixs.Bilateral(3.0f, 5.0f, 20, 1));       // range_stdev <= 5
+        Assert.ThrowsAny<ArgumentException>(() => pixs.Bilateral(3.0f, 20.0f, 4, 1));       // ncomps * range < 100
+        Assert.ThrowsAny<ArgumentException>(() => pixs.Bilateral(1.5f, 40.0f, 5, 4));       // sstdev < 0.5
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(80, 80, 1).Bilateral(3.0f, 40.0f, 5, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(80, 80, 32).BilateralGray(3.0f, 40.0f, 5, 1));
     }
 }

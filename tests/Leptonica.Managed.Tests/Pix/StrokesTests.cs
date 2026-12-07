@@ -50,8 +50,8 @@ public class StrokesTests
     [Fact]
     public void ModifyStrokeWidth_InvalidArguments()
     {
-        Assert.Throws<ArgumentException>(() => Block(5, 5, 1, 1, 2, 2).ModifyStrokeWidth(1.0f, 0.5f));
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 8).ModifyStrokeWidth(1.0f, 2.0f));
+        Assert.ThrowsAny<ArgumentException>(() => Block(5, 5, 1, 1, 2, 2).ModifyStrokeWidth(1.0f, 0.5f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 8).ModifyStrokeWidth(1.0f, 2.0f));
     }
 
     [Fact]
@@ -92,10 +92,10 @@ public class StrokesTests
     public void SetStrokeWidth_InvalidArguments()
     {
         Pix pix = Block(9, 9, 2, 2, 4, 4);
-        Assert.Throws<ArgumentException>(() => pix.SetStrokeWidth(0, 0, 8));
-        Assert.Throws<ArgumentException>(() => pix.SetStrokeWidth(101, 0, 8));
-        Assert.Throws<ArgumentException>(() => pix.SetStrokeWidth(3, 0, 6));
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 8).SetStrokeWidth(3, 0, 8));
+        Assert.ThrowsAny<ArgumentException>(() => pix.SetStrokeWidth(0, 0, 8));
+        Assert.ThrowsAny<ArgumentException>(() => pix.SetStrokeWidth(101, 0, 8));
+        Assert.ThrowsAny<ArgumentException>(() => pix.SetStrokeWidth(3, 0, 6));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 8).SetStrokeWidth(3, 0, 8));
     }
 
     [Fact]
@@ -108,12 +108,12 @@ public class StrokesTests
         Assert.Equal(2, res.Count);
         Assert.Equal(9, res.GetPix(0, L.L_CLONE).CountPixels(null));
         Assert.Equal(9, res.GetPix(1, L.L_CLONE).CountPixels(null));
-        Assert.Throws<ArgumentException>(() => pixa.SetStrokeWidth(0, 0, 8));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.SetStrokeWidth(0, 0, 8));
         Pixa gray = Pixa.Create(1);
         gray.AddPix(Pix.Create(5, 5, 8), L.L_COPY);
-        Assert.Throws<ArgumentException>(() => gray.SetStrokeWidth(3, 0, 8));
-        Assert.Throws<ArgumentException>(() => gray.ModifyStrokeWidth(2.0f));
-        Assert.Throws<ArgumentException>(() => gray.FindStrokeWidth(0.1f, null, 0));
+        Assert.ThrowsAny<ArgumentException>(() => gray.SetStrokeWidth(3, 0, 8));
+        Assert.ThrowsAny<ArgumentException>(() => gray.ModifyStrokeWidth(2.0f));
+        Assert.ThrowsAny<ArgumentException>(() => gray.FindStrokeWidth(0.1f, null, 0));
     }
 
     [Fact]

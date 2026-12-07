@@ -100,7 +100,7 @@ public class StringCodeTests
         Assert.Equal("PIXA", StringCode.GetStructStrFromFile(pa, L.L_STR_TYPE));
         Assert.Equal("pixaRead", StringCode.GetStructStrFromFile(pa, L.L_STR_READER));
         Assert.Equal("pixaReadMem", StringCode.GetStructStrFromFile(pa, L.L_STR_MEMREADER));
-        Assert.Throws<ArgumentException>(() => StringCode.GetStructStrFromFile(pa, 7));
+        Assert.ThrowsAny<ArgumentException>(() => StringCode.GetStructStrFromFile(pa, 7));
 
         /* a compressed image is a Pix */
         string png = Path.Combine(Path.GetTempPath(), "strcode_" + Guid.NewGuid().ToString("N") + ".png");
@@ -125,7 +125,7 @@ public class StringCodeTests
     public void GenerateChecksTheType()
     {
         L_StrCode strc = L_StrCode.Create(5);
-        Assert.Throws<ArgumentException>(() => strc.Generate("whatever", "NOTATYPE"));
+        Assert.ThrowsAny<ArgumentException>(() => strc.Generate("whatever", "NOTATYPE"));
         Assert.Equal(0, strc.N);
     }
 }

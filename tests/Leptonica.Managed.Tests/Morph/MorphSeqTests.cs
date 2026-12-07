@@ -152,10 +152,10 @@ public class MorphSeqTests
     public void BinarySequencesRejectInvalidSequences(string sequence)
     {
         Pix src = NaiveMorph.RandomPix(new Random(7), 30, 30, 50);
-        Assert.Throws<ArgumentException>(() => src.MorphSequence(sequence, 0));
-        Assert.Throws<ArgumentException>(() => src.MorphCompSequence(sequence, 0));
-        Assert.Throws<ArgumentException>(() => src.MorphSequenceDwa(sequence, 0));
-        Assert.Throws<ArgumentException>(() => src.MorphCompSequenceDwa(sequence, 0));
+        Assert.ThrowsAny<ArgumentException>(() => src.MorphSequence(sequence, 0));
+        Assert.ThrowsAny<ArgumentException>(() => src.MorphCompSequence(sequence, 0));
+        Assert.ThrowsAny<ArgumentException>(() => src.MorphSequenceDwa(sequence, 0));
+        Assert.ThrowsAny<ArgumentException>(() => src.MorphCompSequenceDwa(sequence, 0));
     }
 
     [Theory]
@@ -173,7 +173,7 @@ public class MorphSeqTests
     public void GrayMorphSequenceRejectsInvalidSequences(string sequence)
     {
         Pix src = Pix.Create(20, 20, 8);
-        Assert.Throws<ArgumentException>(() => src.GrayMorphSequence(sequence, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => src.GrayMorphSequence(sequence, 0, 0));
     }
 
     [Theory]
@@ -187,6 +187,6 @@ public class MorphSeqTests
     public void ColorMorphSequenceRejectsInvalidSequences(string sequence)
     {
         Pix src = Pix.Create(20, 20, 32);
-        Assert.Throws<ArgumentException>(() => src.ColorMorphSequence(sequence, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => src.ColorMorphSequence(sequence, 0, 0));
     }
 }

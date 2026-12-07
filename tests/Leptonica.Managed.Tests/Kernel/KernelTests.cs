@@ -48,12 +48,12 @@ public class KernelTests
     [Fact]
     public void Create_RejectsBadSizes()
     {
-        Assert.Throws<ArgumentException>(() => L_Kernel.Create(0, 3));
-        Assert.Throws<ArgumentException>(() => L_Kernel.Create(3, 0));
-        Assert.Throws<ArgumentException>(() => L_Kernel.Create(-1, 3));
-        Assert.Throws<ArgumentException>(() => L_Kernel.Create(1 << 15, 1 << 15));   /* >= 2^29 elements */
-        Assert.Throws<ArgumentException>(() => L_Kernel.Create(1, 100001));          /* row too long */
-        Assert.Throws<ArgumentException>(() => L_Kernel.Create(100001, 1));
+        Assert.ThrowsAny<ArgumentException>(() => L_Kernel.Create(0, 3));
+        Assert.ThrowsAny<ArgumentException>(() => L_Kernel.Create(3, 0));
+        Assert.ThrowsAny<ArgumentException>(() => L_Kernel.Create(-1, 3));
+        Assert.ThrowsAny<ArgumentException>(() => L_Kernel.Create(1 << 15, 1 << 15));   /* >= 2^29 elements */
+        Assert.ThrowsAny<ArgumentException>(() => L_Kernel.Create(1, 100001));          /* row too long */
+        Assert.ThrowsAny<ArgumentException>(() => L_Kernel.Create(100001, 1));
     }
 
     [Fact]
@@ -62,9 +62,9 @@ public class KernelTests
         float[][] a = L_Kernel.Create2dFloatArray(2, 5);
         Assert.Equal(2, a.Length);
         Assert.Equal(5, a[1].Length);
-        Assert.Throws<ArgumentException>(() => L_Kernel.Create2dFloatArray(0, 5));
-        Assert.Throws<ArgumentException>(() => L_Kernel.Create2dFloatArray(5, 0));
-        Assert.Throws<ArgumentException>(() => L_Kernel.Create2dFloatArray(5, 100001));
+        Assert.ThrowsAny<ArgumentException>(() => L_Kernel.Create2dFloatArray(0, 5));
+        Assert.ThrowsAny<ArgumentException>(() => L_Kernel.Create2dFloatArray(5, 0));
+        Assert.ThrowsAny<ArgumentException>(() => L_Kernel.Create2dFloatArray(5, 100001));
         Assert.NotNull(L_Kernel.Create2dFloatArray(1, 100000));
     }
 
@@ -89,11 +89,11 @@ public class KernelTests
         L_Kernel kel = L_Kernel.Create(2, 3);
         kel.SetElement(1, 2, 7.5f);
         Assert.Equal(7.5f, kel.GetElement(1, 2));
-        Assert.Throws<ArgumentException>(() => kel.GetElement(2, 0));
-        Assert.Throws<ArgumentException>(() => kel.GetElement(0, 3));
-        Assert.Throws<ArgumentException>(() => kel.GetElement(-1, 0));
-        Assert.Throws<ArgumentException>(() => kel.SetElement(0, -1, 1f));
-        Assert.Throws<ArgumentException>(() => kel.SetElement(2, 0, 1f));
+        Assert.ThrowsAny<ArgumentException>(() => kel.GetElement(2, 0));
+        Assert.ThrowsAny<ArgumentException>(() => kel.GetElement(0, 3));
+        Assert.ThrowsAny<ArgumentException>(() => kel.GetElement(-1, 0));
+        Assert.ThrowsAny<ArgumentException>(() => kel.SetElement(0, -1, 1f));
+        Assert.ThrowsAny<ArgumentException>(() => kel.SetElement(2, 0, 1f));
     }
 
     [Fact]
@@ -298,7 +298,7 @@ public class KernelTests
         static void Check(string text)
         {
             using MemoryStream ms = new MemoryStream(Encoding.ASCII.GetBytes(text));
-            Assert.Throws<ArgumentException>(() => L_Kernel.ReadStream(ms));
+            Assert.ThrowsAny<ArgumentException>(() => L_Kernel.ReadStream(ms));
         }
         Check("");
         Check("  Not a kernel 2\n");
@@ -356,12 +356,12 @@ public class KernelTests
     [Fact]
     public void CreateFromString_RejectsBadArguments()
     {
-        Assert.Throws<ArgumentException>(() => L_Kernel.CreateFromString(0, 3, 0, 0, "1 2 3"));
-        Assert.Throws<ArgumentException>(() => L_Kernel.CreateFromString(1, 0, 0, 0, "1 2 3"));
-        Assert.Throws<ArgumentException>(() => L_Kernel.CreateFromString(1, 3, 1, 0, "1 2 3"));   /* cy */
-        Assert.Throws<ArgumentException>(() => L_Kernel.CreateFromString(1, 3, 0, 3, "1 2 3"));   /* cx */
-        Assert.Throws<ArgumentException>(() => L_Kernel.CreateFromString(1, 3, 0, 0, "1 2"));     /* count */
-        Assert.Throws<ArgumentException>(() => L_Kernel.CreateFromString(1, 3, 0, 0, "1 2 3 4"));
+        Assert.ThrowsAny<ArgumentException>(() => L_Kernel.CreateFromString(0, 3, 0, 0, "1 2 3"));
+        Assert.ThrowsAny<ArgumentException>(() => L_Kernel.CreateFromString(1, 0, 0, 0, "1 2 3"));
+        Assert.ThrowsAny<ArgumentException>(() => L_Kernel.CreateFromString(1, 3, 1, 0, "1 2 3"));   /* cy */
+        Assert.ThrowsAny<ArgumentException>(() => L_Kernel.CreateFromString(1, 3, 0, 3, "1 2 3"));   /* cx */
+        Assert.ThrowsAny<ArgumentException>(() => L_Kernel.CreateFromString(1, 3, 0, 0, "1 2"));     /* count */
+        Assert.ThrowsAny<ArgumentException>(() => L_Kernel.CreateFromString(1, 3, 0, 0, "1 2 3 4"));
     }
 
     [Fact]
@@ -429,17 +429,17 @@ public class KernelTests
     {
         string path = TempFile();
         try {
-            Assert.Throws<ArgumentException>(() => L_Kernel.CreateFromFile(path));   /* missing */
+            Assert.ThrowsAny<ArgumentException>(() => L_Kernel.CreateFromFile(path));   /* missing */
             File.WriteAllText(path, "");
-            Assert.Throws<ArgumentException>(() => L_Kernel.CreateFromFile(path));   /* empty */
+            Assert.ThrowsAny<ArgumentException>(() => L_Kernel.CreateFromFile(path));   /* empty */
             File.WriteAllText(path, "hello\n1 1\n5\n");
-            Assert.Throws<ArgumentException>(() => L_Kernel.CreateFromFile(path));   /* h,w */
+            Assert.ThrowsAny<ArgumentException>(() => L_Kernel.CreateFromFile(path));   /* h,w */
             File.WriteAllText(path, "1 1\nx\n5\n");
-            Assert.Throws<ArgumentException>(() => L_Kernel.CreateFromFile(path));   /* cy,cx */
+            Assert.ThrowsAny<ArgumentException>(() => L_Kernel.CreateFromFile(path));   /* cy,cx */
             File.WriteAllText(path, "2 2\n0 0\n1 2 3\n");
-            Assert.Throws<ArgumentException>(() => L_Kernel.CreateFromFile(path));   /* count */
+            Assert.ThrowsAny<ArgumentException>(() => L_Kernel.CreateFromFile(path));   /* count */
             File.WriteAllText(path, "100001 1\n0 0\n1\n");
-            Assert.Throws<ArgumentException>(() => L_Kernel.CreateFromFile(path));   /* too large */
+            Assert.ThrowsAny<ArgumentException>(() => L_Kernel.CreateFromFile(path));   /* too large */
         } finally {
             File.Delete(path);
         }
@@ -464,10 +464,10 @@ public class KernelTests
     public void CreateFromPix_RejectsBadInput()
     {
         Pix pix8 = Pix.Create(3, 2, 8);
-        Assert.Throws<ArgumentException>(() => L_Kernel.CreateFromPix(Pix.Create(3, 2, 1), 0, 0));
-        Assert.Throws<ArgumentException>(() => L_Kernel.CreateFromPix(pix8, 2, 0));
-        Assert.Throws<ArgumentException>(() => L_Kernel.CreateFromPix(pix8, 0, 3));
-        Assert.Throws<ArgumentException>(() => L_Kernel.CreateFromPix(pix8, -1, 0));
+        Assert.ThrowsAny<ArgumentException>(() => L_Kernel.CreateFromPix(Pix.Create(3, 2, 1), 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => L_Kernel.CreateFromPix(pix8, 2, 0));
+        Assert.ThrowsAny<ArgumentException>(() => L_Kernel.CreateFromPix(pix8, 0, 3));
+        Assert.ThrowsAny<ArgumentException>(() => L_Kernel.CreateFromPix(pix8, -1, 0));
     }
 
     /*------------------------------- display ------------------------------*/
@@ -493,6 +493,6 @@ public class KernelTests
     [Fact]
     public void DisplayInPix_AllZeroKernelIsRejected()
     {
-        Assert.Throws<ArgumentException>(() => L_Kernel.Create(2, 2).DisplayInPix(1, 0));
+        Assert.ThrowsAny<ArgumentException>(() => L_Kernel.Create(2, 2).DisplayInPix(1, 0));
     }
 }

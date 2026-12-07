@@ -251,23 +251,23 @@ public class Sel2Tests
     [Fact]
     public void CrossJunctions_InvalidArgs()
     {
-        Assert.Throws<ArgumentException>(() => Sela.AddCrossJunctions(null, 0f, 5f, 2, 0));
-        Assert.Throws<ArgumentException>(() => Sela.AddCrossJunctions(null, 7f, 5f, 0, 0));
-        Assert.Throws<ArgumentException>(() => Sela.AddCrossJunctions(null, 7f, 5f, 9, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Sela.AddCrossJunctions(null, 0f, 5f, 2, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Sela.AddCrossJunctions(null, 7f, 5f, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Sela.AddCrossJunctions(null, 7f, 5f, 9, 0));
     }
 
     [Fact]
     public void TJunctions_InvalidArgs()
     {
-        Assert.Throws<ArgumentException>(() => Sela.AddTJunctions(null, 2f, 5f, 2, 0));
-        Assert.Throws<ArgumentException>(() => Sela.AddTJunctions(null, 7f, 5f, 0, 0));
-        Assert.Throws<ArgumentException>(() => Sela.AddTJunctions(null, 7f, 5f, 9, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Sela.AddTJunctions(null, 2f, 5f, 2, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Sela.AddTJunctions(null, 7f, 5f, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Sela.AddTJunctions(null, 7f, 5f, 9, 0));
     }
 
     [Fact]
     public void MakePlusSign_InvalidArgs()
     {
-        Assert.Throws<ArgumentException>(() => Sel.MakePlusSign(2, 1));
-        Assert.Throws<ArgumentException>(() => Sel.MakePlusSign(5, 6));
+        Assert.ThrowsAny<ArgumentException>(() => Sel.MakePlusSign(2, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Sel.MakePlusSign(5, 6));
     }
 }

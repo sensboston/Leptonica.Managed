@@ -1028,7 +1028,7 @@ public sealed partial class PixColormap
             try {
                 return ReadStream(fp);
             } catch (ArgumentException e) {
-                throw new ArgumentException($"Error in pixcmapRead: cmap not read: {filename}", e);
+                throw new LeptonicaArgumentException($"Error in pixcmapRead: cmap not read: {filename}", e);
             }
         }
     }

@@ -161,7 +161,7 @@ public class Sarray1IoTests
 
             Assert.Equal(new[] { "b.txt" },
                          Strings(sa.SelectBySubstring(".txt")));
-            Assert.Throws<ArgumentException>(() => Sarray.GetFilenamesInDirectory(""));
+            Assert.ThrowsAny<ArgumentException>(() => Sarray.GetFilenamesInDirectory(""));
             Assert.Throws<LeptonicaException>(
                 () => Sarray.GetFilenamesInDirectory(Path.Combine(dir, "missing")));
             Assert.Throws<LeptonicaException>(

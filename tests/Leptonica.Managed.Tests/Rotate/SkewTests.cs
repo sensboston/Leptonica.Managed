@@ -88,7 +88,7 @@ public class SkewTests
         Assert.Equal(0.0f, h);
         Assert.Equal(0.0f, v);
         Assert.Equal(0.0f, fract);
-        Assert.Throws<ArgumentException>(() => Pix.Create(8, 4, 8).FindNormalizedSquareSum(out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(8, 4, 8).FindNormalizedSquareSum(out _, out _, out _));
     }
 
     [Theory]
@@ -140,14 +140,14 @@ public class SkewTests
     public void FindSkew_InvalidArguments()
     {
         Pix pix = TextLines(200, 100, 4);
-        Assert.Throws<ArgumentException>(() => Pix.Create(100, 100, 8).FindSkew(out _, out _));
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(100, 100, 8).FindSkew(out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() =>
             pix.FindSkewSweepAndSearch(out _, out _, 3, 1, 7.0f, 1.0f, 0.01f));
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             pix.FindSkewSweepAndSearch(out _, out _, 4, 8, 7.0f, 1.0f, 0.01f));   // redsearch > redsweep
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             pix.FindSkewSweepAndSearchScorePivot(out _, out _, out _, 4, 2, 0.0f, 7.0f, 1.0f, 0.01f, 0));
-        Assert.Throws<ArgumentException>(() => pix.FindSkewSweep(out _, 3, 5.0f, 1.0f));
+        Assert.ThrowsAny<ArgumentException>(() => pix.FindSkewSweep(out _, 3, 5.0f, 1.0f));
     }
 
     [Fact]
@@ -207,10 +207,10 @@ public class SkewTests
         Pix pixd = gray.DeskewGeneral(0, 0.0f, 0.0f, 0, 0, out float angle, out _);
         Assert.InRange(angle, -1.65f, -1.35f);
         Assert.Equal(8, pixd.Depth);
-        Assert.Throws<ArgumentException>(() => gray.DeskewGeneral(3, 0.0f, 0.0f, 0, 0, out _, out _));
-        Assert.Throws<ArgumentException>(() => gray.DeskewGeneral(0, 0.0f, 0.0f, 3, 0, out _, out _));
-        Assert.Throws<ArgumentException>(() => gray.Deskew(8));
-        Assert.Throws<ArgumentException>(() => gray.DeskewBoth(3));
+        Assert.ThrowsAny<ArgumentException>(() => gray.DeskewGeneral(3, 0.0f, 0.0f, 0, 0, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => gray.DeskewGeneral(0, 0.0f, 0.0f, 3, 0, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => gray.Deskew(8));
+        Assert.ThrowsAny<ArgumentException>(() => gray.DeskewBoth(3));
         // redsearch above redsweep is a failed angle measurement in C: the input comes back.
         Assert.Same(gray, gray.DeskewGeneral(1, 0.0f, 0.0f, 2, 0, out angle, out float conf));
         Assert.Equal(0.0f, angle);
@@ -239,7 +239,7 @@ public class SkewTests
         Assert.InRange(angle, -90.15f, -89.85f);
         Assert.True(conf > 0.0f);
 
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             Pix.Create(10, 10, 8).FindSkewOrthogonalRange(out _, out _, 4, 2, 5.0f, 1.0f, 0.01f, 0.0f));
     }
 }

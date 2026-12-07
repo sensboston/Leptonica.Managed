@@ -317,7 +317,7 @@ public sealed partial class FPix
             try {
                 return ReadStream(fp);
             } catch (ArgumentException e) {
-                throw new ArgumentException($"Error in fpixRead: fpix not read: {filename}", e);
+                throw new LeptonicaArgumentException($"Error in fpixRead: fpix not read: {filename}", e);
             }
         }
     }
@@ -926,7 +926,7 @@ public sealed partial class DPix
             try {
                 return ReadStream(fp);
             } catch (ArgumentException e) {
-                throw new ArgumentException($"Error in dpixRead: dpix not read: {filename}", e);
+                throw new LeptonicaArgumentException($"Error in dpixRead: dpix not read: {filename}", e);
             }
         }
     }

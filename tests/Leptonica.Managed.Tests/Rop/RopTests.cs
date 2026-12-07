@@ -156,8 +156,8 @@ public class RopTests
     {
         Pix pixd = Pix.Create(10, 10, 8);
         Pix pix1 = Pix.Create(10, 10, 1);
-        Assert.Throws<ArgumentException>(() => pixd.Rasterop(0, 0, 10, 10, L.PIX_SRC, null, 0, 0));
-        Assert.Throws<ArgumentException>(() => pixd.Rasterop(0, 0, 10, 10, L.PIX_SRC, pix1, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pixd.Rasterop(0, 0, 10, 10, L.PIX_SRC, null, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pixd.Rasterop(0, 0, 10, 10, L.PIX_SRC, pix1, 0, 0));
         // the no-op and dest-only ops do not look at the source
         pixd.Rasterop(0, 0, 10, 10, L.PIX_DST, null, 0, 0);
         pixd.Rasterop(0, 0, 10, 10, L.PIX_SET, null, 0, 0);
@@ -283,10 +283,10 @@ public class RopTests
     public void RasteropVipHipRejectBadArguments()
     {
         Pix pix = Pix.Create(10, 10, 8);
-        Assert.Throws<ArgumentException>(() => pix.RasteropVip(0, 10, 1, 0));
-        Assert.Throws<ArgumentException>(() => pix.RasteropVip(0, 0, 1, L.L_BRING_IN_WHITE));
-        Assert.Throws<ArgumentException>(() => pix.RasteropHip(0, 10, 1, 3));
-        Assert.Throws<ArgumentException>(() => pix.RasteropHip(0, -1, 1, L.L_BRING_IN_BLACK));
+        Assert.ThrowsAny<ArgumentException>(() => pix.RasteropVip(0, 10, 1, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.RasteropVip(0, 0, 1, L.L_BRING_IN_WHITE));
+        Assert.ThrowsAny<ArgumentException>(() => pix.RasteropHip(0, 10, 1, 3));
+        Assert.ThrowsAny<ArgumentException>(() => pix.RasteropHip(0, -1, 1, L.L_BRING_IN_BLACK));
         // a zero shift is a no-op
         uint[] before = (uint[])pix.Data.Clone();
         pix.RasteropVip(0, 10, 0, L.L_BRING_IN_WHITE);

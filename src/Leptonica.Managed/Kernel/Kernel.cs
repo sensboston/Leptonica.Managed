@@ -292,7 +292,7 @@ public sealed class L_Kernel
             try {
                 return ReadStream(fp);
             } catch (ArgumentException e) {
-                throw new ArgumentException($"Error in kernelRead: kel not returned: {fname}", e);
+                throw new LeptonicaArgumentException($"Error in kernelRead: kel not returned: {fname}", e);
             }
         }
     }

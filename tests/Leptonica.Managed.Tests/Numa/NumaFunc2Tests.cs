@@ -22,7 +22,7 @@ public class NumaFunc2Tests
         }
     }
 
-    /* Assert.Throws<ArgumentException>, but a stub of a callee passes through to Pending() */
+    /* Assert.ThrowsAny<ArgumentException>, but a stub of a callee passes through to Pending() */
     private static void ThrowsArg(Action action)
     {
         try {

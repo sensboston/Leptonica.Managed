@@ -87,19 +87,19 @@ public class CheckerboardTests
     [Fact]
     public void CornerSela_InvalidArguments()
     {
-        Assert.Throws<ArgumentException>(() => Pix.MakeCheckerboardCornerSela(5, 3, 2, null));
-        Assert.Throws<ArgumentException>(() => Pix.MakeCheckerboardCornerSela(15, 0, 2, null));
-        Assert.Throws<ArgumentException>(() => Pix.MakeCheckerboardCornerSela(15, 6, 2, null));
-        Assert.Throws<ArgumentException>(() => Pix.MakeCheckerboardCornerSela(15, 3, 3, null));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.MakeCheckerboardCornerSela(5, 3, 2, null));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.MakeCheckerboardCornerSela(15, 0, 2, null));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.MakeCheckerboardCornerSela(15, 6, 2, null));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.MakeCheckerboardCornerSela(15, 3, 3, null));
     }
 
     [Fact]
     public void FindCheckerboardCorners_InvalidArguments()
     {
         Pix pix = Board(3, 30);
-        Assert.Throws<ArgumentException>(() => pix.FindCheckerboardCorners(5, 3, 2, out _, out _, null));
-        Assert.Throws<ArgumentException>(() => pix.FindCheckerboardCorners(15, 9, 2, out _, out _, null));
-        Assert.Throws<ArgumentException>(() => pix.FindCheckerboardCorners(15, 3, 3, out _, out _, null));
+        Assert.ThrowsAny<ArgumentException>(() => pix.FindCheckerboardCorners(5, 3, 2, out _, out _, null));
+        Assert.ThrowsAny<ArgumentException>(() => pix.FindCheckerboardCorners(15, 9, 2, out _, out _, null));
+        Assert.ThrowsAny<ArgumentException>(() => pix.FindCheckerboardCorners(15, 3, 3, out _, out _, null));
     }
 
     [Fact]

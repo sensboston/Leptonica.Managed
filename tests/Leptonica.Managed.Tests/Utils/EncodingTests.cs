@@ -66,10 +66,10 @@ public class EncodingTests
     [Fact]
     public void Base64_InvalidInput()
     {
-        Assert.Throws<ArgumentException>(() => LeptEncoding.EncodeBase64(ReadOnlySpan<byte>.Empty));
-        Assert.Throws<ArgumentException>(() => LeptEncoding.DecodeBase64(""));
-        Assert.Throws<ArgumentException>(() => LeptEncoding.DecodeBase64("Zm9v!"));
-        Assert.Throws<ArgumentException>(() => LeptEncoding.DecodeBase64("Zm 9v"));
+        Assert.ThrowsAny<ArgumentException>(() => LeptEncoding.EncodeBase64(ReadOnlySpan<byte>.Empty));
+        Assert.ThrowsAny<ArgumentException>(() => LeptEncoding.DecodeBase64(""));
+        Assert.ThrowsAny<ArgumentException>(() => LeptEncoding.DecodeBase64("Zm9v!"));
+        Assert.ThrowsAny<ArgumentException>(() => LeptEncoding.DecodeBase64("Zm 9v"));
     }
 
     [Fact]
@@ -139,8 +139,8 @@ public class EncodingTests
     [Fact]
     public void Ascii85_InvalidInput()
     {
-        Assert.Throws<ArgumentException>(() => LeptEncoding.EncodeAscii85(ReadOnlySpan<byte>.Empty));
-        Assert.Throws<ArgumentException>(() => LeptEncoding.DecodeAscii85(""));
+        Assert.ThrowsAny<ArgumentException>(() => LeptEncoding.EncodeAscii85(ReadOnlySpan<byte>.Empty));
+        Assert.ThrowsAny<ArgumentException>(() => LeptEncoding.DecodeAscii85(""));
     }
 
     [Fact]
@@ -177,9 +177,9 @@ public class EncodingTests
     [Fact]
     public void ReformatPacked64_InvalidInput()
     {
-        Assert.Throws<ArgumentException>(() => LeptEncoding.ReformatPacked64("", 0, 8, false));
-        Assert.Throws<ArgumentException>(() => LeptEncoding.ReformatPacked64("AAAA", -1, 8, false));
-        Assert.Throws<ArgumentException>(() => LeptEncoding.ReformatPacked64("AAAA", 0, 6, false));
+        Assert.ThrowsAny<ArgumentException>(() => LeptEncoding.ReformatPacked64("", 0, 8, false));
+        Assert.ThrowsAny<ArgumentException>(() => LeptEncoding.ReformatPacked64("AAAA", -1, 8, false));
+        Assert.ThrowsAny<ArgumentException>(() => LeptEncoding.ReformatPacked64("AAAA", 0, 6, false));
     }
 
     [Fact]

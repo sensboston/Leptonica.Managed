@@ -86,6 +86,6 @@ public class FindItalicTests
         Pix pix = Pix.Create(64, 64, 1);
         Pix pixw = Pix.Create(64, 64, 1);
         Boxa boxaw = Boxa.Create(1);
-        Assert.Throws<ArgumentException>(() => pix.ItalicWords(boxaw, pixw, out _, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.ItalicWords(boxaw, pixw, out _, 0));
     }
 }

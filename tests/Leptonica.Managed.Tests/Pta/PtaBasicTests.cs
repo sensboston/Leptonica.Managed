@@ -70,11 +70,11 @@ public class PtaBasicTests
     public void Accessors_InvalidIndex()
     {
         Pta pta = MakePta(3);
-        Assert.Throws<ArgumentException>(() => pta.GetPt(3, out _, out _));
-        Assert.Throws<ArgumentException>(() => pta.GetPt(-1, out _, out _));
-        Assert.Throws<ArgumentException>(() => pta.GetIPt(3, out _, out _));
-        Assert.Throws<ArgumentException>(() => pta.SetPt(3, 0, 0));
-        Assert.Throws<ArgumentException>(() => pta.SetPt(-1, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pta.GetPt(3, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pta.GetPt(-1, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pta.GetIPt(3, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pta.SetPt(3, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pta.SetPt(-1, 0, 0));
     }
 
     [Fact]
@@ -114,8 +114,8 @@ public class PtaBasicTests
         Assert.Equal(4, pta.CopyRange(-5, 0).Count);     /* istart clamped to 0, iend 0 means to end */
         Assert.Equal(2, pta.CopyRange(2, 100).Count);    /* iend clamped to n - 1 */
         Assert.Equal(1, pta.CopyRange(3, 0).Count);
-        Assert.Throws<ArgumentException>(() => pta.CopyRange(4, 0));
-        Assert.Throws<ArgumentException>(() => pta.CopyRange(3, 1) /* iend 1 < istart 3 */);
+        Assert.ThrowsAny<ArgumentException>(() => pta.CopyRange(4, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pta.CopyRange(3, 1) /* iend 1 < istart 3 */);
     }
 
     [Fact]
@@ -147,8 +147,8 @@ public class PtaBasicTests
         pta.GetPt(2, out _, out float y);
         Assert.Equal(20f, y);
 
-        Assert.Throws<ArgumentException>(() => pta.InsertPt(-1, 0, 0));
-        Assert.Throws<ArgumentException>(() => pta.InsertPt(6, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pta.InsertPt(-1, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pta.InsertPt(6, 0, 0));
         Assert.Equal(5, pta.Count);
     }
 
@@ -180,8 +180,8 @@ public class PtaBasicTests
         pta.GetPt(2, out x, out _);
         Assert.Equal(3.5f, x);
 
-        Assert.Throws<ArgumentException>(() => pta.RemovePt(3));
-        Assert.Throws<ArgumentException>(() => pta.RemovePt(-1));
+        Assert.ThrowsAny<ArgumentException>(() => pta.RemovePt(3));
+        Assert.ThrowsAny<ArgumentException>(() => pta.RemovePt(-1));
         Assert.Equal(3, pta.Count);
     }
 
@@ -294,7 +294,7 @@ public class PtaBasicTests
     public void Read_Errors()
     {
         static void Check(string text) =>
-            Assert.Throws<ArgumentException>(() => Pta.ReadMem(Encoding.ASCII.GetBytes(text)));
+            Assert.ThrowsAny<ArgumentException>(() => Pta.ReadMem(Encoding.ASCII.GetBytes(text)));
 
         Check("");
         Check("garbage");
@@ -338,9 +338,9 @@ public class PtaBasicTests
         Assert.NotSame(a, ptaa.GetPta(1, L.L_CLONE));
         Assert.Same(a, ptaa.GetPta(2, L.L_CLONE));
         Assert.NotSame(a, ptaa.GetPta(0, L.L_COPY));
-        Assert.Throws<ArgumentException>(() => ptaa.AddPta(a, 17));
-        Assert.Throws<ArgumentException>(() => ptaa.GetPta(0, L.L_INSERT));
-        Assert.Throws<ArgumentException>(() => ptaa.GetPta(3, L.L_CLONE));
+        Assert.ThrowsAny<ArgumentException>(() => ptaa.AddPta(a, 17));
+        Assert.ThrowsAny<ArgumentException>(() => ptaa.GetPta(0, L.L_INSERT));
+        Assert.ThrowsAny<ArgumentException>(() => ptaa.GetPta(3, L.L_CLONE));
     }
 
     [Fact]
@@ -351,9 +351,9 @@ public class PtaBasicTests
         ptaa.AddPt(0, 9.5f, 8.5f);
         ptaa.GetPt(0, 3, out float x, out float y);
         Assert.Equal((9.5f, 8.5f), (x, y));
-        Assert.Throws<ArgumentException>(() => ptaa.GetPt(0, 4, out _, out _));
-        Assert.Throws<ArgumentException>(() => ptaa.GetPt(1, 0, out _, out _));
-        Assert.Throws<ArgumentException>(() => ptaa.AddPt(1, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => ptaa.GetPt(0, 4, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => ptaa.GetPt(1, 0, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => ptaa.AddPt(1, 0, 0));
     }
 
     [Fact]
@@ -371,7 +371,7 @@ public class PtaBasicTests
         Pta other = MakePta(5);
         ptaa.ReplacePta(1, other);
         Assert.Same(other, ptaa.GetPta(1, L.L_CLONE));
-        Assert.Throws<ArgumentException>(() => ptaa.ReplacePta(3, other));
+        Assert.ThrowsAny<ArgumentException>(() => ptaa.ReplacePta(3, other));
     }
 
     [Fact]
@@ -447,7 +447,7 @@ public class PtaBasicTests
     public void Ptaa_Read_Errors()
     {
         static void Check(string text) =>
-            Assert.Throws<ArgumentException>(() => Ptaa.ReadMem(Encoding.ASCII.GetBytes(text)));
+            Assert.ThrowsAny<ArgumentException>(() => Ptaa.ReadMem(Encoding.ASCII.GetBytes(text)));
 
         Check("");
         Check("\nPtaa Version 2\nNumber of Pta = 0\n");

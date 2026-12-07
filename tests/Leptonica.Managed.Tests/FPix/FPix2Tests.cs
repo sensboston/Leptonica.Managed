@@ -82,8 +82,8 @@ public class FPix2Tests
         Assert.Equal(3u, v);
         p8.GetPixel(3, 0, out v);
         Assert.Equal(255u, v);
-        Assert.Throws<ArgumentException>(() => fpix.ConvertToPix(4, L.L_CLIP_TO_ZERO, 0));
-        Assert.Throws<ArgumentException>(() => fpix.ConvertToPix(8, 7, 0));
+        Assert.ThrowsAny<ArgumentException>(() => fpix.ConvertToPix(4, L.L_CLIP_TO_ZERO, 0));
+        Assert.ThrowsAny<ArgumentException>(() => fpix.ConvertToPix(8, 7, 0));
     }
 
     [Fact]
@@ -149,7 +149,7 @@ public class FPix2Tests
         Assert.Equal(At(a, 3, 2), At(c, 3, 2));       /* beyond b: not modified */
         Assert.Equal(At(a, 2, 1), At(Ramp(4, 3), 2, 1));    /* a not modified */
         Assert.Same(a, FPix.LinearCombination(a, a, b, 1.0f, 1.0f));
-        Assert.Throws<ArgumentException>(() => FPix.LinearCombination(b, a, b, 1.0f, 1.0f));
+        Assert.ThrowsAny<ArgumentException>(() => FPix.LinearCombination(b, a, b, 1.0f, 1.0f));
 
         FPix d = Ramp(3, 2);
         d.AddMultConstant(5.0f, 2.0f);
@@ -183,7 +183,7 @@ public class FPix2Tests
         Assert.Equal(At(fpix, 1, 1), At(padded, 3, 2));
         FPix back = padded.RemoveBorder(2, 1, 1, 2);
         Assert.Equal(fpix.Data, back.Data);
-        Assert.Throws<ArgumentException>(() => fpix.RemoveBorder(2, 2, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => fpix.RemoveBorder(2, 2, 0, 0));
 
         FPix mir = fpix.AddMirroredBorder(2, 2, 1, 1);
         Assert.Equal(At(fpix, 0, 0), At(mir, 1, 1));
@@ -237,8 +237,8 @@ public class FPix2Tests
         Assert.Equal(f.Data, f.RotateOrth(4 - 1).RotateOrth(1).Data);
         Assert.Equal(f.Data, f.RotateOrth(0).Data);
         Assert.Equal(r180.Data, f.RotateOrth(2).Data);
-        Assert.Throws<ArgumentException>(() => f.Rotate90(2));
-        Assert.Throws<ArgumentException>(() => f.RotateOrth(4));
+        Assert.ThrowsAny<ArgumentException>(() => f.Rotate90(2));
+        Assert.ThrowsAny<ArgumentException>(() => f.RotateOrth(4));
     }
 
     [Fact]
@@ -297,6 +297,6 @@ public class FPix2Tests
         Assert.Equal(2.0f, At(r, 0, 0), 5);
         FPix gen = pix.ComponentFunction(1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f);
         Assert.Equal(70.0f / 30.0f, At(gen, 0, 0), 5);
-        Assert.Throws<ArgumentException>(() => Pix.Create(2, 2, 8).ComponentFunction(1, 1, 1, 0, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(2, 2, 8).ComponentFunction(1, 1, 1, 0, 0, 0));
     }
 }

@@ -965,7 +965,7 @@ public sealed partial class Pixa
             try {
                 return ReadStream(fp);
             } catch (Exception e) when (e is ArgumentException || e is LeptonicaException) {
-                throw new ArgumentException($"Error in pixaRead: pixa not read: {filename}", e);
+                throw new LeptonicaArgumentException($"Error in pixaRead: pixa not read: {filename}", e);
             }
         }
     }
@@ -1082,7 +1082,7 @@ public sealed partial class Pixa
             try {
                 WriteStream(fp);
             } catch (Exception e) when (e is ArgumentException || e is LeptonicaException) {
-                throw new ArgumentException($"Error in pixaWrite: pixa not written to stream: {filename}", e);
+                throw new LeptonicaArgumentException($"Error in pixaWrite: pixa not written to stream: {filename}", e);
             }
         }
     }
@@ -1399,13 +1399,13 @@ public sealed partial class Pixaa
         try {
             pixa = GetPixa(index, L.L_CLONE);
         } catch (ArgumentException e) {
-            throw new ArgumentException("Error in pixaaGetPix: pixa not retrieved", e);
+            throw new LeptonicaArgumentException("Error in pixaaGetPix: pixa not retrieved", e);
         }
         try {
             return pixa.GetPix(ipix, accessflag);
         } catch (ArgumentException e) {
             Log.Error("pixaaGetPix", "pix not retrieved");
-            throw new ArgumentException("Error in pixaaGetPix: pix not retrieved", e);
+            throw new LeptonicaArgumentException("Error in pixaaGetPix: pix not retrieved", e);
         }
     }
 
@@ -1626,7 +1626,7 @@ public sealed partial class Pixaa
             try {
                 return ReadStream(fp);
             } catch (Exception e) when (e is ArgumentException || e is LeptonicaException) {
-                throw new ArgumentException($"Error in pixaaRead: paa not read: {filename}", e);
+                throw new LeptonicaArgumentException($"Error in pixaaRead: paa not read: {filename}", e);
             }
         }
     }
@@ -1703,7 +1703,7 @@ public sealed partial class Pixaa
             try {
                 WriteStream(fp);
             } catch (Exception e) when (e is ArgumentException || e is LeptonicaException) {
-                throw new ArgumentException($"Error in pixaaWrite: paa not written to stream: {filename}", e);
+                throw new LeptonicaArgumentException($"Error in pixaaWrite: paa not written to stream: {filename}", e);
             }
         }
     }

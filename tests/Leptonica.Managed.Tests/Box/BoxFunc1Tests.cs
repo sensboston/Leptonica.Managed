@@ -67,9 +67,9 @@ public class BoxFunc1Tests
     public void Contains_InvalidBoxThrows()
     {
         Box zero = B(5, 5, 0, 0);
-        Assert.Throws<ArgumentException>(() => zero.Contains(B(1, 1, 1, 1)));
-        Assert.Throws<ArgumentException>(() => B(0, 0, 10, 10).Contains(zero));
-        Assert.Throws<ArgumentException>(() => B(0, 0, 10, 10).Contains(B(1, 1, 0, 3)));
+        Assert.ThrowsAny<ArgumentException>(() => zero.Contains(B(1, 1, 1, 1)));
+        Assert.ThrowsAny<ArgumentException>(() => B(0, 0, 10, 10).Contains(zero));
+        Assert.ThrowsAny<ArgumentException>(() => B(0, 0, 10, 10).Contains(B(1, 1, 0, 3)));
     }
 
     /*----------------------------- Intersects -----------------------------*/
@@ -97,8 +97,8 @@ public class BoxFunc1Tests
     [Fact]
     public void Intersects_InvalidBoxThrows()
     {
-        Assert.Throws<ArgumentException>(() => B(0, 0, 0, 5).Intersects(B(0, 0, 5, 5)));
-        Assert.Throws<ArgumentException>(() => B(0, 0, 5, 5).Intersects(B(1, 1, 5, 0)));
+        Assert.ThrowsAny<ArgumentException>(() => B(0, 0, 0, 5).Intersects(B(0, 0, 5, 5)));
+        Assert.ThrowsAny<ArgumentException>(() => B(0, 0, 5, 5).Intersects(B(1, 1, 5, 0)));
     }
 
     /*---------------------- Boxa containment / intersection ---------------------*/
@@ -345,8 +345,8 @@ public class BoxFunc1Tests
     [Fact]
     public void OverlapArea_InvalidBoxThrows()
     {
-        Assert.Throws<ArgumentException>(() => B(0, 0, 10, 10).OverlapArea(B(0, 0, 0, 0)));
-        Assert.Throws<ArgumentException>(() => B(0, 0, 0, 10).OverlapArea(B(0, 0, 4, 4)));
+        Assert.ThrowsAny<ArgumentException>(() => B(0, 0, 10, 10).OverlapArea(B(0, 0, 0, 0)));
+        Assert.ThrowsAny<ArgumentException>(() => B(0, 0, 0, 10).OverlapArea(B(0, 0, 4, 4)));
     }
 
     /*------------------------------ HandleOverlaps -----------------------------*/
@@ -354,9 +354,9 @@ public class BoxFunc1Tests
     [Fact]
     public void HandleOverlaps_InvalidOpThrows()
     {
-        Assert.Throws<ArgumentException>(
+        Assert.ThrowsAny<ArgumentException>(
             () => MakeBoxa((0, 0, 5, 5)).HandleOverlaps(0, 1, 0.0f, 1.0f, out _));
-        Assert.Throws<ArgumentException>(
+        Assert.ThrowsAny<ArgumentException>(
             () => MakeBoxa((0, 0, 5, 5)).HandleOverlaps(3, 1, 0.0f, 1.0f, out _));
     }
 
@@ -416,8 +416,8 @@ public class BoxFunc1Tests
     [Fact]
     public void OverlapDistance_InvalidBoxThrows()
     {
-        Assert.Throws<ArgumentException>(() => B(0, 0, 0, 5).OverlapDistance(B(0, 0, 5, 5), out _, out _));
-        Assert.Throws<ArgumentException>(() => B(0, 0, 5, 5).OverlapDistance(B(0, 0, 5, 0), out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => B(0, 0, 0, 5).OverlapDistance(B(0, 0, 5, 5), out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => B(0, 0, 5, 5).OverlapDistance(B(0, 0, 5, 0), out _, out _));
     }
 
     [Fact]
@@ -437,7 +437,7 @@ public class BoxFunc1Tests
     [Fact]
     public void SeparationDistance_InvalidBoxThrows()
     {
-        Assert.Throws<ArgumentException>(() => B(0, 0, 0, 0).SeparationDistance(B(0, 0, 5, 5), out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => B(0, 0, 0, 0).SeparationDistance(B(0, 0, 5, 5), out _, out _));
     }
 
     /*-------------------------------- CompareSize -------------------------------*/
@@ -470,10 +470,10 @@ public class BoxFunc1Tests
     [Fact]
     public void CompareSize_Errors()
     {
-        Assert.Throws<ArgumentException>(() => B(0, 0, 4, 4).CompareSize(B(0, 0, 4, 4), L.L_SORT_BY_X));
-        Assert.Throws<ArgumentException>(() => B(0, 0, 4, 4).CompareSize(B(0, 0, 4, 4), L.L_SORT_BY_MIN_DIMENSION));
-        Assert.Throws<ArgumentException>(() => B(0, 0, 0, 4).CompareSize(B(0, 0, 4, 4), L.L_SORT_BY_AREA));
-        Assert.Throws<ArgumentException>(() => B(0, 0, 4, 4).CompareSize(B(0, 0, 4, 0), L.L_SORT_BY_AREA));
+        Assert.ThrowsAny<ArgumentException>(() => B(0, 0, 4, 4).CompareSize(B(0, 0, 4, 4), L.L_SORT_BY_X));
+        Assert.ThrowsAny<ArgumentException>(() => B(0, 0, 4, 4).CompareSize(B(0, 0, 4, 4), L.L_SORT_BY_MIN_DIMENSION));
+        Assert.ThrowsAny<ArgumentException>(() => B(0, 0, 0, 4).CompareSize(B(0, 0, 4, 4), L.L_SORT_BY_AREA));
+        Assert.ThrowsAny<ArgumentException>(() => B(0, 0, 4, 4).CompareSize(B(0, 0, 4, 0), L.L_SORT_BY_AREA));
     }
 
     /*-------------------------------- ContainsPt --------------------------------*/
@@ -539,7 +539,7 @@ public class BoxFunc1Tests
     [Fact]
     public void GetNearestToPt_EmptyBoxaThrows()
     {
-        Assert.Throws<ArgumentException>(() => Boxa.Create(0).GetNearestToPt(1, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Boxa.Create(0).GetNearestToPt(1, 1));
     }
 
     [Fact]
@@ -555,9 +555,9 @@ public class BoxFunc1Tests
     public void GetNearestToLine_Errors()
     {
         Boxa grid = Grid();
-        Assert.Throws<ArgumentException>(() => grid.GetNearestToLine(5, 5));
-        Assert.Throws<ArgumentException>(() => grid.GetNearestToLine(-1, -1));
-        Assert.Throws<ArgumentException>(() => Boxa.Create(0).GetNearestToLine(5, -1));
+        Assert.ThrowsAny<ArgumentException>(() => grid.GetNearestToLine(5, 5));
+        Assert.ThrowsAny<ArgumentException>(() => grid.GetNearestToLine(-1, -1));
+        Assert.ThrowsAny<ArgumentException>(() => Boxa.Create(0).GetNearestToLine(5, -1));
     }
 
     /*------------------------------ GetNearestByDirection -----------------------------*/
@@ -621,10 +621,10 @@ public class BoxFunc1Tests
     public void GetNearestByDirection_Errors()
     {
         Boxa row = Row();
-        Assert.Throws<ArgumentException>(() => row.GetNearestByDirection(0, 9, L.L_ALL, 0, out _, out _));
-        Assert.Throws<ArgumentException>(() => row.GetNearestByDirection(0, L.L_FROM_LEFT, 1, 0, out _, out _));
-        Assert.Throws<ArgumentException>(() => row.GetNearestByDirection(4, L.L_FROM_LEFT, L.L_ALL, 0, out _, out _));
-        Assert.Throws<ArgumentException>(() => row.GetNearestByDirection(-1, L.L_FROM_LEFT, L.L_ALL, 0, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => row.GetNearestByDirection(0, 9, L.L_ALL, 0, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => row.GetNearestByDirection(0, L.L_FROM_LEFT, 1, 0, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => row.GetNearestByDirection(4, L.L_FROM_LEFT, L.L_ALL, 0, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => row.GetNearestByDirection(-1, L.L_FROM_LEFT, L.L_ALL, 0, out _, out _));
     }
 
     /*-------------------------------- GetCenter ---------------------------------*/
@@ -699,10 +699,10 @@ public class BoxFunc1Tests
     [Fact]
     public void ClipToRectangle_OutsideThrows()
     {
-        Assert.Throws<ArgumentException>(() => B(100, 0, 5, 5).ClipToRectangle(100, 50));
-        Assert.Throws<ArgumentException>(() => B(0, 50, 5, 5).ClipToRectangle(100, 50));
-        Assert.Throws<ArgumentException>(() => Neg(-10, 0, 10, 5).ClipToRectangle(100, 50));
-        Assert.Throws<ArgumentException>(() => Neg(0, -5, 5, 5).ClipToRectangle(100, 50));
+        Assert.ThrowsAny<ArgumentException>(() => B(100, 0, 5, 5).ClipToRectangle(100, 50));
+        Assert.ThrowsAny<ArgumentException>(() => B(0, 50, 5, 5).ClipToRectangle(100, 50));
+        Assert.ThrowsAny<ArgumentException>(() => Neg(-10, 0, 10, 5).ClipToRectangle(100, 50));
+        Assert.ThrowsAny<ArgumentException>(() => Neg(0, -5, 5, 5).ClipToRectangle(100, 50));
     }
 
     [Fact]
@@ -726,9 +726,9 @@ public class BoxFunc1Tests
     [Fact]
     public void ClipToRectangleParams_Errors()
     {
-        Assert.Throws<ArgumentException>(
+        Assert.ThrowsAny<ArgumentException>(
             () => Box.ClipToRectangleParams(B(100, 0, 5, 5), 100, 50, out _, out _, out _, out _, out _, out _));
-        Assert.Throws<ArgumentException>(      // inside, but without area
+        Assert.ThrowsAny<ArgumentException>(      // inside, but without area
             () => Box.ClipToRectangleParams(B(10, 5, 0, 0), 100, 50, out _, out _, out _, out _, out _, out _));
     }
 
@@ -788,8 +788,8 @@ public class BoxFunc1Tests
     public void BoxAdjustSides_NoAreaThrowsAndLeavesDestinationAlone()
     {
         Box boxs = B(10, 20, 30, 40);
-        Assert.Throws<ArgumentException>(() => Box.AdjustSides(null, boxs, 15, -15, 0, 0));
-        Assert.Throws<ArgumentException>(() => Box.AdjustSides(boxs, boxs, 0, 0, 20, -21));
+        Assert.ThrowsAny<ArgumentException>(() => Box.AdjustSides(null, boxs, 15, -15, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Box.AdjustSides(boxs, boxs, 0, 0, 20, -21));
         Assert.Equal((10, 20, 30, 40), G(boxs));
     }
 
@@ -835,8 +835,8 @@ public class BoxFunc1Tests
     public void BoxaAdjustBoxSides_InvalidIndexThrows()
     {
         Boxa boxa = MakeBoxa((10, 20, 30, 40));
-        Assert.Throws<ArgumentException>(() => boxa.AdjustBoxSides(1, 0, 0, 0, 0));
-        Assert.Throws<ArgumentException>(() => boxa.AdjustBoxSides(-1, 0, 0, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.AdjustBoxSides(1, 0, 0, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.AdjustBoxSides(-1, 0, 0, 0, 0));
     }
 
     /*--------------------------------- SetSide ---------------------------------*/
@@ -873,8 +873,8 @@ public class BoxFunc1Tests
     public void BoxSetSide_Errors()
     {
         Box box = B(10, 20, 30, 40);
-        Assert.Throws<ArgumentException>(() => box.SetSide(L.L_ADJUST_LEFT, 5, 0));
-        Assert.Throws<ArgumentException>(() => box.SetSide(L.L_SET_LEFT, -1, 0));
+        Assert.ThrowsAny<ArgumentException>(() => box.SetSide(L.L_ADJUST_LEFT, 5, 0));
+        Assert.ThrowsAny<ArgumentException>(() => box.SetSide(L.L_SET_LEFT, -1, 0));
         Assert.Equal((10, 20, 30, 40), G(box));
     }
 
@@ -897,9 +897,9 @@ public class BoxFunc1Tests
     public void BoxaSetSide_Errors()
     {
         Boxa boxas = MakeBoxa((10, 20, 30, 40));
-        Assert.Throws<ArgumentException>(() => Boxa.SetSide(MakeBoxa((1, 1, 1, 1)), boxas, L.L_SET_LEFT, 5, 0));
-        Assert.Throws<ArgumentException>(() => Boxa.SetSide(null, boxas, L.L_ADJUST_TOP, 5, 0));
-        Assert.Throws<ArgumentException>(() => Boxa.SetSide(null, boxas, L.L_SET_LEFT, -1, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Boxa.SetSide(MakeBoxa((1, 1, 1, 1)), boxas, L.L_SET_LEFT, 5, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Boxa.SetSide(null, boxas, L.L_ADJUST_TOP, 5, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Boxa.SetSide(null, boxas, L.L_SET_LEFT, -1, 0));
     }
 
     /*------------------------- AdjustWidth/HeightToTarget ------------------------*/
@@ -947,9 +947,9 @@ public class BoxFunc1Tests
     [Fact]
     public void AdjustWidthToTarget_Errors()
     {
-        Assert.Throws<ArgumentException>(() => Boxa.AdjustWidthToTarget(One(), One(), L.L_ADJUST_LEFT, 20, 0));
-        Assert.Throws<ArgumentException>(() => Boxa.AdjustWidthToTarget(null, One(), L.L_ADJUST_TOP, 20, 0));
-        Assert.Throws<ArgumentException>(() => Boxa.AdjustWidthToTarget(null, One(), L.L_ADJUST_LEFT, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Boxa.AdjustWidthToTarget(One(), One(), L.L_ADJUST_LEFT, 20, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Boxa.AdjustWidthToTarget(null, One(), L.L_ADJUST_TOP, 20, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Boxa.AdjustWidthToTarget(null, One(), L.L_ADJUST_LEFT, 0, 0));
     }
 
     [Fact]
@@ -970,9 +970,9 @@ public class BoxFunc1Tests
         Boxa boxas = MakeBoxa((10, 2, 30, 40));
         Assert.Same(boxas, Boxa.AdjustHeightToTarget(boxas, boxas, L.L_ADJUST_TOP, 46, 0));
         Assert.Equal((10, 0, 30, 46), G(boxas, 0));
-        Assert.Throws<ArgumentException>(() => Boxa.AdjustHeightToTarget(One(), One(), L.L_ADJUST_TOP, 20, 0));
-        Assert.Throws<ArgumentException>(() => Boxa.AdjustHeightToTarget(null, One(), L.L_ADJUST_LEFT, 20, 0));
-        Assert.Throws<ArgumentException>(() => Boxa.AdjustHeightToTarget(null, One(), L.L_ADJUST_TOP, -3, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Boxa.AdjustHeightToTarget(One(), One(), L.L_ADJUST_TOP, 20, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Boxa.AdjustHeightToTarget(null, One(), L.L_ADJUST_LEFT, 20, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Boxa.AdjustHeightToTarget(null, One(), L.L_ADJUST_TOP, -3, 0));
     }
 
     /*---------------------------------- Equal -----------------------------------*/
@@ -1027,8 +1027,8 @@ public class BoxFunc1Tests
     {
         Assert.True(Neg(-4, -4, 8, 8).Similar(Neg(-2, -3, 8, 8), 2, 2, 1, 1));
         Assert.False(Neg(-4, -4, 8, 8).Similar(Neg(-2, -3, 8, 8), 1, 2, 1, 1));
-        Assert.Throws<ArgumentException>(() => B(0, 0, 0, 5).Similar(B(0, 0, 5, 5), 9, 9, 9, 9));
-        Assert.Throws<ArgumentException>(() => B(0, 0, 5, 5).Similar(B(0, 0, 5, 0), 9, 9, 9, 9));
+        Assert.ThrowsAny<ArgumentException>(() => B(0, 0, 0, 5).Similar(B(0, 0, 5, 5), 9, 9, 9, 9));
+        Assert.ThrowsAny<ArgumentException>(() => B(0, 0, 5, 5).Similar(B(0, 0, 5, 0), 9, 9, 9, 9));
     }
 
     [Fact]
@@ -1045,7 +1045,7 @@ public class BoxFunc1Tests
     [Fact]
     public void BoxaSimilar_CountMismatchThrowsAndInvalidPairsAreMismatches()
     {
-        Assert.Throws<ArgumentException>(
+        Assert.ThrowsAny<ArgumentException>(
             () => MakeBoxa((0, 0, 1, 1)).Similar(Boxa.Create(0), 9, 9, 9, 9, 0));
         // an invalid box makes boxSimilar() fail; the pair counts as not similar and testing goes on
         Assert.False(MakeBoxa((0, 0, 0, 0)).Similar(MakeBoxa((0, 0, 0, 0)), 9, 9, 9, 9, 0));
@@ -1099,8 +1099,8 @@ public class BoxFunc1Tests
     [Fact]
     public void BoxaJoin_StartAfterEndThrows()
     {
-        Assert.Throws<ArgumentException>(() => Boxa.Create(0).Join(Three(), 2, 1));
-        Assert.Throws<ArgumentException>(() => Boxa.Create(0).Join(Three(), 3, -1));   // iend = 2 < 3
+        Assert.ThrowsAny<ArgumentException>(() => Boxa.Create(0).Join(Three(), 2, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Boxa.Create(0).Join(Three(), 3, -1));   // iend = 2 < 3
     }
 
     [Fact]
@@ -1134,9 +1134,9 @@ public class BoxFunc1Tests
 
         Boxaa baas = Boxaa.Create(0);
         baas.AddBoxa(Boxa.Create(0), L.L_INSERT);
-        Assert.Throws<ArgumentException>(() => baad.Join(baas, 1, -1));
+        Assert.ThrowsAny<ArgumentException>(() => baad.Join(baas, 1, -1));
         // unlike boxaJoin(), an empty source with a bad range is an error
-        Assert.Throws<ArgumentException>(() => baad.Join(Boxaa.Create(0), 0, -1));
+        Assert.ThrowsAny<ArgumentException>(() => baad.Join(Boxaa.Create(0), 0, -1));
     }
 
     /*------------------------------ Split / Merge ------------------------------*/
@@ -1213,8 +1213,8 @@ public class BoxFunc1Tests
     {
         Boxa one = MakeBoxa((1, 1, 1, 1));
         Boxa three = Three();
-        Assert.Throws<ArgumentException>(() => one.MergeEvenOdd(three, 0));       // ne < no
-        Assert.Throws<ArgumentException>(() => three.MergeEvenOdd(one, 0));       // ne > no + 1
+        Assert.ThrowsAny<ArgumentException>(() => one.MergeEvenOdd(three, 0));       // ne < no
+        Assert.ThrowsAny<ArgumentException>(() => three.MergeEvenOdd(one, 0));       // ne > no + 1
         Assert.Equal(5, three.MergeEvenOdd(MakeBoxa((8, 8, 8, 8), (9, 9, 9, 9)), 0).Count);
     }
 }

@@ -77,8 +77,8 @@ public class SpixIoTests
     [Fact]
     public void InvalidSpixBuffersAndStreamsThrow()
     {
-        Assert.Throws<ArgumentException>(() => Pix.ReadStreamSpix(null!));
-        Assert.Throws<ArgumentException>(() => Pix.WriteMemSpix(null!));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.ReadStreamSpix(null!));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.WriteMemSpix(null!));
         Assert.Throws<LeptonicaException>(() => Pix.ReadMemSpix(new byte[16]));
         Assert.Throws<LeptonicaException>(() => Pix.SreadHeaderSpix(new byte[28], out _, out _, out _, out _, out _));
 

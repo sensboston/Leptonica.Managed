@@ -299,9 +299,9 @@ public class SeedfillTests
     public void SeedfillBinary_RejectsBadArguments()
     {
         Pix p1 = Pix.Create(4, 4, 1), p8 = Pix.Create(4, 4, 8);
-        Assert.Throws<ArgumentException>(() => Pix.SeedfillBinary(null, p8, p1, 4));
-        Assert.Throws<ArgumentException>(() => Pix.SeedfillBinary(null, p1, p8, 4));
-        Assert.Throws<ArgumentException>(() => Pix.SeedfillBinary(null, p1, p1, 6));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.SeedfillBinary(null, p8, p1, 4));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.SeedfillBinary(null, p1, p8, 4));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.SeedfillBinary(null, p1, p1, 6));
     }
 
     [Fact]
@@ -447,7 +447,7 @@ public class SeedfillTests
         Assert.Same(inplace, r2);
         Assert.Equal(new[] { 0, 0, 0, 0, 0, 0, 0 }, Row(inplace, 0));
         Assert.Equal(new[] { 0, 0, 0, 0, 0, 0, 0 }, Row(inplace, 1));
-        Assert.Throws<ArgumentException>(() => Pix.RemoveSeededComponents(Pix.Create(7, 3, 1), seed, mask, 8, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.RemoveSeededComponents(Pix.Create(7, 3, 1), seed, mask, 8, 0));
     }
 
     /*----------------------------- Gray seedfill -----------------------------*/
@@ -567,13 +567,13 @@ public class SeedfillTests
     public void SeedfillGray_RejectsBadArguments()
     {
         Pix p8 = Pix.Create(4, 4, 8), p1 = Pix.Create(4, 4, 1), other = Pix.Create(5, 4, 8);
-        Assert.Throws<ArgumentException>(() => p1.SeedfillGray(p8, 4));
-        Assert.Throws<ArgumentException>(() => p8.SeedfillGray(p1, 4));
-        Assert.Throws<ArgumentException>(() => p8.SeedfillGray(p8, 5));
-        Assert.Throws<ArgumentException>(() => p8.SeedfillGray(other, 4));
-        Assert.Throws<ArgumentException>(() => p8.SeedfillGrayInv(other, 4));
-        Assert.Throws<ArgumentException>(() => p8.SeedfillGraySimple(other, 4));
-        Assert.Throws<ArgumentException>(() => p8.SeedfillGrayInvSimple(other, 4));
+        Assert.ThrowsAny<ArgumentException>(() => p1.SeedfillGray(p8, 4));
+        Assert.ThrowsAny<ArgumentException>(() => p8.SeedfillGray(p1, 4));
+        Assert.ThrowsAny<ArgumentException>(() => p8.SeedfillGray(p8, 5));
+        Assert.ThrowsAny<ArgumentException>(() => p8.SeedfillGray(other, 4));
+        Assert.ThrowsAny<ArgumentException>(() => p8.SeedfillGrayInv(other, 4));
+        Assert.ThrowsAny<ArgumentException>(() => p8.SeedfillGraySimple(other, 4));
+        Assert.ThrowsAny<ArgumentException>(() => p8.SeedfillGrayInvSimple(other, 4));
     }
 
     [Fact]
@@ -695,10 +695,10 @@ public class SeedfillTests
     public void DistanceFunction_RejectsBadArguments()
     {
         Pix p1 = Pix.Create(5, 5, 1), p8 = Pix.Create(5, 5, 8);
-        Assert.Throws<ArgumentException>(() => p8.DistanceFunction(4, 8, L.L_BOUNDARY_BG));
-        Assert.Throws<ArgumentException>(() => p1.DistanceFunction(6, 8, L.L_BOUNDARY_BG));
-        Assert.Throws<ArgumentException>(() => p1.DistanceFunction(4, 32, L.L_BOUNDARY_BG));
-        Assert.Throws<ArgumentException>(() => p1.DistanceFunction(4, 8, 3));
+        Assert.ThrowsAny<ArgumentException>(() => p8.DistanceFunction(4, 8, L.L_BOUNDARY_BG));
+        Assert.ThrowsAny<ArgumentException>(() => p1.DistanceFunction(6, 8, L.L_BOUNDARY_BG));
+        Assert.ThrowsAny<ArgumentException>(() => p1.DistanceFunction(4, 32, L.L_BOUNDARY_BG));
+        Assert.ThrowsAny<ArgumentException>(() => p1.DistanceFunction(4, 8, 3));
     }
 
     /*------------------------------- Seed spread -----------------------------*/
@@ -775,6 +775,6 @@ public class SeedfillTests
         Assert.Equal(new[] { 1, 0, 1 }, Row(r, 0));
         Assert.Equal(new[] { 1, 1, 0 }, Row(r, 1));
         Assert.Equal(new[] { 0, 1, 1 }, Row(r, 2));
-        Assert.Throws<ArgumentException>(() => Pix.Create(3, 3, 1).FindEqualValues(b));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(3, 3, 1).FindEqualValues(b));
     }
 }

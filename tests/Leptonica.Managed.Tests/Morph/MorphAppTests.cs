@@ -45,8 +45,8 @@ public class MorphAppTests
         sela.AddSel(Sel.CreateBrick(3, 1, 1, 0, L.SEL_HIT), "v", L.L_COPY);
         Assert.Equal(60, pix.UnionOfMorphOps(sela, L.L_MORPH_DILATE).CountPixels(null));
         Assert.Equal(36, pix.IntersectionOfMorphOps(sela, L.L_MORPH_DILATE).CountPixels(null));
-        Assert.Throws<ArgumentException>(() => pix.UnionOfMorphOps(sela, 99));
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 8).UnionOfMorphOps(sela, L.L_MORPH_ERODE));
+        Assert.ThrowsAny<ArgumentException>(() => pix.UnionOfMorphOps(sela, 99));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 8).UnionOfMorphOps(sela, L.L_MORPH_ERODE));
     }
 
     [Fact]
@@ -113,7 +113,7 @@ public class MorphAppTests
         Assert.Equal(1.0f, na.GetFValue(3));
         Assert.Equal(1.0f, na.GetFValue(5));
         Assert.Equal(0.0f, na.GetFValue(4));
-        Assert.Throws<ArgumentException>(() => pix.RunHistogramMorph(2, L.L_HORIZ, 10));
+        Assert.ThrowsAny<ArgumentException>(() => pix.RunHistogramMorph(2, L.L_HORIZ, 10));
     }
 
     [Fact]
@@ -130,7 +130,7 @@ public class MorphAppTests
         Pix black = pix.Tophat(5, 5, L.L_TOPHAT_BLACK);
         Assert.Equal(0u, Get(black, 10, 10));
         Assert.Equal(0, (int)Get(pix.Tophat(1, 1, L.L_TOPHAT_WHITE), 10, 10));
-        Assert.Throws<ArgumentException>(() => pix.Tophat(5, 5, 7));
+        Assert.ThrowsAny<ArgumentException>(() => pix.Tophat(5, 5, 7));
     }
 
     [Fact]
@@ -175,7 +175,7 @@ public class MorphAppTests
         Pix empty = Pix.Create(10, 10, 1);
         empty.Centroid(null, null, out x, out y);
         Assert.Equal(0.0f, x);
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 4).Centroid(null, null, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 4).Centroid(null, null, out _, out _));
     }
 
     [Fact]

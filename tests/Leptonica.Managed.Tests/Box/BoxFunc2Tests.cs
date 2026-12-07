@@ -107,8 +107,8 @@ public class BoxFunc2Tests
     [Fact]
     public void TransformOrdered_InvalidOrderThrows()
     {
-        Assert.Throws<ArgumentException>(() => B(1, 1, 2, 2).TransformOrdered(0, 0, 1.0f, 1.0f, 0, 0, 0.0f, 0));
-        Assert.Throws<ArgumentException>(() => B(1, 1, 2, 2).TransformOrdered(0, 0, 1.0f, 1.0f, 0, 0, 0.0f, 7));
+        Assert.ThrowsAny<ArgumentException>(() => B(1, 1, 2, 2).TransformOrdered(0, 0, 1.0f, 1.0f, 0, 0, 0.0f, 0));
+        Assert.ThrowsAny<ArgumentException>(() => B(1, 1, 2, 2).TransformOrdered(0, 0, 1.0f, 1.0f, 0, 0, 0.0f, 7));
     }
 
     [Fact]
@@ -145,7 +145,7 @@ public class BoxFunc2Tests
         Boxa boxa = MakeBoxa((10, 20, 30, 40), (0, 0, 0, 0));
         Boxa res = boxa.TransformOrdered(5, 7, 2.0f, 3.0f, 0, 0, 0.0f, L.L_TR_SC_RO);
         Assert.Equal(new[] { (30, 81, 60, 120), (0, 0, 0, 0) }, GA(res));
-        Assert.Throws<ArgumentException>(
+        Assert.ThrowsAny<ArgumentException>(
             () => boxa.TransformOrdered(5, 7, 2.0f, 3.0f, 0, 0, 0.0f, 0));
     }
 
@@ -180,10 +180,10 @@ public class BoxFunc2Tests
     [Fact]
     public void RotateOrth_InvalidInputs()
     {
-        Assert.Throws<ArgumentException>(() => B(1, 1, 2, 2).RotateOrth(10, 10, 4));
-        Assert.Throws<ArgumentException>(() => B(1, 1, 2, 2).RotateOrth(10, 10, -1));
+        Assert.ThrowsAny<ArgumentException>(() => B(1, 1, 2, 2).RotateOrth(10, 10, 4));
+        Assert.ThrowsAny<ArgumentException>(() => B(1, 1, 2, 2).RotateOrth(10, 10, -1));
         Assert.Equal((0, 0, 0, 0), G(B(1, 1, 0, 2).RotateOrth(10, 10, 1)));
-        Assert.Throws<ArgumentException>(() => MakeBoxa((1, 1, 2, 2)).RotateOrth(10, 10, 4));
+        Assert.ThrowsAny<ArgumentException>(() => MakeBoxa((1, 1, 2, 2)).RotateOrth(10, 10, 4));
     }
 
     [Fact]
@@ -229,11 +229,11 @@ public class BoxFunc2Tests
         Pta pta = Pta.Create(2);
         pta.AddPt(1, 2);
         pta.AddPt(3, 4);
-        Assert.Throws<ArgumentException>(() => boxa.ShiftWithPta(pta, 0));
-        Assert.Throws<ArgumentException>(() => boxa.ShiftWithPta(pta, 2));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.ShiftWithPta(pta, 0));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.ShiftWithPta(pta, 2));
         Pta pta1 = Pta.Create(1);
         pta1.AddPt(1, 2);
-        Assert.Throws<ArgumentException>(() => boxa.ShiftWithPta(pta1, 1));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.ShiftWithPta(pta1, 1));
     }
 
     /*----------------------------------- boxaSort -----------------------------------*/
@@ -258,11 +258,11 @@ public class BoxFunc2Tests
     public void Sort_InvalidTypeOrOrderThrows()
     {
         Boxa boxa = SortFixture();
-        Assert.Throws<ArgumentException>(() => boxa.Sort(0, L.L_SORT_INCREASING, out _));
-        Assert.Throws<ArgumentException>(() => boxa.Sort(12, L.L_SORT_INCREASING, out _));
-        Assert.Throws<ArgumentException>(() => boxa.Sort(L.L_SORT_BY_X, 0, out _));
-        Assert.Throws<ArgumentException>(() => boxa.BinSort(L.L_SORT_BY_RIGHT, L.L_SORT_INCREASING, out _));
-        Assert.Throws<ArgumentException>(() => boxa.BinSort(L.L_SORT_BY_X, 3, out _));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.Sort(0, L.L_SORT_INCREASING, out _));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.Sort(12, L.L_SORT_INCREASING, out _));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.Sort(L.L_SORT_BY_X, 0, out _));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.BinSort(L.L_SORT_BY_RIGHT, L.L_SORT_INCREASING, out _));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.BinSort(L.L_SORT_BY_X, 3, out _));
     }
 
     // Expected index arrays follow from the shellsort of numaGetSortIndex(): ties keep the
@@ -340,7 +340,7 @@ public class BoxFunc2Tests
     [Fact]
     public void Sort2d_EmptyThrows()
     {
-        Assert.Throws<ArgumentException>(() => Boxa.Create(0).Sort2d(out _, 0, 0, 5));
+        Assert.ThrowsAny<ArgumentException>(() => Boxa.Create(0).Sort2d(out _, 0, 0, 5));
     }
 
     [Fact]
@@ -388,9 +388,9 @@ public class BoxFunc2Tests
         Numaa naa = Numaa.Create(1);
         Numa na = Numa.CreateFromIArray(new[] { 0, 1 }, 2);
         naa.AddNuma(na, L.L_INSERT);
-        Assert.Throws<ArgumentException>(() => Boxa.Create(0).Sort2dByIndex(naa));
+        Assert.ThrowsAny<ArgumentException>(() => Boxa.Create(0).Sort2dByIndex(naa));
         // 2 numbers in naa, 3 boxes
-        Assert.Throws<ArgumentException>(
+        Assert.ThrowsAny<ArgumentException>(
             () => MakeBoxa((1, 1, 1, 1), (2, 2, 2, 2), (3, 3, 3, 3)).Sort2dByIndex(naa));
     }
 
@@ -445,7 +445,7 @@ public class BoxFunc2Tests
     public void ExtractAsNuma_NoValidBoxes()
     {
         Boxa boxa = MakeBoxa((1, 1, 0, 0));
-        Assert.Throws<ArgumentException>(() => boxa.ExtractAsNuma(
+        Assert.ThrowsAny<ArgumentException>(() => boxa.ExtractAsNuma(
             out _, out _, out _, out _, out _, out _, 0));
         boxa.ExtractAsNuma(out Numa nal, out _, out _, out _, out _, out _, 1);
         Assert.Equal(new[] { 1 }, I(nal));
@@ -473,7 +473,7 @@ public class BoxFunc2Tests
     [Fact]
     public void ExtractAsPta_NoValidBoxesThrows()
     {
-        Assert.Throws<ArgumentException>(() => MakeBoxa((1, 1, 0, 0)).ExtractAsPta(
+        Assert.ThrowsAny<ArgumentException>(() => MakeBoxa((1, 1, 0, 0)).ExtractAsPta(
             out _, out _, out _, out _, out _, out _, 0));
     }
 
@@ -492,8 +492,8 @@ public class BoxFunc2Tests
     [Fact]
     public void ExtractCorners_InvalidLocationThrows()
     {
-        Assert.Throws<ArgumentException>(() => ExtractFixture().ExtractCorners(0));
-        Assert.Throws<ArgumentException>(() => ExtractFixture().ExtractCorners(6));
+        Assert.ThrowsAny<ArgumentException>(() => ExtractFixture().ExtractCorners(0));
+        Assert.ThrowsAny<ArgumentException>(() => ExtractFixture().ExtractCorners(6));
     }
 
     /*------------------------------------ statistics ------------------------------------*/
@@ -508,11 +508,11 @@ public class BoxFunc2Tests
     [Fact]
     public void GetRankVals_InvalidInputs()
     {
-        Assert.Throws<ArgumentException>(() => StatsFixture().GetRankVals(-0.1f, out _, out _, out _, out _, out _, out _));
-        Assert.Throws<ArgumentException>(() => StatsFixture().GetRankVals(1.5f, out _, out _, out _, out _, out _, out _));
-        Assert.Throws<ArgumentException>(
+        Assert.ThrowsAny<ArgumentException>(() => StatsFixture().GetRankVals(-0.1f, out _, out _, out _, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => StatsFixture().GetRankVals(1.5f, out _, out _, out _, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(
             () => MakeBoxa((0, 0, 0, 0)).GetRankVals(0.5f, out _, out _, out _, out _, out _, out _));
-        Assert.Throws<ArgumentException>(
+        Assert.ThrowsAny<ArgumentException>(
             () => Boxa.Create(0).GetMedianVals(out _, out _, out _, out _, out _, out _));
     }
 
@@ -551,7 +551,7 @@ public class BoxFunc2Tests
     [Fact]
     public void GetAverageSize_EmptyThrows()
     {
-        Assert.Throws<ArgumentException>(() => Boxa.Create(0).GetAverageSize(out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Boxa.Create(0).GetAverageSize(out _, out _));
     }
 
     /*------------------------------- Boxaa functions -------------------------------*/
@@ -559,7 +559,7 @@ public class BoxFunc2Tests
     [Fact]
     public void BoxaaGetExtent_EmptyThrows()
     {
-        Assert.Throws<ArgumentException>(() => Boxaa.Create(0).GetExtent(out _, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Boxaa.Create(0).GetExtent(out _, out _, out _, out _));
     }
 
     [Fact]
@@ -611,7 +611,7 @@ public class BoxFunc2Tests
         Boxa copied = baa.FlattenToBoxa(out _, L.L_COPY);
         Assert.Same(orig, cloned.GetBox(0, L.L_CLONE));
         Assert.NotSame(orig, copied.GetBox(0, L.L_CLONE));
-        Assert.Throws<ArgumentException>(() => baa.FlattenToBoxa(out _, L.L_INSERT));
+        Assert.ThrowsAny<ArgumentException>(() => baa.FlattenToBoxa(out _, L.L_INSERT));
     }
 
     [Fact]
@@ -627,7 +627,7 @@ public class BoxFunc2Tests
         Boxa b2 = baa.FlattenAligned(2, B(9, 9, 9, 9), L.L_COPY);
         Assert.Equal(new[] { (1, 1, 1, 1), (2, 2, 2, 2), (9, 9, 9, 9), (9, 9, 9, 9),
                              (3, 3, 3, 3), (9, 9, 9, 9) }, GA(b2));
-        Assert.Throws<ArgumentException>(() => baa.FlattenAligned(2, null, L.L_INSERT));
+        Assert.ThrowsAny<ArgumentException>(() => baa.FlattenAligned(2, null, L.L_INSERT));
     }
 
     [Fact]
@@ -648,7 +648,7 @@ public class BoxFunc2Tests
         Assert.Equal(new[] { (1, 1, 1, 1), (2, 2, 2, 2), (3, 3, 3, 3) }, GA(baa.GetBoxa(0, L.L_CLONE)));
         Assert.Equal(new[] { (4, 4, 4, 4), (5, 5, 5, 5), (6, 6, 6, 6) }, GA(baa.GetBoxa(1, L.L_CLONE)));
         Assert.Equal(3, boxa.EncapsulateAligned(2, L.L_CLONE).Count);
-        Assert.Throws<ArgumentException>(() => boxa.EncapsulateAligned(3, L.L_INSERT));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.EncapsulateAligned(3, L.L_INSERT));
     }
 
     [Fact]
@@ -680,11 +680,11 @@ public class BoxFunc2Tests
     [Fact]
     public void Transpose_InvalidInputs()
     {
-        Assert.Throws<ArgumentException>(() => Boxaa.Create(0).Transpose());
+        Assert.ThrowsAny<ArgumentException>(() => Boxaa.Create(0).Transpose());
         Boxaa baas = Boxaa.Create(0);
         baas.AddBoxa(MakeBoxa((1, 1, 1, 1), (2, 2, 2, 2)), L.L_INSERT);
         baas.AddBoxa(MakeBoxa((4, 4, 4, 4)), L.L_INSERT);
-        Assert.Throws<ArgumentException>(() => baas.Transpose());
+        Assert.ThrowsAny<ArgumentException>(() => baas.Transpose());
     }
 
     [Fact]

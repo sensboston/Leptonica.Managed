@@ -50,10 +50,10 @@ public class GplotTests : IDisposable
     [Fact]
     public void Create_Invalid()
     {
-        Assert.Throws<ArgumentException>(() => Gplot.Create("root", L.GPLOT_NONE, null, null, null));
-        Assert.Throws<ArgumentException>(() => Gplot.Create("root", 17, null, null, null));
+        Assert.ThrowsAny<ArgumentException>(() => Gplot.Create("root", L.GPLOT_NONE, null, null, null));
+        Assert.ThrowsAny<ArgumentException>(() => Gplot.Create("root", 17, null, null, null));
         foreach (string bad in new[] { "a;b", "a|b", "a&b", "`ls`", "$(ls)", "a>b", "a<b", "a\"b", "a?b", "a*b" })
-            Assert.Throws<ArgumentException>(() => Gplot.Create(bad, L.GPLOT_PNG, null, null, null));
+            Assert.ThrowsAny<ArgumentException>(() => Gplot.Create(bad, L.GPLOT_PNG, null, null, null));
     }
 
     [Fact]
@@ -97,10 +97,10 @@ public class GplotTests : IDisposable
     public void AddPlot_Invalid()
     {
         Gplot gplot = Gplot.Create((dir + "/p"), L.GPLOT_PNG, null, null, null);
-        Assert.Throws<ArgumentException>(() => gplot.AddPlot(null, MakeNuma(1f), -1, null));
-        Assert.Throws<ArgumentException>(() => gplot.AddPlot(null, MakeNuma(1f), L.NUM_GPLOT_STYLES, null));
-        Assert.Throws<ArgumentException>(() => gplot.AddPlot(null, Numa.Create(0), L.GPLOT_LINES, null));
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() => gplot.AddPlot(null, MakeNuma(1f), -1, null));
+        Assert.ThrowsAny<ArgumentException>(() => gplot.AddPlot(null, MakeNuma(1f), L.NUM_GPLOT_STYLES, null));
+        Assert.ThrowsAny<ArgumentException>(() => gplot.AddPlot(null, Numa.Create(0), L.GPLOT_LINES, null));
+        Assert.ThrowsAny<ArgumentException>(() =>
             gplot.AddPlot(MakeNuma(1f), MakeNuma(1f, 2f), L.GPLOT_LINES, null));
     }
 
@@ -110,8 +110,8 @@ public class GplotTests : IDisposable
         Gplot gplot = Gplot.Create((dir + "/p"), L.GPLOT_PNG, null, null, null);
         gplot.SetScaling(L.GPLOT_LOG_SCALE_X_Y);
         Assert.Equal(L.GPLOT_LOG_SCALE_X_Y, gplot.Scaling);
-        Assert.Throws<ArgumentException>(() => gplot.SetScaling(4));
-        Assert.Throws<ArgumentException>(() => gplot.SetScaling(-1));
+        Assert.ThrowsAny<ArgumentException>(() => gplot.SetScaling(4));
+        Assert.ThrowsAny<ArgumentException>(() => gplot.SetScaling(-1));
     }
 
     [Fact]
@@ -199,7 +199,7 @@ public class GplotTests : IDisposable
     public void MakeOutputPix_RequiresImageFormat()
     {
         Gplot gplot = Gplot.Create((dir + "/ps"), L.GPLOT_PS, null, null, null);
-        Assert.Throws<ArgumentException>(() => gplot.MakeOutputPix());
+        Assert.ThrowsAny<ArgumentException>(() => gplot.MakeOutputPix());
     }
 
     [Fact]
@@ -207,13 +207,13 @@ public class GplotTests : IDisposable
     {
         Numa na = MakeNuma(1f, 2f);
         string root = (dir + "/s");
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             Gplot.SimpleXY1(null, na, 9, L.GPLOT_PNG, root, null));
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             Gplot.SimpleXY1(null, na, L.GPLOT_LINES, L.GPLOT_NONE, root, null));
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             Gplot.SimpleXY2(null, na, na, 9, L.GPLOT_PNG, root, null));
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             Gplot.SimpleXYN(null, Numaa.Create(0), L.GPLOT_LINES, L.GPLOT_PNG, root, null));
     }
 
@@ -272,8 +272,8 @@ public class GplotTests : IDisposable
     {
         string file = (dir + "/bad.ser");
         File.WriteAllText(file, "Not a gplot\n");
-        Assert.Throws<ArgumentException>(() => Gplot.Read(file));
+        Assert.ThrowsAny<ArgumentException>(() => Gplot.Read(file));
         File.WriteAllText(file, "Gplot Version 7\n");
-        Assert.Throws<ArgumentException>(() => Gplot.Read(file));
+        Assert.ThrowsAny<ArgumentException>(() => Gplot.Read(file));
     }
 }

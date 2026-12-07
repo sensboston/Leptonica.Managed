@@ -160,11 +160,11 @@ public class ConnCompTests
     {
         Pix pix1 = Pix.Create(8, 8, 1);
         Pix pix8 = Pix.Create(8, 8, 8);
-        Assert.Throws<ArgumentException>(() => pix8.ConnCompBB(4));
-        Assert.Throws<ArgumentException>(() => pix8.CountConnComp(4));
-        Assert.Throws<ArgumentException>(() => pix1.ConnCompBB(6));
-        Assert.Throws<ArgumentException>(() => pix1.CountConnComp(5));
-        Assert.Throws<ArgumentException>(() => pix1.ConnComp(0));
+        Assert.ThrowsAny<ArgumentException>(() => pix8.ConnCompBB(4));
+        Assert.ThrowsAny<ArgumentException>(() => pix8.CountConnComp(4));
+        Assert.ThrowsAny<ArgumentException>(() => pix1.ConnCompBB(6));
+        Assert.ThrowsAny<ArgumentException>(() => pix1.CountConnComp(5));
+        Assert.ThrowsAny<ArgumentException>(() => pix1.ConnComp(0));
     }
 
     [Theory]

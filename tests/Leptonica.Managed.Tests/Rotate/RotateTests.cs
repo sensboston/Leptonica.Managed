@@ -144,11 +144,11 @@ public class RotateTests
     public void InvalidArguments()
     {
         Pix pixs = Pix.Create(4, 4, 8);
-        Assert.Throws<ArgumentException>(() => pixs.Rotate(0.5f, 0, L.L_BRING_IN_WHITE, 0, 0));
-        Assert.Throws<ArgumentException>(() => pixs.Rotate(0.5f, L.L_ROTATE_SAMPLING, 0, 0, 0));
-        Assert.Throws<ArgumentException>(() => pixs.RotateBySampling(2, 2, 0.5f, 0));
-        Assert.Throws<ArgumentException>(() => pixs.EmbedForRotation(0.5f, 0, 4, 4));
-        Assert.Throws<ArgumentException>(() => pixs.RotateBinaryNice(0.1f, L.L_BRING_IN_WHITE));
-        Assert.Throws<ArgumentException>(() => pixs.RotateWithAlpha(0.1f, null, 1.0f));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.Rotate(0.5f, 0, L.L_BRING_IN_WHITE, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.Rotate(0.5f, L.L_ROTATE_SAMPLING, 0, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.RotateBySampling(2, 2, 0.5f, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.EmbedForRotation(0.5f, 0, 4, 4));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.RotateBinaryNice(0.1f, L.L_BRING_IN_WHITE));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.RotateWithAlpha(0.1f, null, 1.0f));
     }
 }

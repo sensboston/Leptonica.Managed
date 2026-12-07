@@ -56,8 +56,8 @@ public class ColorQuant1Tests
     [Fact]
     public void MakeRGBToIndexTables_RejectsBadLevels()
     {
-        Assert.Throws<ArgumentException>(() => Pix.MakeRGBToIndexTables(0, out _, out _, out _));
-        Assert.Throws<ArgumentException>(() => Pix.MakeRGBToIndexTables(7, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.MakeRGBToIndexTables(0, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.MakeRGBToIndexTables(7, out _, out _, out _));
     }
 
     [Fact]
@@ -104,9 +104,9 @@ public class ColorQuant1Tests
         Assert.Equal(2, pix.NumberOccupiedOctcubes(1, 1, -1f));
         Assert.Equal(1, pix.NumberOccupiedOctcubes(1, 3, -1f));
         Assert.Equal(2, pix.NumberOccupiedOctcubes(3, 0, -1f));
-        Assert.Throws<ArgumentException>(() => pix.NumberOccupiedOctcubes(1, -1, -1f));
-        Assert.Throws<ArgumentException>(() => pix.NumberOccupiedOctcubes(1, 1, 0.5f));
-        Assert.Throws<ArgumentException>(() => pix.NumberOccupiedOctcubes(0, 1, -1f));
+        Assert.ThrowsAny<ArgumentException>(() => pix.NumberOccupiedOctcubes(1, -1, -1f));
+        Assert.ThrowsAny<ArgumentException>(() => pix.NumberOccupiedOctcubes(1, 1, 0.5f));
+        Assert.ThrowsAny<ArgumentException>(() => pix.NumberOccupiedOctcubes(0, 1, -1f));
     }
 
     /*------------------------------ few colors -------------------------*/
@@ -149,9 +149,9 @@ public class ColorQuant1Tests
     [Fact]
     public void FewColorsOctcubeQuant1_InvalidArgs()
     {
-        Assert.Throws<ArgumentException>(() => Pix.Create(2, 2, 8).FewColorsOctcubeQuant1(3));
-        Assert.Throws<ArgumentException>(() => Pix.Create(2, 2, 32).FewColorsOctcubeQuant1(0));
-        Assert.Throws<ArgumentException>(() => Pix.Create(2, 2, 32).FewColorsOctcubeQuant1(7));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(2, 2, 8).FewColorsOctcubeQuant1(3));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(2, 2, 32).FewColorsOctcubeQuant1(0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(2, 2, 32).FewColorsOctcubeQuant1(7));
     }
 
     [Fact]
@@ -184,8 +184,8 @@ public class ColorQuant1Tests
     {
         Pix pix = Pix.Create(2, 2, 32);
         Numa na = pix.OctcubeHistogram(3, out int ncolors);
-        Assert.Throws<ArgumentException>(() => pix.FewColorsOctcubeQuant2(2, na, ncolors, out _));
-        Assert.Throws<ArgumentException>(() => pix.FewColorsOctcubeQuant2(3, na, 257, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.FewColorsOctcubeQuant2(2, na, ncolors, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.FewColorsOctcubeQuant2(3, na, 257, out _));
     }
 
     /*----------------------------- fixed octcubes ----------------------*/
@@ -224,7 +224,7 @@ public class ColorQuant1Tests
         Pix.ComposeRGBPixel(192, 192, 192, out uint light);
         Assert.Equal(dark, Get(pixd, 0, 0));
         Assert.Equal(light, Get(pixd, 1, 0));
-        Assert.Throws<ArgumentException>(() => pix.FixedOctcubeQuantGenRGB(0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.FixedOctcubeQuantGenRGB(0));
     }
 
     /*----------------------------- from a colormap ---------------------*/
@@ -241,8 +241,8 @@ public class ColorQuant1Tests
         Assert.Equal(8, tab2.Length);
         Assert.Equal(0, tab2[0]);
         Assert.Equal(1, tab2[7]);
-        Assert.Throws<ArgumentException>(() => cmap.ToOctcubeLUT(0, L.L_EUCLIDEAN_DISTANCE));
-        Assert.Throws<ArgumentException>(() => cmap.ToOctcubeLUT(1, 99));
+        Assert.ThrowsAny<ArgumentException>(() => cmap.ToOctcubeLUT(0, L.L_EUCLIDEAN_DISTANCE));
+        Assert.ThrowsAny<ArgumentException>(() => cmap.ToOctcubeLUT(1, 99));
     }
 
     [Fact]
@@ -275,13 +275,13 @@ public class ColorQuant1Tests
     {
         PixColormap cmap = PixColormap.Create(2);
         cmap.AddColor(0, 0, 0);
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             Pix.Create(2, 2, 32).QuantFromCmap(cmap, 3, 4, L.L_EUCLIDEAN_DISTANCE));
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             Pix.Create(2, 2, 16).QuantFromCmap(cmap, 2, 4, L.L_EUCLIDEAN_DISTANCE));
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             Pix.Create(2, 2, 32).OctcubeQuantFromCmap(cmap, 2, 7, L.L_EUCLIDEAN_DISTANCE));
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             Pix.Create(2, 2, 32).OctcubeQuantFromCmap(cmap, 2, 4, 55));
     }
 
@@ -358,9 +358,9 @@ public class ColorQuant1Tests
     [Fact]
     public void OctreeQuantByPopulation_InvalidArgs()
     {
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).OctreeQuantByPopulation(4, 0));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 32).OctreeQuantByPopulation(5, 0));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 32).OctreeQuantByPopulation(2, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).OctreeQuantByPopulation(4, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 32).OctreeQuantByPopulation(5, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 32).OctreeQuantByPopulation(2, 0));
     }
 
     [Fact]
@@ -401,7 +401,7 @@ public class ColorQuant1Tests
         Pix pix = MakeRgb(4, 4, (x, y) => (x * 60, y * 60, 100));
         Assert.Equal(4, pix.OctreeQuantNumColors(2, 0).Depth);      // set to 8
         Assert.Equal(8, pix.OctreeQuantNumColors(1000, 0).Depth);   // set to 256
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).OctreeQuantNumColors(16, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).OctreeQuantNumColors(16, 0));
     }
 
     [Fact]
@@ -422,10 +422,10 @@ public class ColorQuant1Tests
     public void OctcubeQuantMixedWithGray_InvalidArgs()
     {
         Pix pix = Pix.Create(2, 2, 32);
-        Assert.Throws<ArgumentException>(() => pix.OctcubeQuantMixedWithGray(8, 1, 10));
-        Assert.Throws<ArgumentException>(() => pix.OctcubeQuantMixedWithGray(4, 9, 10));
-        Assert.Throws<ArgumentException>(() => pix.OctcubeQuantMixedWithGray(8, 193, 10));
-        Assert.Throws<ArgumentException>(() => pix.OctcubeQuantMixedWithGray(2, 4, 10));
+        Assert.ThrowsAny<ArgumentException>(() => pix.OctcubeQuantMixedWithGray(8, 1, 10));
+        Assert.ThrowsAny<ArgumentException>(() => pix.OctcubeQuantMixedWithGray(4, 9, 10));
+        Assert.ThrowsAny<ArgumentException>(() => pix.OctcubeQuantMixedWithGray(8, 193, 10));
+        Assert.ThrowsAny<ArgumentException>(() => pix.OctcubeQuantMixedWithGray(2, 4, 10));
     }
 
     [Theory]
@@ -460,9 +460,9 @@ public class ColorQuant1Tests
     [Fact]
     public void OctreeColorQuant_InvalidArgs()
     {
-        Assert.Throws<ArgumentException>(() => Pix.Create(8, 8, 8).OctreeColorQuant(200, 0));
-        Assert.Throws<ArgumentException>(() => Pix.Create(8, 8, 32).OctreeColorQuant(100, 0));
-        Assert.Throws<ArgumentException>(() => Pix.Create(8, 8, 32).OctreeColorQuant(241, 0));
-        Assert.Throws<ArgumentException>(() => Pix.Create(8, 8, 32).OctreeColorQuantGeneral(100, 0, 0f, 0f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(8, 8, 8).OctreeColorQuant(200, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(8, 8, 32).OctreeColorQuant(100, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(8, 8, 32).OctreeColorQuant(241, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(8, 8, 32).OctreeColorQuantGeneral(100, 0, 0f, 0f));
     }
 }

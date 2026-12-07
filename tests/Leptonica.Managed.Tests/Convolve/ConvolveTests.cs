@@ -73,7 +73,7 @@ public class ConvolveTests
     [Fact]
     public void BlockconvAccum_RejectsOtherDepths()
     {
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 16).BlockconvAccum());
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 16).BlockconvAccum());
     }
 
     [Fact]
@@ -204,7 +204,7 @@ public class ConvolveTests
     [Fact]
     public void BlockconvGray_RejectsNon8bpp()
     {
-        Assert.Throws<ArgumentException>(() => Pix.Create(9, 9, 32).BlockconvGray(null, 1, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(9, 9, 32).BlockconvGray(null, 1, 1));
     }
 
     [Fact]
@@ -229,7 +229,7 @@ public class ConvolveTests
         Pix pix = MakePix(rng, 11, 11, 8, 255);
         AssertSame(pix.BlockconvGray(null, 2, 2), pix.Blockconv(2, 2));
         AssertSame(pix, pix.Blockconv(0, 2));
-        Assert.Throws<ArgumentException>(() => Pix.Create(9, 9, 16).Blockconv(1, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(9, 9, 16).Blockconv(1, 1));
     }
 
     [Fact]
@@ -384,9 +384,9 @@ public class ConvolveTests
     public void WindowedMean_RejectsBadArguments()
     {
         Pix pix = Pix.Create(20, 20, 8);
-        Assert.Throws<ArgumentException>(() => pix.WindowedMean(1, 2, 0, 1));
-        Assert.Throws<ArgumentException>(() => pix.WindowedMeanSquare(2, 1, 0));
-        Assert.Throws<ArgumentException>(() => Pix.Create(20, 20, 16).WindowedMean(2, 2, 0, 1));
+        Assert.ThrowsAny<ArgumentException>(() => pix.WindowedMean(1, 2, 0, 1));
+        Assert.ThrowsAny<ArgumentException>(() => pix.WindowedMeanSquare(2, 1, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(20, 20, 16).WindowedMean(2, 2, 0, 1));
         /* hasborder = 1 and an image too small for the border */
         Assert.Throws<LeptonicaException>(() => Pix.Create(7, 7, 8).WindowedMean(2, 2, 1, 1));
     }
@@ -419,9 +419,9 @@ public class ConvolveTests
     public void WindowedVariance_ChecksItsInputs()
     {
         Pix pixm = Pix.Create(10, 10, 8);
-        Assert.Throws<ArgumentException>(() => pixm.WindowedVariance(Pix.Create(10, 10, 8), out _, out _));
-        Assert.Throws<ArgumentException>(() => pixm.WindowedVariance(Pix.Create(9, 10, 32), out _, out _));
-        Assert.Throws<ArgumentException>(() => Pix.Create(10, 10, 32).WindowedVariance(Pix.Create(10, 10, 32), out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pixm.WindowedVariance(Pix.Create(10, 10, 8), out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pixm.WindowedVariance(Pix.Create(9, 10, 32), out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(10, 10, 32).WindowedVariance(Pix.Create(10, 10, 32), out _, out _));
     }
 
     /*---------------------- binary block sum / rank / census ---------------*/
@@ -449,8 +449,8 @@ public class ConvolveTests
         pix.YRes = 200;
         Pix res = pix.Blocksum(null, 1, 1);
         Assert.Equal((300, 200), (res.XRes, res.YRes));
-        Assert.Throws<ArgumentException>(() => Pix.Create(10, 10, 8).Blocksum(null, 1, 1));
-        Assert.Throws<ArgumentException>(() => pix.Blocksum(Pix.Create(10, 10, 8), 1, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(10, 10, 8).Blocksum(null, 1, 1));
+        Assert.ThrowsAny<ArgumentException>(() => pix.Blocksum(Pix.Create(10, 10, 8), 1, 1));
         AssertSame(pix, pix.Blocksum(null, 0, 1));
     }
 
@@ -482,9 +482,9 @@ public class ConvolveTests
             for (int j = 0; j < 9; j++)
                 Assert.Equal(1u, Naive.GetPixel(all, j, i));
         AssertSame(pix, pix.Blockrank(null, 0, 0, 0.5f));
-        Assert.Throws<ArgumentException>(() => pix.Blockrank(null, 1, 1, 1.5f));
-        Assert.Throws<ArgumentException>(() => pix.Blockrank(null, 1, 1, -0.1f));
-        Assert.Throws<ArgumentException>(() => Pix.Create(9, 9, 8).Blockrank(null, 1, 1, 0.5f));
+        Assert.ThrowsAny<ArgumentException>(() => pix.Blockrank(null, 1, 1, 1.5f));
+        Assert.ThrowsAny<ArgumentException>(() => pix.Blockrank(null, 1, 1, -0.1f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(9, 9, 8).Blockrank(null, 1, 1, 0.5f));
     }
 
     [Theory]
@@ -509,8 +509,8 @@ public class ConvolveTests
     public void CensusTransform_ChecksInputs()
     {
         Pix pix = Pix.Create(9, 9, 8);
-        Assert.Throws<ArgumentException>(() => pix.CensusTransform(0, null));
-        Assert.Throws<ArgumentException>(() => Pix.Create(9, 9, 1).CensusTransform(1, null));
+        Assert.ThrowsAny<ArgumentException>(() => pix.CensusTransform(0, null));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(9, 9, 1).CensusTransform(1, null));
     }
 
     /*---------------------------- generic convolution ----------------------*/
@@ -600,12 +600,12 @@ public class ConvolveTests
     public void Convolve_ChecksInputs()
     {
         L_Kernel kel = MakeKernel(1, 1, 0, 0, 1);
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 1).Convolve(kel, 8, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 1).Convolve(kel, 8, 0));
         Pix cmapped = Pix.Create(5, 5, 8);
         PixColormap cmap = PixColormap.Create(8);
         cmap.AddColor(0, 0, 0);
         cmapped.SetColormap(cmap);
-        Assert.Throws<ArgumentException>(() => cmapped.Convolve(kel, 8, 0));
+        Assert.ThrowsAny<ArgumentException>(() => cmapped.Convolve(kel, 8, 0));
     }
 
     [Fact]
@@ -658,14 +658,14 @@ public class ConvolveTests
         Assert.Equal(32, res.Depth);
         for (int comp = 0; comp < 3; comp++)
             AssertSame(pix.GetRGBComponent(comp).Convolve(kel, 8, 1), res.GetRGBComponent(comp));
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 8).ConvolveRGB(kel));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 8).ConvolveRGB(kel));
 
         L_Kernel kelx = MakeKernel(1, 3, 0, 1, 1, 2, 1);
         L_Kernel kely = MakeKernel(3, 1, 1, 0, 1, 2, 1);
         Pix sep = pix.ConvolveRGBSep(kelx, kely);
         for (int comp = 0; comp < 3; comp++)
             AssertSame(pix.GetRGBComponent(comp).ConvolveSep(kelx, kely, 8, 1), sep.GetRGBComponent(comp));
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 8).ConvolveRGBSep(kelx, kely));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 8).ConvolveRGBSep(kelx, kely));
     }
 
     [Fact]
@@ -681,7 +681,7 @@ public class ConvolveTests
         L_Kernel kelx = MakeKernel(1, 3, 0, 1, 1, 2, 1);
         L_Kernel kely = MakeKernel(3, 1, 1, 0, 1, 2, 1);
         AssertSame(pix.ConvolveSep(kelx, kely, 8, 1), pix.ConvolveWithBias(kelx, kely, 1, out bias));
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 32).ConvolveWithBias(kel, null, 0, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 32).ConvolveWithBias(kel, null, 0, out _));
     }
 
     /*------------------------------ gaussian noise -------------------------*/
@@ -775,6 +775,6 @@ public class ConvolveTests
     [Fact]
     public void AddGaussianNoise_ChecksInputs()
     {
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 16).AddGaussianNoise(1.0f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 16).AddGaussianNoise(1.0f));
     }
 }

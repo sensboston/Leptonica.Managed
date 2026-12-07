@@ -587,7 +587,7 @@ public sealed partial class Boxa
             try {
                 return ReadStream(fp);
             } catch (ArgumentException e) {
-                throw new ArgumentException($"Error in boxaRead: boxa not read: {filename}", e);
+                throw new LeptonicaArgumentException($"Error in boxaRead: boxa not read: {filename}", e);
             }
         }
     }
@@ -1097,7 +1097,7 @@ public sealed partial class Boxaa
             try {
                 return ReadStream(fp);
             } catch (ArgumentException e) {
-                throw new ArgumentException($"Error in boxaaRead: boxaa not read: {filename}", e);
+                throw new LeptonicaArgumentException($"Error in boxaaRead: boxaa not read: {filename}", e);
             }
         }
     }

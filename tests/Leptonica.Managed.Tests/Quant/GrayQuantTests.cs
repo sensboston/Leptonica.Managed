@@ -159,7 +159,7 @@ public class GrayQuantTests
         na.AddNumber(64);
         na.AddNumber(128);
         na.AddNumber(192);
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             Pix.MakeGrayQuantTableArb(na, 1, out _, out _));
     }
 
@@ -204,10 +204,10 @@ public class GrayQuantTests
     [Fact]
     public void ThresholdToBinary_InvalidArguments()
     {
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 2).ThresholdToBinary(1));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).ThresholdToBinary(-1));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).ThresholdToBinary(257));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 4).ThresholdToBinary(17));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 2).ThresholdToBinary(1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).ThresholdToBinary(-1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).ThresholdToBinary(257));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 4).ThresholdToBinary(17));
     }
 
     [Fact]
@@ -258,8 +258,8 @@ public class GrayQuantTests
     public void VarThresholdToBinary_InvalidArguments()
     {
         Pix pixs = Pix.Create(4, 2, 8);
-        Assert.Throws<ArgumentException>(() => pixs.VarThresholdToBinary(Pix.Create(5, 2, 8)));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 2, 4).VarThresholdToBinary(Pix.Create(4, 2, 4)));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.VarThresholdToBinary(Pix.Create(5, 2, 8)));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 2, 4).VarThresholdToBinary(Pix.Create(4, 2, 4)));
     }
 
     /*-------------------------------------------------------------*
@@ -326,9 +326,9 @@ public class GrayQuantTests
     [Fact]
     public void DitherToBinarySpec_InvalidArguments()
     {
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 4).DitherToBinary());
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).DitherToBinarySpec(-1, 10));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).DitherToBinarySpec(10, 256));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 4).DitherToBinary());
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).DitherToBinarySpec(-1, 10));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).DitherToBinarySpec(10, 256));
     }
 
     [Fact]
@@ -363,9 +363,9 @@ public class GrayQuantTests
     [Fact]
     public void DitherTo2bppSpec_InvalidArguments()
     {
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 4).DitherTo2bpp(false));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).DitherTo2bppSpec(256, 5, false));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).DitherTo2bppSpec(5, -1, false));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 4).DitherTo2bpp(false));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).DitherTo2bppSpec(256, 5, false));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).DitherTo2bppSpec(5, -1, false));
     }
 
     /*-------------------------------------------------------------*
@@ -398,9 +398,9 @@ public class GrayQuantTests
     [Fact]
     public void ThresholdTo2bpp_InvalidArguments()
     {
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 4).ThresholdTo2bpp(4, false));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).ThresholdTo2bpp(1, false));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).ThresholdTo2bpp(5, false));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 4).ThresholdTo2bpp(4, false));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).ThresholdTo2bpp(1, false));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).ThresholdTo2bpp(5, false));
     }
 
     [Fact]
@@ -426,9 +426,9 @@ public class GrayQuantTests
     [Fact]
     public void ThresholdTo4bpp_InvalidArguments()
     {
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 2).ThresholdTo4bpp(4, false));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).ThresholdTo4bpp(1, false));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).ThresholdTo4bpp(17, false));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 2).ThresholdTo4bpp(4, false));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).ThresholdTo4bpp(1, false));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).ThresholdTo4bpp(17, false));
     }
 
     [Fact]
@@ -454,9 +454,9 @@ public class GrayQuantTests
     [Fact]
     public void ThresholdOn8bpp_InvalidArguments()
     {
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 4).ThresholdOn8bpp(4, false));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).ThresholdOn8bpp(1, false));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).ThresholdOn8bpp(257, false));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 4).ThresholdOn8bpp(4, false));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).ThresholdOn8bpp(1, false));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).ThresholdOn8bpp(257, false));
     }
 
     [Fact]
@@ -504,8 +504,8 @@ public class GrayQuantTests
     public void ThresholdGrayArb_InvalidArguments()
     {
         Pix pixs = Pix.Create(4, 4, 8);
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 4).ThresholdGrayArb("64", 0, false, false, false));
-        Assert.Throws<ArgumentException>(() => pixs.ThresholdGrayArb("64", 3, false, false, false));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 4).ThresholdGrayArb("64", 0, false, false, false));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.ThresholdGrayArb("64", 3, false, false, false));
     }
 
     /*-------------------------------------------------------------*
@@ -543,11 +543,11 @@ public class GrayQuantTests
     [Fact]
     public void GenerateMaskByValue_InvalidArguments()
     {
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 1, 1).GenerateMaskByValue(0, true));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 1, 8).GenerateMaskByValue(256, true));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 1, 8).GenerateMaskByValue(-1, true));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 1, 4).GenerateMaskByValue(16, true));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 1, 2).GenerateMaskByValue(4, true));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 1, 1).GenerateMaskByValue(0, true));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 1, 8).GenerateMaskByValue(256, true));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 1, 8).GenerateMaskByValue(-1, true));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 1, 4).GenerateMaskByValue(16, true));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 1, 2).GenerateMaskByValue(4, true));
     }
 
     [Fact]
@@ -568,11 +568,11 @@ public class GrayQuantTests
     [Fact]
     public void GenerateMaskByBand_InvalidArguments()
     {
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 1, 8).GenerateMaskByBand(-1, 10, true, true));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 1, 8).GenerateMaskByBand(11, 10, true, true));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 1, 8).GenerateMaskByBand(0, 256, true, true));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 1, 4).GenerateMaskByBand(0, 16, true, true));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 1, 2).GenerateMaskByBand(0, 4, true, true));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 1, 8).GenerateMaskByBand(-1, 10, true, true));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 1, 8).GenerateMaskByBand(11, 10, true, true));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 1, 8).GenerateMaskByBand(0, 256, true, true));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 1, 4).GenerateMaskByBand(0, 16, true, true));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 1, 2).GenerateMaskByBand(0, 4, true, true));
     }
 
     /*-------------------------------------------------------------*
@@ -602,12 +602,12 @@ public class GrayQuantTests
     public void GenerateMaskByBand32_InvalidArguments()
     {
         Pix pixs = Pix.Create(2, 2, 32);
-        Assert.Throws<ArgumentException>(() => Pix.Create(2, 2, 8).GenerateMaskByBand32(0, 1, 1, 0f, 0f));
-        Assert.Throws<ArgumentException>(() => pixs.GenerateMaskByBand32(0, -1, 1, 0f, 0f));
-        Assert.Throws<ArgumentException>(() => pixs.GenerateMaskByBand32(0, 0, 0, 1.5f, 0f));
-        Assert.Throws<ArgumentException>(() => pixs.GenerateMaskByBand32(0, 0, 0, 0f, -0.1f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(2, 2, 8).GenerateMaskByBand32(0, 1, 1, 0f, 0f));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.GenerateMaskByBand32(0, -1, 1, 0f, 0f));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.GenerateMaskByBand32(0, 0, 0, 1.5f, 0f));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.GenerateMaskByBand32(0, 0, 0, 0f, -0.1f));
         // both a delta and a fraction
-        Assert.Throws<ArgumentException>(() => pixs.GenerateMaskByBand32(0, 1, 0, 0.5f, 0f));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.GenerateMaskByBand32(0, 1, 0, 0.5f, 0f));
     }
 
     [Fact]
@@ -639,8 +639,8 @@ public class GrayQuantTests
     [Fact]
     public void GenerateMaskByDiscr32_InvalidArguments()
     {
-        Assert.Throws<ArgumentException>(() => Pix.Create(2, 2, 8).GenerateMaskByDiscr32(0, 0, L.L_MANHATTAN_DISTANCE));
-        Assert.Throws<ArgumentException>(() => Pix.Create(2, 2, 32).GenerateMaskByDiscr32(0, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(2, 2, 8).GenerateMaskByDiscr32(0, 0, L.L_MANHATTAN_DISTANCE));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(2, 2, 32).GenerateMaskByDiscr32(0, 0, 0));
     }
 
     /*-------------------------------------------------------------*
@@ -684,11 +684,11 @@ public class GrayQuantTests
     {
         Pix pixs = MakePix(2, 1, 8, 1, 2);
         Pix pixm = Pix.Create(2, 1, 1);
-        Assert.Throws<ArgumentException>(() => Pix.GrayQuantFromHisto(null, Pix.Create(2, 1, 4), null, 0.05f, 10));
-        Assert.Throws<ArgumentException>(() => Pix.GrayQuantFromHisto(null, pixs, pixm, 0.05f, 10));
-        Assert.Throws<ArgumentException>(() => Pix.GrayQuantFromHisto(pixs, pixs, null, 0.05f, 10));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.GrayQuantFromHisto(null, Pix.Create(2, 1, 4), null, 0.05f, 10));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.GrayQuantFromHisto(null, pixs, pixm, 0.05f, 10));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.GrayQuantFromHisto(pixs, pixs, null, 0.05f, 10));
         // pixd without a colormap
-        Assert.Throws<ArgumentException>(() => Pix.GrayQuantFromHisto(Pix.Create(2, 1, 8), pixs, pixm, 0.05f, 10));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.GrayQuantFromHisto(Pix.Create(2, 1, 8), pixs, pixm, 0.05f, 10));
     }
 
     [Fact]
@@ -725,8 +725,8 @@ public class GrayQuantTests
     public void GrayQuantFromCmap_InvalidArguments()
     {
         PixColormap cmap = PixColormap.CreateLinear(2, 4);
-        Assert.Throws<ArgumentException>(() => Pix.Create(2, 1, 4).GrayQuantFromCmap(cmap, 2));
-        Assert.Throws<ArgumentException>(() => Pix.Create(2, 1, 8).GrayQuantFromCmap(cmap, 1));
-        Assert.Throws<ArgumentException>(() => Pix.Create(2, 1, 8).GrayQuantFromCmap(cmap, 3));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(2, 1, 4).GrayQuantFromCmap(cmap, 2));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(2, 1, 8).GrayQuantFromCmap(cmap, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(2, 1, 8).GrayQuantFromCmap(cmap, 3));
     }
 }

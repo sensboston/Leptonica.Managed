@@ -385,8 +385,8 @@ public class MorphTests
     [Fact]
     public void SelectComposableSizesRejectsBadSize()
     {
-        Assert.Throws<ArgumentException>(() => Pix.SelectComposableSizes(0, out _, out _));
-        Assert.Throws<ArgumentException>(() => Pix.SelectComposableSizes(10001, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.SelectComposableSizes(0, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.SelectComposableSizes(10001, out _, out _));
     }
 
     [Fact]
@@ -405,9 +405,9 @@ public class MorphTests
         sel1.GetParameters(out sy, out sx, out cy, out cx);
         Assert.Equal((f1, 1, f1 / 2, 0), (sy, sx, cy, cx));
 
-        Assert.Throws<ArgumentException>(() => Pix.SelectComposableSels(10, 0, out _, out _));
-        Assert.Throws<ArgumentException>(() => Pix.SelectComposableSels(0, Sel.L_HORIZ, out _, out _));
-        Assert.Throws<ArgumentException>(() => Pix.SelectComposableSels(10001, Sel.L_VERT, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.SelectComposableSels(10, 0, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.SelectComposableSels(0, Sel.L_HORIZ, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.SelectComposableSels(10001, Sel.L_VERT, out _, out _));
     }
 
     // ---- identities --------------------------------------------------------------------
@@ -584,8 +584,8 @@ public class MorphTests
             Assert.Equal(65535u, Pix.GetMorphBorderPixelColor(L.L_MORPH_ERODE, 16));
             Assert.Equal(0xffffff00u, Pix.GetMorphBorderPixelColor(L.L_MORPH_ERODE, 32));
         });
-        Assert.Throws<ArgumentException>(() => Pix.GetMorphBorderPixelColor(0, 8));
-        Assert.Throws<ArgumentException>(() => Pix.GetMorphBorderPixelColor(L.L_MORPH_ERODE, 3));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.GetMorphBorderPixelColor(0, 8));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.GetMorphBorderPixelColor(L.L_MORPH_ERODE, 3));
     }
 
     [Fact]
@@ -595,35 +595,35 @@ public class MorphTests
         Pix bin = Pix.Create(10, 10, 1);
         Sel sel = NaiveMorph.Box(3, 3);
 
-        Assert.Throws<ArgumentException>(() => Pix.Dilate(null, gray, sel));
-        Assert.Throws<ArgumentException>(() => Pix.Erode(null, gray, sel));
-        Assert.Throws<ArgumentException>(() => Pix.HMT(null, gray, sel));
-        Assert.Throws<ArgumentException>(() => Pix.Open(null, gray, sel));
-        Assert.Throws<ArgumentException>(() => Pix.Close(null, gray, sel));
-        Assert.Throws<ArgumentException>(() => Pix.CloseSafe(null, gray, sel));
-        Assert.Throws<ArgumentException>(() => Pix.OpenGeneralized(null, gray, sel));
-        Assert.Throws<ArgumentException>(() => Pix.CloseGeneralized(null, gray, sel));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Dilate(null, gray, sel));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Erode(null, gray, sel));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.HMT(null, gray, sel));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Open(null, gray, sel));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Close(null, gray, sel));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.CloseSafe(null, gray, sel));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.OpenGeneralized(null, gray, sel));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.CloseGeneralized(null, gray, sel));
 
-        Assert.Throws<ArgumentException>(() => Pix.DilateBrick(null, gray, 3, 3));
-        Assert.Throws<ArgumentException>(() => Pix.ErodeBrick(null, gray, 3, 3));
-        Assert.Throws<ArgumentException>(() => Pix.OpenBrick(null, gray, 3, 3));
-        Assert.Throws<ArgumentException>(() => Pix.CloseBrick(null, gray, 3, 3));
-        Assert.Throws<ArgumentException>(() => Pix.CloseSafeBrick(null, gray, 3, 3));
-        Assert.Throws<ArgumentException>(() => Pix.DilateCompBrick(null, gray, 3, 3));
-        Assert.Throws<ArgumentException>(() => Pix.ErodeCompBrick(null, gray, 3, 3));
-        Assert.Throws<ArgumentException>(() => Pix.OpenCompBrick(null, gray, 3, 3));
-        Assert.Throws<ArgumentException>(() => Pix.CloseCompBrick(null, gray, 3, 3));
-        Assert.Throws<ArgumentException>(() => Pix.CloseSafeCompBrick(null, gray, 3, 3));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.DilateBrick(null, gray, 3, 3));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.ErodeBrick(null, gray, 3, 3));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.OpenBrick(null, gray, 3, 3));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.CloseBrick(null, gray, 3, 3));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.CloseSafeBrick(null, gray, 3, 3));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.DilateCompBrick(null, gray, 3, 3));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.ErodeCompBrick(null, gray, 3, 3));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.OpenCompBrick(null, gray, 3, 3));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.CloseCompBrick(null, gray, 3, 3));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.CloseSafeCompBrick(null, gray, 3, 3));
 
-        Assert.Throws<ArgumentException>(() => Pix.DilateBrick(null, bin, 0, 3));
-        Assert.Throws<ArgumentException>(() => Pix.ErodeBrick(null, bin, 3, 0));
-        Assert.Throws<ArgumentException>(() => Pix.OpenBrick(null, bin, -1, 3));
-        Assert.Throws<ArgumentException>(() => Pix.CloseBrick(null, bin, 3, -2));
-        Assert.Throws<ArgumentException>(() => Pix.CloseSafeBrick(null, bin, 0, 0));
-        Assert.Throws<ArgumentException>(() => Pix.DilateCompBrick(null, bin, 0, 3));
-        Assert.Throws<ArgumentException>(() => Pix.ErodeCompBrick(null, bin, 3, 0));
-        Assert.Throws<ArgumentException>(() => Pix.OpenCompBrick(null, bin, -1, 3));
-        Assert.Throws<ArgumentException>(() => Pix.CloseCompBrick(null, bin, 3, -2));
-        Assert.Throws<ArgumentException>(() => Pix.CloseSafeCompBrick(null, bin, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.DilateBrick(null, bin, 0, 3));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.ErodeBrick(null, bin, 3, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.OpenBrick(null, bin, -1, 3));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.CloseBrick(null, bin, 3, -2));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.CloseSafeBrick(null, bin, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.DilateCompBrick(null, bin, 0, 3));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.ErodeCompBrick(null, bin, 3, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.OpenCompBrick(null, bin, -1, 3));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.CloseCompBrick(null, bin, 3, -2));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.CloseSafeCompBrick(null, bin, 0, 0));
     }
 }

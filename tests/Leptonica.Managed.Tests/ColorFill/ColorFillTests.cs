@@ -32,8 +32,8 @@ public class ColorFillTests
         Assert.Equal(6, cf.Boxas.Count);
         cf.Boxas.GetBoxGeometry(4, out int x, out int y, out int w, out int h);
         Assert.Equal((20, 20, 20, 20), (x, y, w, h));
-        Assert.Throws<ArgumentException>(() => L_Colorfill.Create(pix, 7, 1));      // 8 pixel wide tiles
-        Assert.Throws<ArgumentException>(() => L_Colorfill.Create(Pix.Create(60, 40, 8), 1, 1));
+        Assert.ThrowsAny<ArgumentException>(() => L_Colorfill.Create(pix, 7, 1));      // 8 pixel wide tiles
+        Assert.ThrowsAny<ArgumentException>(() => L_Colorfill.Create(Pix.Create(60, 40, 8), 1, 1));
     }
 
     [Fact]
@@ -97,7 +97,7 @@ public class ColorFillTests
     [Fact]
     public void ColorFill_RejectsNon32Bpp()
     {
-        Assert.Throws<ArgumentException>(() => Pix.Create(10, 10, 8).ColorFill(70, 20, 1, 10, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(10, 10, 8).ColorFill(70, 20, 1, 10, 0));
     }
 
     [Fact]
@@ -125,7 +125,7 @@ public class ColorFillTests
     {
         Pix pix = MakeRgb(40, 20, (x, y) => (200, 30, 30));
         L_Colorfill cf = L_Colorfill.Create(pix, 2, 1);
-        Assert.Throws<ArgumentException>(() => Pix.ColorContentByLocation(cf, 0, 0, 0, 201, 20, 10, 1, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.ColorContentByLocation(cf, 0, 0, 0, 201, 20, 10, 1, 0));
     }
 
     [Fact]

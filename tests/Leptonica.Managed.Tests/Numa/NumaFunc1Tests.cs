@@ -50,11 +50,11 @@ public class NumaFunc1Tests
     public void ArithOp_InvalidInput()
     {
         Numa na1 = MakeNuma(1, 2, 3);
-        Assert.Throws<ArgumentException>(() => Numa.ArithOp(null, na1, MakeNuma(1, 2), L.L_ARITH_ADD));
-        Assert.Throws<ArgumentException>(() => Numa.ArithOp(MakeNuma(1, 2, 3), na1, MakeNuma(1, 2, 3), L.L_ARITH_ADD));
-        Assert.Throws<ArgumentException>(() => Numa.ArithOp(null, na1, MakeNuma(1, 2, 3), 0));
-        Assert.Throws<ArgumentException>(() => Numa.ArithOp(null, na1, MakeNuma(1, 2, 3), L.L_UNION));
-        Assert.Throws<ArgumentException>(() => Numa.ArithOp(null, na1, MakeNuma(1, 0, 3), L.L_ARITH_DIVIDE));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.ArithOp(null, na1, MakeNuma(1, 2), L.L_ARITH_ADD));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.ArithOp(MakeNuma(1, 2, 3), na1, MakeNuma(1, 2, 3), L.L_ARITH_ADD));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.ArithOp(null, na1, MakeNuma(1, 2, 3), 0));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.ArithOp(null, na1, MakeNuma(1, 2, 3), L.L_UNION));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.ArithOp(null, na1, MakeNuma(1, 0, 3), L.L_ARITH_DIVIDE));
         /* a zero in na2 is fine for the other operations */
         Assert.Equal(new float[] { 1, 2, 3 }, Values(Numa.ArithOp(null, na1, MakeNuma(0, 0, 0), L.L_ARITH_ADD)));
     }
@@ -97,9 +97,9 @@ public class NumaFunc1Tests
         Assert.Same(na1, nad);
         Assert.Equal(new float[] { 1, 0, 0 }, Values(na1));
 
-        Assert.Throws<ArgumentException>(() => Numa.LogicalOp(null, na1, MakeNuma(1), L.L_UNION));
-        Assert.Throws<ArgumentException>(() => Numa.LogicalOp(MakeNuma(0, 0, 0), na1, na2, L.L_UNION));
-        Assert.Throws<ArgumentException>(() => Numa.LogicalOp(null, na1, na2, L.L_ARITH_ADD));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.LogicalOp(null, na1, MakeNuma(1), L.L_UNION));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.LogicalOp(MakeNuma(0, 0, 0), na1, na2, L.L_UNION));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.LogicalOp(null, na1, na2, L.L_ARITH_ADD));
     }
 
     [Fact]
@@ -112,7 +112,7 @@ public class NumaFunc1Tests
         Numa nad = Numa.Invert(nas, nas);
         Assert.Same(nas, nad);
         Assert.Equal(new float[] { 1, 0, 0, 1 }, Values(nas));
-        Assert.Throws<ArgumentException>(() => Numa.Invert(MakeNuma(0), nas));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.Invert(MakeNuma(0), nas));
     }
 
     [Fact]
@@ -137,9 +137,9 @@ public class NumaFunc1Tests
         na.AddToNumber(1, 1.0f);
         na.AddToNumber(2, -4.0f);
         Assert.Equal(new float[] { 0, 3.5f, -4 }, Values(na));
-        Assert.Throws<ArgumentException>(() => na.AddToNumber(3, 1.0f));
-        Assert.Throws<ArgumentException>(() => na.AddToNumber(-1, 1.0f));
-        Assert.Throws<ArgumentException>(() => Numa.Create(0).AddToNumber(0, 1.0f));
+        Assert.ThrowsAny<ArgumentException>(() => na.AddToNumber(3, 1.0f));
+        Assert.ThrowsAny<ArgumentException>(() => na.AddToNumber(-1, 1.0f));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.Create(0).AddToNumber(0, 1.0f));
     }
 
     /*--------------------------- simple extractions ---------------------------*/
@@ -174,8 +174,8 @@ public class NumaFunc1Tests
     public void GetMinMax_EmptyThrows()
     {
         Numa na = Numa.Create(0);
-        Assert.Throws<ArgumentException>(() => na.GetMin(out _, out _));
-        Assert.Throws<ArgumentException>(() => na.GetMax(out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => na.GetMin(out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => na.GetMax(out _, out _));
     }
 
     [Fact]
@@ -184,9 +184,9 @@ public class NumaFunc1Tests
         Assert.Equal(3.0f, MakeNuma(1.5f, 2.5f, -1).GetSum());
         Assert.Equal(2.5f, MakeNuma(1, 2, 3, 4).GetMean());
         Assert.Equal(2.0f, MakeNuma(-1, -3, 2).GetMeanAbsval());
-        Assert.Throws<ArgumentException>(() => Numa.Create(0).GetSum());
-        Assert.Throws<ArgumentException>(() => Numa.Create(0).GetMean());
-        Assert.Throws<ArgumentException>(() => Numa.Create(0).GetMeanAbsval());
+        Assert.ThrowsAny<ArgumentException>(() => Numa.Create(0).GetSum());
+        Assert.ThrowsAny<ArgumentException>(() => Numa.Create(0).GetMean());
+        Assert.ThrowsAny<ArgumentException>(() => Numa.Create(0).GetMeanAbsval());
     }
 
     [Fact]
@@ -208,7 +208,7 @@ public class NumaFunc1Tests
         Assert.Equal(0.0f, na.GetSumOnInterval(5, 10));    /* first >= n is not an error */
         Assert.Equal(0.0f, na.GetSumOnInterval(0, -2));    /* last < -1 is not an error */
         Assert.Equal(0.0f, na.GetSumOnInterval(3, 1));     /* empty interval */
-        Assert.Throws<ArgumentException>(() => Numa.Create(0).GetSumOnInterval(0, -1));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.Create(0).GetSumOnInterval(0, -1));
     }
 
     [Fact]
@@ -217,7 +217,7 @@ public class NumaFunc1Tests
         Assert.True(MakeNuma(1, -2, 3.0f).HasOnlyIntegers());
         Assert.False(MakeNuma(1, 2.5f).HasOnlyIntegers());
         Assert.False(MakeNuma(-0.5f).HasOnlyIntegers());
-        Assert.Throws<ArgumentException>(() => Numa.Create(0).HasOnlyIntegers());
+        Assert.ThrowsAny<ArgumentException>(() => Numa.Create(0).HasOnlyIntegers());
     }
 
     [Fact]
@@ -229,7 +229,7 @@ public class NumaFunc1Tests
         Assert.Equal(Values(na), Values(na.Subsample(1)));
         Assert.Equal(new float[] { 0 }, Values(na.Subsample(100)));
         Assert.Equal(0, Numa.Create(0).Subsample(2).Count);
-        Assert.Throws<ArgumentException>(() => na.Subsample(0));
+        Assert.ThrowsAny<ArgumentException>(() => na.Subsample(0));
     }
 
     [Fact]
@@ -260,7 +260,7 @@ public class NumaFunc1Tests
 
         Assert.Same(nas, Numa.MakeAbsval(nas, nas));
         Assert.Equal(new float[] { 1.5f, 2, -0.0f, 7 }, Values(nas));
-        Assert.Throws<ArgumentException>(() => Numa.MakeAbsval(MakeNuma(1), nas));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.MakeAbsval(MakeNuma(1), nas));
     }
 
     [Fact]
@@ -306,9 +306,9 @@ public class NumaFunc1Tests
     public void AddSpecifiedBorder_InvalidInput()
     {
         Numa nas = MakeNuma(1, 2, 3);
-        Assert.Throws<ArgumentException>(() => nas.AddSpecifiedBorder(1, 1, L.L_SLOPE_BORDER));
-        Assert.Throws<ArgumentException>(() => nas.AddSpecifiedBorder(4, 1, L.L_MIRRORED_BORDER));
-        Assert.Throws<ArgumentException>(() => nas.AddSpecifiedBorder(1, 4, L.L_MIRRORED_BORDER));
+        Assert.ThrowsAny<ArgumentException>(() => nas.AddSpecifiedBorder(1, 1, L.L_SLOPE_BORDER));
+        Assert.ThrowsAny<ArgumentException>(() => nas.AddSpecifiedBorder(4, 1, L.L_MIRRORED_BORDER));
+        Assert.ThrowsAny<ArgumentException>(() => nas.AddSpecifiedBorder(1, 4, L.L_MIRRORED_BORDER));
         /* a continued border can be of any size */
         Assert.Equal(8, nas.AddSpecifiedBorder(4, 1, L.L_CONTINUED_BORDER).Count);
     }
@@ -325,7 +325,7 @@ public class NumaFunc1Tests
 
         Assert.Equal(0, nas.RemoveBorder(3, 2).Count);
         Assert.Equal(new float[] { 1, 2, 3, 4, 5 }, Values(nas.RemoveBorder(-1, 0)));
-        Assert.Throws<ArgumentException>(() => nas.RemoveBorder(3, 3));
+        Assert.ThrowsAny<ArgumentException>(() => nas.RemoveBorder(3, 3));
     }
 
     [Fact]
@@ -336,7 +336,7 @@ public class NumaFunc1Tests
         Assert.Equal(1, MakeNuma(5, 6, 7).CountNonzeroRuns());
         Assert.Equal(1, MakeNuma(0, 0.4f, 0, 3).CountNonzeroRuns());   /* 0.4 rounds to 0 */
         Assert.Equal(0, MakeNuma(-2, -1).CountNonzeroRuns());          /* only val > 0 starts a run */
-        Assert.Throws<ArgumentException>(() => Numa.Create(0).CountNonzeroRuns());
+        Assert.ThrowsAny<ArgumentException>(() => Numa.Create(0).CountNonzeroRuns());
     }
 
     [Fact]
@@ -361,7 +361,7 @@ public class NumaFunc1Tests
         Assert.False(MakeNuma(0, 0, 0).GetNonzeroRange(0.0f, out int first, out int last));
         Assert.Equal(2, first);
         Assert.Equal(0, last);
-        Assert.Throws<ArgumentException>(() => Numa.Create(0).GetNonzeroRange(0.0f, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.Create(0).GetNonzeroRange(0.0f, out _, out _));
     }
 
     [Fact]
@@ -372,7 +372,7 @@ public class NumaFunc1Tests
         Assert.Equal(2, na.GetCountRelativeToZero(L.L_EQUAL_TO_ZERO));
         Assert.Equal(3, na.GetCountRelativeToZero(L.L_GREATER_THAN_ZERO));
         Assert.Equal(0, na.GetCountRelativeToZero(99));
-        Assert.Throws<ArgumentException>(() => Numa.Create(0).GetCountRelativeToZero(L.L_EQUAL_TO_ZERO));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.Create(0).GetCountRelativeToZero(L.L_EQUAL_TO_ZERO));
     }
 
     [Fact]
@@ -388,10 +388,10 @@ public class NumaFunc1Tests
 
         Assert.Equal(new float[] { 40, 50 }, Values(nas.ClipToInterval(3, 99)));
         Assert.Equal(new float[] { 10 }, Values(nas.ClipToInterval(0, 0)));
-        Assert.Throws<ArgumentException>(() => nas.ClipToInterval(3, 1));
-        Assert.Throws<ArgumentException>(() => nas.ClipToInterval(-1, 2));
-        Assert.Throws<ArgumentException>(() => nas.ClipToInterval(5, 6));
-        Assert.Throws<ArgumentException>(() => Numa.Create(0).ClipToInterval(0, 1));
+        Assert.ThrowsAny<ArgumentException>(() => nas.ClipToInterval(3, 1));
+        Assert.ThrowsAny<ArgumentException>(() => nas.ClipToInterval(-1, 2));
+        Assert.ThrowsAny<ArgumentException>(() => nas.ClipToInterval(5, 6));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.Create(0).ClipToInterval(0, 1));
     }
 
     [Fact]
@@ -402,8 +402,8 @@ public class NumaFunc1Tests
         Assert.Equal(new float[] { 0, 0, 1 }, Values(nas.MakeThresholdIndicator(2, L.L_SELECT_IF_GT)));
         Assert.Equal(new float[] { 1, 1, 0 }, Values(nas.MakeThresholdIndicator(2, L.L_SELECT_IF_LTE)));
         Assert.Equal(new float[] { 0, 1, 1 }, Values(nas.MakeThresholdIndicator(2, L.L_SELECT_IF_GTE)));
-        Assert.Throws<ArgumentException>(() => nas.MakeThresholdIndicator(2, 0));
-        Assert.Throws<ArgumentException>(() => Numa.Create(0).MakeThresholdIndicator(2, L.L_SELECT_IF_LT));
+        Assert.ThrowsAny<ArgumentException>(() => nas.MakeThresholdIndicator(2, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.Create(0).MakeThresholdIndicator(2, L.L_SELECT_IF_LT));
     }
 
     [Fact]
@@ -434,8 +434,8 @@ public class NumaFunc1Tests
     [Fact]
     public void UniformSampling_InvalidInput()
     {
-        Assert.Throws<ArgumentException>(() => MakeNuma(1, 2).UniformSampling(0));
-        Assert.Throws<ArgumentException>(() => Numa.Create(0).UniformSampling(2));
+        Assert.ThrowsAny<ArgumentException>(() => MakeNuma(1, 2).UniformSampling(0));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.Create(0).UniformSampling(2));
     }
 
     [Fact]
@@ -457,7 +457,7 @@ public class NumaFunc1Tests
         Assert.Equal(3.0f, startx);    /* 0 + 3 * 1 */
         Assert.Equal(-1.0f, delx);
 
-        Assert.Throws<ArgumentException>(() => Numa.Reverse(MakeNuma(1, 2, 3), nas));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.Reverse(MakeNuma(1, 2, 3), nas));
         Assert.Equal(0, Numa.Reverse(null, Numa.Create(0)).Count);
     }
 
@@ -494,9 +494,9 @@ public class NumaFunc1Tests
     public void LowPassIntervals_InvalidInput()
     {
         Numa nas = MakeNuma(1, 2, 3);
-        Assert.Throws<ArgumentException>(() => nas.LowPassIntervals(-0.1f, 0.0f));
-        Assert.Throws<ArgumentException>(() => nas.LowPassIntervals(1.1f, 0.0f));
-        Assert.Throws<ArgumentException>(() => Numa.Create(0).LowPassIntervals(0.5f, 0.0f));
+        Assert.ThrowsAny<ArgumentException>(() => nas.LowPassIntervals(-0.1f, 0.0f));
+        Assert.ThrowsAny<ArgumentException>(() => nas.LowPassIntervals(1.1f, 0.0f));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.Create(0).LowPassIntervals(0.5f, 0.0f));
         Assert.Equal(new float[] { 3 }, Values(nas.LowPassIntervals(0.0f, 0.0f)));   /* nothing below 0 */
     }
 
@@ -549,10 +549,10 @@ public class NumaFunc1Tests
     public void ThresholdEdges_InvalidInput()
     {
         Numa nas = MakeNuma(1, 2, 3);
-        Assert.Throws<ArgumentException>(() => nas.ThresholdEdges(0.8f, 0.2f, 0.0f));
-        Assert.Throws<ArgumentException>(() => nas.ThresholdEdges(-0.1f, 0.2f, 0.0f));
-        Assert.Throws<ArgumentException>(() => nas.ThresholdEdges(0.1f, 1.2f, 0.0f));
-        Assert.Throws<ArgumentException>(() => Numa.Create(0).ThresholdEdges(0.1f, 0.2f, 0.0f));
+        Assert.ThrowsAny<ArgumentException>(() => nas.ThresholdEdges(0.8f, 0.2f, 0.0f));
+        Assert.ThrowsAny<ArgumentException>(() => nas.ThresholdEdges(-0.1f, 0.2f, 0.0f));
+        Assert.ThrowsAny<ArgumentException>(() => nas.ThresholdEdges(0.1f, 1.2f, 0.0f));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.Create(0).ThresholdEdges(0.1f, 0.2f, 0.0f));
     }
 
     [Fact]
@@ -563,9 +563,9 @@ public class NumaFunc1Tests
         Assert.Equal((12, 16), (start, end));
         na.GetSpanValues(1, out start, out end);
         Assert.Equal((20, 22), (start, end));
-        Assert.Throws<ArgumentException>(() => na.GetSpanValues(2, out _, out _));
-        Assert.Throws<ArgumentException>(() => MakeNuma(5, 12, 16, 20).GetSpanValues(0, out _, out _));
-        Assert.Throws<ArgumentException>(() => Numa.Create(0).GetSpanValues(0, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => na.GetSpanValues(2, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => MakeNuma(5, 12, 16, 20).GetSpanValues(0, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.Create(0).GetSpanValues(0, out _, out _));
     }
 
     [Fact]
@@ -576,10 +576,10 @@ public class NumaFunc1Tests
         Assert.Equal((1, 2, 1), (start, end, sign));
         na.GetEdgeValues(1, out start, out end, out sign);
         Assert.Equal((3, 4, -1), (start, end, sign));
-        Assert.Throws<ArgumentException>(() => na.GetEdgeValues(2, out _, out _, out _));
-        Assert.Throws<ArgumentException>(() => na.GetEdgeValues(-1, out _, out _, out _));
-        Assert.Throws<ArgumentException>(() => MakeNuma(10, 1, 2, 1, 3).GetEdgeValues(0, out _, out _, out _));
-        Assert.Throws<ArgumentException>(() => Numa.Create(0).GetEdgeValues(0, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => na.GetEdgeValues(2, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => na.GetEdgeValues(-1, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => MakeNuma(10, 1, 2, 1, 3).GetEdgeValues(0, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.Create(0).GetEdgeValues(0, out _, out _, out _));
     }
 
     /*------------------------------- interpolation ------------------------------*/
@@ -615,12 +615,12 @@ public class NumaFunc1Tests
     public void InterpolateEqxVal_InvalidInput()
     {
         Numa nay = MakeNuma(0, 10, 20, 40);
-        Assert.Throws<ArgumentException>(() => Numa.InterpolateEqxVal(0, 0, nay, L.L_LINEAR_INTERP, 1.0f));
-        Assert.Throws<ArgumentException>(() => Numa.InterpolateEqxVal(0, -1, nay, L.L_LINEAR_INTERP, 1.0f));
-        Assert.Throws<ArgumentException>(() => Numa.InterpolateEqxVal(0, 1, nay, 0, 1.0f));
-        Assert.Throws<ArgumentException>(() => Numa.InterpolateEqxVal(0, 1, MakeNuma(1), L.L_LINEAR_INTERP, 0.0f));
-        Assert.Throws<ArgumentException>(() => Numa.InterpolateEqxVal(0, 1, nay, L.L_LINEAR_INTERP, -0.5f));
-        Assert.Throws<ArgumentException>(() => Numa.InterpolateEqxVal(0, 1, nay, L.L_LINEAR_INTERP, 3.5f));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.InterpolateEqxVal(0, 0, nay, L.L_LINEAR_INTERP, 1.0f));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.InterpolateEqxVal(0, -1, nay, L.L_LINEAR_INTERP, 1.0f));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.InterpolateEqxVal(0, 1, nay, 0, 1.0f));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.InterpolateEqxVal(0, 1, MakeNuma(1), L.L_LINEAR_INTERP, 0.0f));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.InterpolateEqxVal(0, 1, nay, L.L_LINEAR_INTERP, -0.5f));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.InterpolateEqxVal(0, 1, nay, L.L_LINEAR_INTERP, 3.5f));
     }
 
     [Fact]
@@ -650,11 +650,11 @@ public class NumaFunc1Tests
     {
         Numa nax = MakeNuma(0, 1, 3, 6);
         Numa nay = MakeNuma(0, 10, 30, 60);
-        Assert.Throws<ArgumentException>(() => nax.InterpolateArbxVal(nay, 0, 2.0f));
-        Assert.Throws<ArgumentException>(() => nax.InterpolateArbxVal(MakeNuma(1, 2, 3), L.L_LINEAR_INTERP, 2.0f));
-        Assert.Throws<ArgumentException>(() => MakeNuma(1).InterpolateArbxVal(MakeNuma(1), L.L_LINEAR_INTERP, 1.0f));
-        Assert.Throws<ArgumentException>(() => nax.InterpolateArbxVal(nay, L.L_LINEAR_INTERP, -0.5f));
-        Assert.Throws<ArgumentException>(() => nax.InterpolateArbxVal(nay, L.L_LINEAR_INTERP, 6.5f));
+        Assert.ThrowsAny<ArgumentException>(() => nax.InterpolateArbxVal(nay, 0, 2.0f));
+        Assert.ThrowsAny<ArgumentException>(() => nax.InterpolateArbxVal(MakeNuma(1, 2, 3), L.L_LINEAR_INTERP, 2.0f));
+        Assert.ThrowsAny<ArgumentException>(() => MakeNuma(1).InterpolateArbxVal(MakeNuma(1), L.L_LINEAR_INTERP, 1.0f));
+        Assert.ThrowsAny<ArgumentException>(() => nax.InterpolateArbxVal(nay, L.L_LINEAR_INTERP, -0.5f));
+        Assert.ThrowsAny<ArgumentException>(() => nax.InterpolateArbxVal(nay, L.L_LINEAR_INTERP, 6.5f));
     }
 
     [Fact]
@@ -685,19 +685,19 @@ public class NumaFunc1Tests
     public void InterpolateEqxInterval_InvalidInput()
     {
         Numa nasy = MakeNuma(0, 10, 20, 30);
-        Assert.Throws<ArgumentException>(() => Numa.InterpolateEqxInterval(
+        Assert.ThrowsAny<ArgumentException>(() => Numa.InterpolateEqxInterval(
             0, 1, MakeNuma(1), L.L_LINEAR_INTERP, 0.0f, 1.0f, 5, out _, out _));
-        Assert.Throws<ArgumentException>(() => Numa.InterpolateEqxInterval(
+        Assert.ThrowsAny<ArgumentException>(() => Numa.InterpolateEqxInterval(
             0, 0, nasy, L.L_LINEAR_INTERP, 0.0f, 1.0f, 5, out _, out _));
-        Assert.Throws<ArgumentException>(() => Numa.InterpolateEqxInterval(
+        Assert.ThrowsAny<ArgumentException>(() => Numa.InterpolateEqxInterval(
             0, 1, nasy, 0, 0.0f, 1.0f, 5, out _, out _));
-        Assert.Throws<ArgumentException>(() => Numa.InterpolateEqxInterval(
+        Assert.ThrowsAny<ArgumentException>(() => Numa.InterpolateEqxInterval(
             0, 1, nasy, L.L_LINEAR_INTERP, -1.0f, 1.0f, 5, out _, out _));   /* x0 < startx */
-        Assert.Throws<ArgumentException>(() => Numa.InterpolateEqxInterval(
+        Assert.ThrowsAny<ArgumentException>(() => Numa.InterpolateEqxInterval(
             0, 1, nasy, L.L_LINEAR_INTERP, 0.0f, 3.5f, 5, out _, out _));    /* x1 > maxx */
-        Assert.Throws<ArgumentException>(() => Numa.InterpolateEqxInterval(
+        Assert.ThrowsAny<ArgumentException>(() => Numa.InterpolateEqxInterval(
             0, 1, nasy, L.L_LINEAR_INTERP, 1.0f, 1.0f, 5, out _, out _));    /* x1 <= x0 */
-        Assert.Throws<ArgumentException>(() => Numa.InterpolateEqxInterval(
+        Assert.ThrowsAny<ArgumentException>(() => Numa.InterpolateEqxInterval(
             0, 1, nasy, L.L_LINEAR_INTERP, 0.0f, 1.0f, 2, out _, out _));    /* npts < 3 */
     }
 
@@ -740,8 +740,8 @@ public class NumaFunc1Tests
     [Fact]
     public void FitMax_InvalidInput()
     {
-        Assert.Throws<ArgumentException>(() => Numa.Create(0).FitMax(out _, null, out _));
-        Assert.Throws<ArgumentException>(() => MakeNuma(1, 4, 3).FitMax(out _, MakeNuma(1, 2), out _));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.Create(0).FitMax(out _, null, out _));
+        Assert.ThrowsAny<ArgumentException>(() => MakeNuma(1, 4, 3).FitMax(out _, MakeNuma(1, 2), out _));
     }
 
     /* y = x * x at x = 0 ... 4 */
@@ -800,14 +800,14 @@ public class NumaFunc1Tests
     {
         Numa nax = SquareX();
         Numa nay = SquareY();
-        Assert.Throws<ArgumentException>(() => nax.InterpolateArbxInterval(nay, 0, 0, 4, 5, out _, out _));
-        Assert.Throws<ArgumentException>(() => nax.InterpolateArbxInterval(nay, L.L_LINEAR_INTERP, 3, 2, 5, out _, out _));
-        Assert.Throws<ArgumentException>(() => nax.InterpolateArbxInterval(
+        Assert.ThrowsAny<ArgumentException>(() => nax.InterpolateArbxInterval(nay, 0, 0, 4, 5, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => nax.InterpolateArbxInterval(nay, L.L_LINEAR_INTERP, 3, 2, 5, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => nax.InterpolateArbxInterval(
             MakeNuma(1, 2), L.L_LINEAR_INTERP, 0, 4, 5, out _, out _));
-        Assert.Throws<ArgumentException>(() => MakeNuma(1).InterpolateArbxInterval(
+        Assert.ThrowsAny<ArgumentException>(() => MakeNuma(1).InterpolateArbxInterval(
             MakeNuma(1), L.L_LINEAR_INTERP, 1, 1, 5, out _, out _));
-        Assert.Throws<ArgumentException>(() => nax.InterpolateArbxInterval(nay, L.L_LINEAR_INTERP, -1, 4, 5, out _, out _));
-        Assert.Throws<ArgumentException>(() => nax.InterpolateArbxInterval(nay, L.L_LINEAR_INTERP, 0, 5, 5, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => nax.InterpolateArbxInterval(nay, L.L_LINEAR_INTERP, -1, 4, 5, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => nax.InterpolateArbxInterval(nay, L.L_LINEAR_INTERP, 0, 5, 5, out _, out _));
     }
 
     [Fact]
@@ -824,11 +824,11 @@ public class NumaFunc1Tests
     {
         Numa nax = SquareX();
         Numa nay = SquareY();
-        Assert.Throws<ArgumentException>(() => nax.DifferentiateInterval(nay, 3, 2, 5, out _, out _));
-        Assert.Throws<ArgumentException>(() => nax.DifferentiateInterval(MakeNuma(1, 2), 0, 4, 5, out _, out _));
-        Assert.Throws<ArgumentException>(() => MakeNuma(1).DifferentiateInterval(MakeNuma(1), 1, 1, 5, out _, out _));
-        Assert.Throws<ArgumentException>(() => nax.DifferentiateInterval(nay, -1, 4, 5, out _, out _));
-        Assert.Throws<ArgumentException>(() => nax.DifferentiateInterval(nay, 0, 4, 1, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => nax.DifferentiateInterval(nay, 3, 2, 5, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => nax.DifferentiateInterval(MakeNuma(1, 2), 0, 4, 5, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => MakeNuma(1).DifferentiateInterval(MakeNuma(1), 1, 1, 5, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => nax.DifferentiateInterval(nay, -1, 4, 5, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => nax.DifferentiateInterval(nay, 0, 4, 1, out _, out _));
     }
 
     [Fact]
@@ -845,11 +845,11 @@ public class NumaFunc1Tests
     {
         Numa nax = SquareX();
         Numa nay = SquareY();
-        Assert.Throws<ArgumentException>(() => nax.IntegrateInterval(nay, 3, 2, 5));
-        Assert.Throws<ArgumentException>(() => nax.IntegrateInterval(nay, 0, 4, 1));
-        Assert.Throws<ArgumentException>(() => nax.IntegrateInterval(MakeNuma(1, 2), 0, 4, 5));
-        Assert.Throws<ArgumentException>(() => MakeNuma(1).IntegrateInterval(MakeNuma(1), 1, 1, 5));
-        Assert.Throws<ArgumentException>(() => nax.IntegrateInterval(nay, -1, 4, 5));
+        Assert.ThrowsAny<ArgumentException>(() => nax.IntegrateInterval(nay, 3, 2, 5));
+        Assert.ThrowsAny<ArgumentException>(() => nax.IntegrateInterval(nay, 0, 4, 1));
+        Assert.ThrowsAny<ArgumentException>(() => nax.IntegrateInterval(MakeNuma(1, 2), 0, 4, 5));
+        Assert.ThrowsAny<ArgumentException>(() => MakeNuma(1).IntegrateInterval(MakeNuma(1), 1, 1, 5));
+        Assert.ThrowsAny<ArgumentException>(() => nax.IntegrateInterval(nay, -1, 4, 5));
     }
 
     /*---------------------------------- sorting ---------------------------------*/
@@ -906,8 +906,8 @@ public class NumaFunc1Tests
             Assert.Equal(0, nainvert.Count);
         }
         Numa na = MakeNuma(1, 2);
-        Assert.Throws<ArgumentException>(() => na.SortGeneral(out _, out _, out _, 0, L.L_SHELL_SORT));
-        Assert.Throws<ArgumentException>(() => na.SortGeneral(out _, out _, out _, L.L_SORT_INCREASING, 0));
+        Assert.ThrowsAny<ArgumentException>(() => na.SortGeneral(out _, out _, out _, 0, L.L_SHELL_SORT));
+        Assert.ThrowsAny<ArgumentException>(() => na.SortGeneral(out _, out _, out _, L.L_SORT_INCREASING, 0));
     }
 
     [Fact]
@@ -963,8 +963,8 @@ public class NumaFunc1Tests
     public void Sort_InvalidInputAndEmpty()
     {
         Numa na = MakeNuma(2, 1);
-        Assert.Throws<ArgumentException>(() => Numa.Sort(null, na, 0));
-        Assert.Throws<ArgumentException>(() => Numa.Sort(MakeNuma(1, 2), na, L.L_SORT_INCREASING));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.Sort(null, na, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.Sort(MakeNuma(1, 2), na, L.L_SORT_INCREASING));
         Numa empty = Numa.Create(0);
         Assert.Same(empty, Numa.Sort(empty, empty, L.L_SORT_INCREASING));
         Assert.Equal(0, Numa.Sort(null, empty, L.L_SORT_DECREASING).Count);
@@ -992,9 +992,9 @@ public class NumaFunc1Tests
     [Fact]
     public void BinSort_InvalidInputAndEmpty()
     {
-        Assert.Throws<ArgumentException>(() => MakeNuma(1, 2).BinSort(0));
-        Assert.Throws<ArgumentException>(() => MakeNuma(1, -2).BinSort(L.L_SORT_INCREASING));
-        Assert.Throws<ArgumentException>(() => MakeNuma(1, 2e6f).BinSort(L.L_SORT_INCREASING));
+        Assert.ThrowsAny<ArgumentException>(() => MakeNuma(1, 2).BinSort(0));
+        Assert.ThrowsAny<ArgumentException>(() => MakeNuma(1, -2).BinSort(L.L_SORT_INCREASING));
+        Assert.ThrowsAny<ArgumentException>(() => MakeNuma(1, 2e6f).BinSort(L.L_SORT_INCREASING));
         Assert.Equal(0, Numa.Create(0).BinSort(L.L_SORT_INCREASING).Count);
     }
 
@@ -1008,7 +1008,7 @@ public class NumaFunc1Tests
         Assert.Equal(new float[] { 1, 3, 0, 2 }, Values(MakeNuma(2, 1, 2, 1).GetSortIndex(L.L_SORT_INCREASING)));
         Assert.Equal(new float[] { 0, 2, 1, 3 }, Values(MakeNuma(2, 1, 2, 1).GetSortIndex(L.L_SORT_DECREASING)));
         Assert.Equal(0, Numa.Create(0).GetSortIndex(L.L_SORT_INCREASING).Count);
-        Assert.Throws<ArgumentException>(() => na.GetSortIndex(0));
+        Assert.ThrowsAny<ArgumentException>(() => na.GetSortIndex(0));
     }
 
     [Fact]
@@ -1019,9 +1019,9 @@ public class NumaFunc1Tests
         Assert.Equal(new float[] { 0, 2, 1, 3 }, Values(na.GetBinSortIndex(L.L_SORT_DECREASING)));
         Assert.Equal(new float[] { 2, 3, 1, 0, 4 }, Values(MakeNuma(3, 4, 9, 6, 1).GetBinSortIndex(L.L_SORT_DECREASING)));
         Assert.Equal(0, Numa.Create(0).GetBinSortIndex(L.L_SORT_INCREASING).Count);
-        Assert.Throws<ArgumentException>(() => na.GetBinSortIndex(0));
-        Assert.Throws<ArgumentException>(() => MakeNuma(-1, 2).GetBinSortIndex(L.L_SORT_INCREASING));
-        Assert.Throws<ArgumentException>(() => MakeNuma(1000001, 2).GetBinSortIndex(L.L_SORT_INCREASING));
+        Assert.ThrowsAny<ArgumentException>(() => na.GetBinSortIndex(0));
+        Assert.ThrowsAny<ArgumentException>(() => MakeNuma(-1, 2).GetBinSortIndex(L.L_SORT_INCREASING));
+        Assert.ThrowsAny<ArgumentException>(() => MakeNuma(1000001, 2).GetBinSortIndex(L.L_SORT_INCREASING));
         /* the largest allowed value */
         Assert.Equal(new float[] { 1, 0 }, Values(MakeNuma(1000000, 2).GetBinSortIndex(L.L_SORT_INCREASING)));
     }
@@ -1043,7 +1043,7 @@ public class NumaFunc1Tests
         Assert.Equal(expected, Values(na.SortAutoSelect(L.L_SORT_DECREASING)));
 
         Assert.Equal(0, Numa.Create(0).SortAutoSelect(L.L_SORT_INCREASING).Count);
-        Assert.Throws<ArgumentException>(() => na.SortAutoSelect(0));
+        Assert.ThrowsAny<ArgumentException>(() => na.SortAutoSelect(0));
     }
 
     [Fact]
@@ -1065,7 +1065,7 @@ public class NumaFunc1Tests
         }
 
         Assert.Equal(0, Numa.Create(0).SortIndexAutoSelect(L.L_SORT_INCREASING).Count);
-        Assert.Throws<ArgumentException>(() => na.SortIndexAutoSelect(0));
+        Assert.ThrowsAny<ArgumentException>(() => na.SortIndexAutoSelect(0));
     }
 
     [Fact]
@@ -1073,8 +1073,8 @@ public class NumaFunc1Tests
     {
         Numa na = MakeNuma(10, 20, 30);
         Assert.Equal(new float[] { 30, 10, 20 }, Values(na.SortByIndex(MakeNuma(2, 0, 1))));
-        Assert.Throws<ArgumentException>(() => na.SortByIndex(MakeNuma(0, 1)));
-        Assert.Throws<ArgumentException>(() => na.SortByIndex(MakeNuma(0, 1, 3)));
+        Assert.ThrowsAny<ArgumentException>(() => na.SortByIndex(MakeNuma(0, 1)));
+        Assert.ThrowsAny<ArgumentException>(() => na.SortByIndex(MakeNuma(0, 1, 3)));
         Assert.Equal(0, Numa.Create(0).SortByIndex(Numa.Create(0)).Count);
     }
 
@@ -1090,7 +1090,7 @@ public class NumaFunc1Tests
         Assert.True(MakeNuma(5).IsSorted(L.L_SORT_DECREASING));
         Assert.True(Numa.Create(0).IsSorted(L.L_SORT_INCREASING));
         Assert.True(Numa.Create(0).IsSorted(0));   /* the empty case is handled before the order is checked */
-        Assert.Throws<ArgumentException>(() => MakeNuma(1, 2).IsSorted(0));
+        Assert.ThrowsAny<ArgumentException>(() => MakeNuma(1, 2).IsSorted(0));
     }
 
     [Fact]
@@ -1128,7 +1128,7 @@ public class NumaFunc1Tests
         Assert.NotSame(nay, nasy);
         Assert.Equal(new float[] { 1, 2, 3 }, Values(nasx));
         Assert.Equal(new float[] { 7, 8, 9 }, Values(nasy));
-        Assert.Throws<ArgumentException>(() => nax.SortPair(nay, 0, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => nax.SortPair(nay, 0, out _, out _));
     }
 
     [Fact]
@@ -1142,8 +1142,8 @@ public class NumaFunc1Tests
     [Fact]
     public void InvertMap_NotInvertibleThrows()
     {
-        Assert.Throws<ArgumentException>(() => MakeNuma(0, 0, 1).InvertMap());   /* repeated value */
-        Assert.Throws<ArgumentException>(() => MakeNuma(0, 5).InvertMap());      /* value >= n */
+        Assert.ThrowsAny<ArgumentException>(() => MakeNuma(0, 0, 1).InvertMap());   /* repeated value */
+        Assert.ThrowsAny<ArgumentException>(() => MakeNuma(0, 5).InvertMap());      /* value >= n */
     }
 
     [Fact]
@@ -1211,8 +1211,8 @@ public class NumaFunc1Tests
         Assert.All(seen, Assert.True);
         Assert.Equal(Values(na), Values(Numa.PseudorandomSequence(1000, 12345)));
         Assert.NotEqual(Values(na), Values(Numa.PseudorandomSequence(1000, 12346)));
-        Assert.Throws<ArgumentException>(() => Numa.PseudorandomSequence(0, 1));
-        Assert.Throws<ArgumentException>(() => Numa.PseudorandomSequence(-5, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.PseudorandomSequence(0, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.PseudorandomSequence(-5, 1));
     }
 
     [Fact]
@@ -1246,9 +1246,9 @@ public class NumaFunc1Tests
     public void GetRankValue_InvalidInput()
     {
         Numa na = MakeNuma(5, 1, 4);
-        Assert.Throws<ArgumentException>(() => na.GetRankValue(-0.1f, null, 0));
-        Assert.Throws<ArgumentException>(() => na.GetRankValue(1.1f, null, 0));
-        Assert.Throws<ArgumentException>(() => Numa.Create(0).GetRankValue(0.5f, null, 0));
+        Assert.ThrowsAny<ArgumentException>(() => na.GetRankValue(-0.1f, null, 0));
+        Assert.ThrowsAny<ArgumentException>(() => na.GetRankValue(1.1f, null, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.Create(0).GetRankValue(0.5f, null, 0));
     }
 
     [Fact]
@@ -1258,13 +1258,13 @@ public class NumaFunc1Tests
         /* even count: index (int)(0.5 * 3 + 0.5) = 2, the upper middle value */
         Assert.Equal(3.0f, MakeNuma(4, 1, 3, 2).GetMedian());
         Assert.Equal(7.0f, MakeNuma(7).GetMedian());
-        Assert.Throws<ArgumentException>(() => Numa.Create(0).GetMedian());
+        Assert.ThrowsAny<ArgumentException>(() => Numa.Create(0).GetMedian());
     }
 
     [Fact]
     public void GetBinnedMedian_EmptyThrows()
     {
-        Assert.Throws<ArgumentException>(() => Numa.Create(0).GetBinnedMedian());
+        Assert.ThrowsAny<ArgumentException>(() => Numa.Create(0).GetBinnedMedian());
     }
 
     [Fact]
@@ -1272,7 +1272,7 @@ public class NumaFunc1Tests
     {
         /* |1-3| + |2-3| + 0 + |4-3| + |100-3| = 101 */
         Assert.Equal(101.0f / 5.0f, MakeNuma(1, 2, 3, 4, 100).GetMeanDevFromMedian(3.0f));
-        Assert.Throws<ArgumentException>(() => Numa.Create(0).GetMeanDevFromMedian(0.0f));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.Create(0).GetMeanDevFromMedian(0.0f));
     }
 
     [Fact]
@@ -1282,7 +1282,7 @@ public class NumaFunc1Tests
         MakeNuma(1, 2, 3, 4, 100).GetMedianDevFromMedian(out float med, out float dev);
         Assert.Equal(3.0f, med);
         Assert.Equal(1.0f, dev);
-        Assert.Throws<ArgumentException>(() => Numa.Create(0).GetMedianDevFromMedian(out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.Create(0).GetMedianDevFromMedian(out _, out _));
     }
 
     [Fact]
@@ -1298,7 +1298,7 @@ public class NumaFunc1Tests
         Assert.Equal((1.0f, 3), (val, count));
         MakeNuma(7).GetMode(out val, out count);
         Assert.Equal((7.0f, 1), (val, count));
-        Assert.Throws<ArgumentException>(() => Numa.Create(0).GetMode(out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.Create(0).GetMode(out _, out _));
     }
 
     /*------------------------------- rearrangements -----------------------------*/
@@ -1328,9 +1328,9 @@ public class NumaFunc1Tests
     public void Join_NothingToAddThrows()
     {
         Numa nad = MakeNuma(1, 2);
-        Assert.Throws<ArgumentException>(() => nad.Join(MakeNuma(3, 4), 3, 1));
-        Assert.Throws<ArgumentException>(() => nad.Join(MakeNuma(3, 4), 2, -1));
-        Assert.Throws<ArgumentException>(() => nad.Join(Numa.Create(0), 0, -1));
+        Assert.ThrowsAny<ArgumentException>(() => nad.Join(MakeNuma(3, 4), 3, 1));
+        Assert.ThrowsAny<ArgumentException>(() => nad.Join(MakeNuma(3, 4), 2, -1));
+        Assert.ThrowsAny<ArgumentException>(() => nad.Join(Numa.Create(0), 0, -1));
         Assert.Equal(new float[] { 1, 2 }, Values(nad));
     }
 
@@ -1365,8 +1365,8 @@ public class NumaFunc1Tests
     public void NumaaJoin_NothingToAddThrows()
     {
         Numaa naad = MakeNumaa(MakeNuma(1));
-        Assert.Throws<ArgumentException>(() => naad.Join(MakeNumaa(MakeNuma(1), MakeNuma(2)), 2, 1));
-        Assert.Throws<ArgumentException>(() => naad.Join(MakeNumaa(), 0, -1));
+        Assert.ThrowsAny<ArgumentException>(() => naad.Join(MakeNumaa(MakeNuma(1), MakeNuma(2)), 2, 1));
+        Assert.ThrowsAny<ArgumentException>(() => naad.Join(MakeNumaa(), 0, -1));
     }
 
     [Fact]

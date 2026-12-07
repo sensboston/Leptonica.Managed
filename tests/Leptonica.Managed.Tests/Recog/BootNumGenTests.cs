@@ -19,7 +19,7 @@ public class BootNumGenTests
         Assert.True(p3.Count >= 100);
         Assert.Equal(50, p4.Count);
 
-        Assert.Throws<ArgumentException>(() => BootNumGen.Gen4(0));
+        Assert.ThrowsAny<ArgumentException>(() => BootNumGen.Gen4(0));
 
         // Build boot digit recognizers both from Gen1..3 (nsamp == 0) and Gen4 (nsamp > 0)
         Recog recogDefault = Recog.MakeBootDigitRecog(0, 40, 0, 1, 0);

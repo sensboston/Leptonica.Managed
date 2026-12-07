@@ -36,8 +36,8 @@ public class PixaFunc1Tests
         Assert.Equal(new[] { 1, 0, 0 }, Ints(pixa.MakeSizeIndicator(0, 9, L.L_SELECT_HEIGHT, L.L_SELECT_IF_GT)));
         Assert.Equal(new[] { 1, 1, 1 }, Ints(pixa.MakeSizeIndicator(8, 8, L.L_SELECT_IF_EITHER, L.L_SELECT_IF_LTE)));
         Assert.Equal(new[] { 0, 0, 1 }, Ints(pixa.MakeSizeIndicator(8, 8, L.L_SELECT_IF_BOTH, L.L_SELECT_IF_GTE)));
-        Assert.Throws<ArgumentException>(() => pixa.MakeSizeIndicator(1, 1, 99, L.L_SELECT_IF_LT));
-        Assert.Throws<ArgumentException>(() => pixa.MakeSizeIndicator(1, 1, L.L_SELECT_WIDTH, 99));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.MakeSizeIndicator(1, 1, 99, L.L_SELECT_IF_LT));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.MakeSizeIndicator(1, 1, L.L_SELECT_WIDTH, 99));
     }
 
     [Fact]
@@ -80,7 +80,7 @@ public class PixaFunc1Tests
         Assert.Equal(2, sel.Count);
         sel = pixa.SelectByArea(1000.0f, L.L_SELECT_IF_LT, out changed);
         Assert.False(changed);
-        Assert.Throws<ArgumentException>(() => pixa.SelectByArea(1.0f, 99, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.SelectByArea(1.0f, 99, out _));
     }
 
     [Fact]
@@ -123,7 +123,7 @@ public class PixaFunc1Tests
         Assert.Equal(pix.GetPixel(25, 8), all.GetPixel(25, 8));
         Assert.NotSame(pix, all);
 
-        Assert.Throws<ArgumentException>(() => pix.SelectBySize(1, 1, 6, L.L_SELECT_WIDTH, L.L_SELECT_IF_LT, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.SelectBySize(1, 1, 6, L.L_SELECT_WIDTH, L.L_SELECT_IF_LT, out _));
         Pix big = pix.SelectByArea(50.0f, 8, L.L_SELECT_IF_GT, out changed);
         Assert.True(changed);
         Assert.Equal(0u, big.GetPixel(3, 3));
@@ -153,7 +153,7 @@ public class PixaFunc1Tests
         empty.AddWithIndicator(pixa, na);
         Assert.Equal(1u, empty.GetPixel(1, 1));
         Assert.Equal(0u, empty.GetPixel(20, 5));
-        Assert.Throws<ArgumentException>(() => empty.AddWithIndicator(pixa, Numa.Create(1)));
+        Assert.ThrowsAny<ArgumentException>(() => empty.AddWithIndicator(pixa, Numa.Create(1)));
     }
 
     [Fact]
@@ -170,8 +170,8 @@ public class PixaFunc1Tests
         Pix more = Pixa.RenderComponent(pix, pixa, 0);
         Assert.Same(pix, more);
         Assert.Equal(1u, pix.GetPixel(1, 1));
-        Assert.Throws<ArgumentException>(() => Pixa.RenderComponent(null, pixa, 2));
-        Assert.Throws<ArgumentException>(() => Pixa.RenderComponent(Pix.Create(5, 5, 8), pixa, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pixa.RenderComponent(null, pixa, 2));
+        Assert.ThrowsAny<ArgumentException>(() => Pixa.RenderComponent(Pix.Create(5, 5, 8), pixa, 0));
     }
 
     [Fact]
@@ -189,8 +189,8 @@ public class PixaFunc1Tests
         Assert.True(changed);
         Assert.Equal(1, sel.Count);
         Assert.Same(two, sel.GetPix(0, L.L_CLONE));
-        Assert.Throws<ArgumentException>(() => pixa.SelectByNumConnComp(5, 2, 8, out _));
-        Assert.Throws<ArgumentException>(() => pixa.SelectByNumConnComp(1, 2, 6, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.SelectByNumConnComp(5, 2, 8, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.SelectByNumConnComp(1, 2, 6, out _));
     }
 
     /*-------------------------------- sorting -------------------------------*/
@@ -234,12 +234,12 @@ public class PixaFunc1Tests
         Assert.Equal(2, pixa.BoxaCount);  // the full size boxa was set
 
         Assert.Equal(0, Pixa.Create(0).Sort(L.L_SORT_BY_X, L.L_SORT_INCREASING, out _, L.L_CLONE).Count);
-        Assert.Throws<ArgumentException>(() => pixa.Sort(99, L.L_SORT_INCREASING, out _, L.L_CLONE));
-        Assert.Throws<ArgumentException>(() => pixa.Sort(L.L_SORT_BY_X, 9, out _, L.L_CLONE));
-        Assert.Throws<ArgumentException>(() => pixa.Sort(L.L_SORT_BY_X, L.L_SORT_INCREASING, out _, 9));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.Sort(99, L.L_SORT_INCREASING, out _, L.L_CLONE));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.Sort(L.L_SORT_BY_X, 9, out _, L.L_CLONE));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.Sort(L.L_SORT_BY_X, L.L_SORT_INCREASING, out _, 9));
         Pixa mismatch = MakeSized((5, 5), (6, 6));
         mismatch.AddPix(Pix.Create(2, 2, 1), L.L_INSERT);
-        Assert.Throws<ArgumentException>(() => mismatch.Sort(L.L_SORT_BY_X, L.L_SORT_INCREASING, out _, L.L_CLONE));
+        Assert.ThrowsAny<ArgumentException>(() => mismatch.Sort(L.L_SORT_BY_X, L.L_SORT_INCREASING, out _, L.L_CLONE));
     }
 
     [Fact]
@@ -258,7 +258,7 @@ public class PixaFunc1Tests
         Pixa b = pixa.BinSort(L.L_SORT_BY_WIDTH, L.L_SORT_DECREASING, out idx, L.L_CLONE);
         for (int i = 1; i < 250; i++)
             Assert.True(b.GetPix(i - 1, L.L_CLONE).Width >= b.GetPix(i, L.L_CLONE).Width);
-        Assert.Throws<ArgumentException>(() => pixa.BinSort(L.L_SORT_BY_AREA, L.L_SORT_INCREASING, out _, L.L_CLONE));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.BinSort(L.L_SORT_BY_AREA, L.L_SORT_INCREASING, out _, L.L_CLONE));
     }
 
     [Fact]
@@ -269,7 +269,7 @@ public class PixaFunc1Tests
         idx.AddNumber(2); idx.AddNumber(0); idx.AddNumber(1);
         Pixa s = pixa.SortByIndex(idx, L.L_COPY);
         Assert.Equal(new[] { 8, 5, 20 }, new[] { s.GetPix(0, L.L_CLONE).Width, s.GetPix(1, L.L_CLONE).Width, s.GetPix(2, L.L_CLONE).Width });
-        Assert.Throws<ArgumentException>(() => pixa.SortByIndex(idx, 9));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.SortByIndex(idx, 9));
 
         Numaa naa = Numaa.Create(2);
         Numa a = Numa.Create(2); a.AddNumber(2); a.AddNumber(0);
@@ -283,7 +283,7 @@ public class PixaFunc1Tests
 
         Numaa bad = Numaa.Create(1);
         bad.AddNuma(a, L.L_INSERT);
-        Assert.Throws<ArgumentException>(() => pixa.Sort2dByIndex(bad, L.L_CLONE));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.Sort2dByIndex(bad, L.L_CLONE));
     }
 
     [Fact]
@@ -295,14 +295,14 @@ public class PixaFunc1Tests
         Assert.Same(pixa.GetPix(1, L.L_CLONE), r.GetPix(0, L.L_CLONE));
         Assert.Equal(4, pixa.SelectRange(-3, -1, L.L_COPY).Count);
         Assert.Equal(2, pixa.SelectRange(2, 99, L.L_CLONE).Count);
-        Assert.Throws<ArgumentException>(() => pixa.SelectRange(4, -1, L.L_CLONE));
-        Assert.Throws<ArgumentException>(() => pixa.SelectRange(3, 1, L.L_CLONE));
-        Assert.Throws<ArgumentException>(() => pixa.SelectRange(0, 1, 9));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.SelectRange(4, -1, L.L_CLONE));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.SelectRange(3, 1, L.L_CLONE));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.SelectRange(0, 1, 9));
 
         Pixaa paa = Pixaa.CreateFromPixa(pixa, 1, L.L_CHOOSE_CONSECUTIVE, L.L_CLONE);
         Assert.Equal(2, paa.SelectRange(1, 2, L.L_CLONE).Count);
         Assert.Equal(4, paa.SelectRange(0, -1, L.L_COPY).Count);
-        Assert.Throws<ArgumentException>(() => paa.SelectRange(9, -1, L.L_CLONE));
+        Assert.ThrowsAny<ArgumentException>(() => paa.SelectRange(9, -1, L.L_CLONE));
     }
 
     /*------------------------ scaling, rotation, borders --------------------*/
@@ -327,7 +327,7 @@ public class PixaFunc1Tests
         Assert.Equal((40, 30), (sc.GetPix(1, L.L_CLONE).Width, sc.GetPix(1, L.L_CLONE).Height));
         sc.GetBoxGeometry(1, out int x, out int y, out int w, out int h);
         Assert.Equal((20, 0, 40, 30), (x, y, w, h));
-        Assert.Throws<ArgumentException>(() => pixa.Scale(0f, 1f));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.Scale(0f, 1f));
 
         Pixa sm = pixa.ScaleBySampling(0.5f, 0.5f);
         Assert.Equal((10, 5), (sm.GetPix(0, L.L_CLONE).Width, sm.GetPix(0, L.L_CLONE).Height));
@@ -345,14 +345,14 @@ public class PixaFunc1Tests
         paa.AddPixa(MakeSized((20, 10), (30, 10)), L.L_INSERT);
         Pixaa s = paa.ScaleToSize(10, 0);
         Assert.Equal(10, s.GetPix(1, 1, L.L_CLONE).Width);
-        Assert.Throws<ArgumentException>(() => paa.ScaleToSize(0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => paa.ScaleToSize(0, 0));
 
         Numa wd = Numa.Create(2); wd.AddNumber(5); wd.AddNumber(40);
         Pixaa v = paa.ScaleToSizeVar(wd, null);
         Assert.Equal(5, v.GetPix(0, 0, L.L_CLONE).Width);
         Assert.Equal(40, v.GetPix(1, 0, L.L_CLONE).Width);
-        Assert.Throws<ArgumentException>(() => paa.ScaleToSizeVar(null, null));
-        Assert.Throws<ArgumentException>(() => paa.ScaleToSizeVar(Numa.Create(1), null));
+        Assert.ThrowsAny<ArgumentException>(() => paa.ScaleToSizeVar(null, null));
+        Assert.ThrowsAny<ArgumentException>(() => paa.ScaleToSizeVar(Numa.Create(1), null));
     }
 
     [Fact]
@@ -369,7 +369,7 @@ public class PixaFunc1Tests
         r.GetBoxGeometry(0, out int rx, out int ry, out int w, out int h);
         Assert.Equal((5, 2, 4, 6), (rx, ry, w, h));
         Assert.NotSame(pixa, pixa.RotateOrth(0));
-        Assert.Throws<ArgumentException>(() => pixa.RotateOrth(4));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.RotateOrth(4));
 
         Pixa t = pixa.Translate(3, 4, L.L_BRING_IN_WHITE);
         t.GetBoxGeometry(0, out int x, out int y, out _, out _);
@@ -380,8 +380,8 @@ public class PixaFunc1Tests
 
         Assert.Equal(1, pixa.Rotate(0.0001f, L.L_ROTATE_SAMPLING, L.L_BRING_IN_WHITE, 0, 0).Count);
         Assert.Equal(1, pixa.Rotate(0.2f, L.L_ROTATE_SAMPLING, L.L_BRING_IN_WHITE, 0, 0).Count);
-        Assert.Throws<ArgumentException>(() => pixa.Rotate(0.2f, 9, L.L_BRING_IN_WHITE, 0, 0));
-        Assert.Throws<ArgumentException>(() => pixa.Rotate(0.2f, L.L_ROTATE_SAMPLING, 9, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.Rotate(0.2f, 9, L.L_BRING_IN_WHITE, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.Rotate(0.2f, L.L_ROTATE_SAMPLING, 9, 0, 0));
     }
 
     private static Pixa BorderSource()
@@ -409,8 +409,8 @@ public class PixaFunc1Tests
         Pixa same = Pixa.AddBorderGeneral(src, src, 1, 1, 1, 1, 0);
         Assert.Same(src, same);
         Assert.Equal(12, src.GetPix(1, L.L_CLONE).Width);
-        Assert.Throws<ArgumentException>(() => Pixa.AddBorderGeneral(null, src, -1, 0, 0, 0, 0));
-        Assert.Throws<ArgumentException>(() => Pixa.AddBorderGeneral(BorderSource(), src, 1, 1, 1, 1, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pixa.AddBorderGeneral(null, src, -1, 0, 0, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pixa.AddBorderGeneral(BorderSource(), src, 1, 1, 1, 1, 0));
     }
 
     [Fact]
@@ -452,7 +452,7 @@ public class PixaFunc1Tests
         Assert.Equal(3, flat.Count);
         Assert.Equal(2, flat.BoxaCount);
         Assert.Equal(new[] { 0, 0, 1 }, Ints(idx));
-        Assert.Throws<ArgumentException>(() => paa.FlattenToPixa(out _, 7));
+        Assert.ThrowsAny<ArgumentException>(() => paa.FlattenToPixa(out _, 7));
 
         paa.SizeRange(out int minw, out int minh, out int maxw, out int maxh);
         Assert.Equal((5, 2, 12, 9), (minw, minh, maxw, maxh));
@@ -486,7 +486,7 @@ public class PixaFunc1Tests
         Assert.True(pixa.HasColor());
         Assert.Equal(32, pixa.GetRenderingDepth());
 
-        Assert.Throws<ArgumentException>(() => Pixa.Create(0).GetDepthInfo(out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Pixa.Create(0).GetDepthInfo(out _, out _));
         Pixa empty = Pixa.Create(0);
         empty.SizeRange(out minw, out _, out maxw, out _);
         Assert.Equal((1000000, 0), (minw, maxw));
@@ -516,9 +516,9 @@ public class PixaFunc1Tests
         Pixa g32 = pixa.ConvertToGivenDepth(32);
         Assert.Equal(32, g32.GetPix(0, L.L_CLONE).Depth);
         Assert.Equal(8, pixa.ConvertToGivenDepth(8).GetPix(0, L.L_CLONE).Depth);
-        Assert.Throws<ArgumentException>(() => pixa.ConvertToGivenDepth(16));
-        Assert.Throws<ArgumentException>(() => Pixa.Create(0).ConvertToGivenDepth(8));
-        Assert.Throws<ArgumentException>(() => Pixa.Create(0).ConvertToSameDepth());
+        Assert.ThrowsAny<ArgumentException>(() => pixa.ConvertToGivenDepth(16));
+        Assert.ThrowsAny<ArgumentException>(() => Pixa.Create(0).ConvertToGivenDepth(8));
+        Assert.ThrowsAny<ArgumentException>(() => Pixa.Create(0).ConvertToSameDepth());
     }
 
     [Fact]

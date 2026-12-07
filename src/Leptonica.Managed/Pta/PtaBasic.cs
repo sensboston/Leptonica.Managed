@@ -388,7 +388,7 @@ public sealed partial class Pta
             try {
                 return ReadStream(fp);
             } catch (ArgumentException e) {
-                throw new ArgumentException($"Error in ptaRead: pta not read: {filename}", e);
+                throw new LeptonicaArgumentException($"Error in ptaRead: pta not read: {filename}", e);
             }
         }
     }
@@ -749,7 +749,7 @@ public sealed partial class Ptaa
             try {
                 return ReadStream(fp);
             } catch (ArgumentException e) {
-                throw new ArgumentException($"Error in ptaaRead: ptaa not read: {filename}", e);
+                throw new LeptonicaArgumentException($"Error in ptaaRead: ptaa not read: {filename}", e);
             }
         }
     }
@@ -794,7 +794,7 @@ public sealed partial class Ptaa
             try {
                 pta = Pta.ReadStream(sc);
             } catch (ArgumentException e) {
-                throw new ArgumentException($"Error in {func}: error reading pta", e);
+                throw new LeptonicaArgumentException($"Error in {func}: error reading pta", e);
             }
             ptaa.AddPta(pta, L.L_INSERT);
         }

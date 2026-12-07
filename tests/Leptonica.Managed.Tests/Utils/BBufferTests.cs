@@ -32,7 +32,7 @@ public class BBufferTests
         byte[] outp = new byte[20];
         Assert.Equal(20, bb.Write(outp, 100));
         Assert.Equal(data, outp);
-        Assert.Throws<ArgumentException>(() => L_BBuffer.Create(Seq(0, 5), 20));
+        Assert.ThrowsAny<ArgumentException>(() => L_BBuffer.Create(Seq(0, 5), 20));
     }
 
     [Fact]
@@ -85,9 +85,9 @@ public class BBufferTests
     public void Read_InvalidArguments()
     {
         var bb = L_BBuffer.Create(default, 20);
-        Assert.Throws<ArgumentException>(() => bb.Read(Seq(0, 5), 0));
-        Assert.Throws<ArgumentException>(() => bb.Read(Seq(0, 5), 6));
-        Assert.Throws<ArgumentException>(() => bb.Write(new byte[4], 0));
+        Assert.ThrowsAny<ArgumentException>(() => bb.Read(Seq(0, 5), 0));
+        Assert.ThrowsAny<ArgumentException>(() => bb.Read(Seq(0, 5), 6));
+        Assert.ThrowsAny<ArgumentException>(() => bb.Write(new byte[4], 0));
     }
 
     [Fact]

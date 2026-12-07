@@ -127,7 +127,7 @@ public class Sarray2Tests
     {
         Sarray sain = Make("b", "a");
         Sarray saout = Make("x");
-        var e = Assert.Throws<ArgumentException>(() => Sarray.Sort(saout, sain, L.L_SORT_INCREASING));
+        var e = Assert.ThrowsAny<ArgumentException>(() => Sarray.Sort(saout, sain, L.L_SORT_INCREASING));
         Assert.Equal("Error in sarraySort: invalid: not in-place", e.Message);
     }
 
@@ -181,7 +181,7 @@ public class Sarray2Tests
     {
         Sarray sain = Make("a", "b");
         Numa na = Numa.CreateFromIArray(new[] { 0, 5 }, 2);
-        var e = Assert.Throws<ArgumentException>(() => Sarray.SortByIndex(sain, na));
+        var e = Assert.ThrowsAny<ArgumentException>(() => Sarray.SortByIndex(sain, na));
         Assert.Equal("Error in sarrayGetString: index not valid", e.Message);
     }
 

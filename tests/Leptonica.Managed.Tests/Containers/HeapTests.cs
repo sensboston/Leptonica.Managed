@@ -82,15 +82,15 @@ public class HeapTests
         Assert.Equal(1, ((Item)lh.GetElement(0)).Id);
         Assert.Equal(0, ((Item)lh.GetElement(1)).Id);
         Assert.Equal(2, lh.Count);
-        Assert.Throws<ArgumentException>(() => lh.GetElement(2));
-        Assert.Throws<ArgumentException>(() => lh.GetElement(-1));
+        Assert.ThrowsAny<ArgumentException>(() => lh.GetElement(2));
+        Assert.ThrowsAny<ArgumentException>(() => lh.GetElement(-1));
     }
 
     [Fact]
     public void Add_NullThrows()
     {
         L_Heap lh = L_Heap.Create(0, L.L_SORT_DECREASING);
-        Assert.Throws<ArgumentException>(() => lh.Add(null!));
+        Assert.ThrowsAny<ArgumentException>(() => lh.Add(null!));
     }
 
     [Fact]

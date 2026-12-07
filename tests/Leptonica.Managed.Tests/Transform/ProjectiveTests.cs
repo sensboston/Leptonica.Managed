@@ -75,8 +75,8 @@ public class ProjectiveTests
         Pix pix = Pix.Create(8, 8, 8);
         Pta three = Pta.Create(3);
         three.AddPt(0, 0); three.AddPt(1, 0); three.AddPt(0, 1);
-        Assert.Throws<System.ArgumentException>(() => pix.ProjectivePta(three, three, L.L_BRING_IN_WHITE));
+        Assert.ThrowsAny<System.ArgumentException>(() => pix.ProjectivePta(three, three, L.L_BRING_IN_WHITE));
         Pta p = Quad(0, 0, 7, 0, 0, 7, 7, 7);
-        Assert.Throws<System.ArgumentException>(() => pix.ProjectivePtaColor(p, p, 0));
+        Assert.ThrowsAny<System.ArgumentException>(() => pix.ProjectivePtaColor(p, p, 0));
     }
 }

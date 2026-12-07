@@ -95,10 +95,10 @@ public class ColorQuant2Tests
     public void MedianCutHisto_InvalidArgs()
     {
         Pix pix = Pix.Create(2, 2, 32);
-        Assert.Throws<ArgumentException>(() => pix.MedianCutHisto(4, 1));
-        Assert.Throws<ArgumentException>(() => pix.MedianCutHisto(7, 1));
-        Assert.Throws<ArgumentException>(() => pix.MedianCutHisto(5, 0));
-        Assert.Throws<ArgumentException>(() => Pix.Create(2, 2, 8).MedianCutHisto(5, 1));
+        Assert.ThrowsAny<ArgumentException>(() => pix.MedianCutHisto(4, 1));
+        Assert.ThrowsAny<ArgumentException>(() => pix.MedianCutHisto(7, 1));
+        Assert.ThrowsAny<ArgumentException>(() => pix.MedianCutHisto(5, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(2, 2, 8).MedianCutHisto(5, 1));
     }
 
     [Fact]
@@ -167,12 +167,12 @@ public class ColorQuant2Tests
     public void MedianCutQuantGeneral_InvalidArgs()
     {
         Pix pix = MakeRgb(2, 2, (x, y) => (x, y, 0));
-        Assert.Throws<ArgumentException>(() => pix.MedianCutQuantGeneral(0, 0, 1, 0, 1, 0));
-        Assert.Throws<ArgumentException>(() => pix.MedianCutQuantGeneral(0, 0, 257, 0, 1, 0));
-        Assert.Throws<ArgumentException>(() => pix.MedianCutQuantGeneral(0, 3, 8, 0, 1, 0));
-        Assert.Throws<ArgumentException>(() => pix.MedianCutQuantGeneral(0, 2, 8, 0, 1, 0));
-        Assert.Throws<ArgumentException>(() => pix.MedianCutQuantGeneral(0, 0, 8, 7, 1, 0));
-        Assert.Throws<ArgumentException>(() => Pix.Create(2, 2, 8).MedianCutQuantGeneral(0, 0, 8, 0, 1, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.MedianCutQuantGeneral(0, 0, 1, 0, 1, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.MedianCutQuantGeneral(0, 0, 257, 0, 1, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.MedianCutQuantGeneral(0, 3, 8, 0, 1, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.MedianCutQuantGeneral(0, 2, 8, 0, 1, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.MedianCutQuantGeneral(0, 0, 8, 7, 1, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(2, 2, 8).MedianCutQuantGeneral(0, 0, 8, 0, 1, 0));
     }
 
     [Fact]
@@ -195,15 +195,15 @@ public class ColorQuant2Tests
     public void MedianCutQuantMixed_InvalidArgs()
     {
         Pix pix = Pix.Create(4, 4, 32);
-        Assert.Throws<ArgumentException>(() => pix.MedianCutQuantMixed(10, 1, 0, 0, 0));
-        Assert.Throws<ArgumentException>(() => pix.MedianCutQuantMixed(200, 100, 0, 0, 0));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).MedianCutQuantMixed(10, 8, 0, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.MedianCutQuantMixed(10, 1, 0, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.MedianCutQuantMixed(200, 100, 0, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).MedianCutQuantMixed(10, 8, 0, 0, 0));
     }
 
     [Fact]
     public void FewColorsMedianCutQuantMixed_RequiresRgb()
     {
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             Pix.Create(4, 4, 8).FewColorsMedianCutQuantMixed(10, 10, 0, 0, 0, 0));
     }
 }

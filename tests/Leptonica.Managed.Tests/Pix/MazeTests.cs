@@ -129,10 +129,10 @@ public class MazeTests
     {
         Pix maze = Pix.Create(60, 60, 1);
         maze.SetPixel(5, 5, 1);
-        Assert.Throws<ArgumentException>(() => Pix.Create(60, 60, 8).SearchBinaryMaze(1, 1, 5, 5, out _));
-        Assert.Throws<ArgumentException>(() => maze.SearchBinaryMaze(0, 1, 5, 5, out _));
-        Assert.Throws<ArgumentException>(() => maze.SearchBinaryMaze(1, 60, 5, 5, out _));
-        Assert.Throws<ArgumentException>(() => maze.SearchBinaryMaze(5, 5, 20, 20, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(60, 60, 8).SearchBinaryMaze(1, 1, 5, 5, out _));
+        Assert.ThrowsAny<ArgumentException>(() => maze.SearchBinaryMaze(0, 1, 5, 5, out _));
+        Assert.ThrowsAny<ArgumentException>(() => maze.SearchBinaryMaze(1, 60, 5, 5, out _));
+        Assert.ThrowsAny<ArgumentException>(() => maze.SearchBinaryMaze(5, 5, 20, 20, out _));
     }
 
     [Fact]
@@ -184,10 +184,10 @@ public class MazeTests
     public void SearchGray_InvalidArguments()
     {
         Pix pix = Pix.Create(60, 60, 8);
-        Assert.Throws<ArgumentException>(() => Pix.Create(40, 60, 8).SearchGrayMaze(1, 1, 5, 5, out _));
-        Assert.Throws<ArgumentException>(() => Pix.Create(60, 60, 1).SearchGrayMaze(1, 1, 5, 5, out _));
-        Assert.Throws<ArgumentException>(() => pix.SearchGrayMaze(0, 1, 5, 5, out _));
-        Assert.Throws<ArgumentException>(() => pix.SearchGrayMaze(1, 0, 5, 5, out _));
-        Assert.Throws<ArgumentException>(() => pix.SearchGrayMaze(1, 1, 60, 5, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(40, 60, 8).SearchGrayMaze(1, 1, 5, 5, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(60, 60, 1).SearchGrayMaze(1, 1, 5, 5, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.SearchGrayMaze(0, 1, 5, 5, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.SearchGrayMaze(1, 0, 5, 5, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.SearchGrayMaze(1, 1, 60, 5, out _));
     }
 }

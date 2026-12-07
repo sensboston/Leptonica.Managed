@@ -38,7 +38,7 @@ public class Sarray1Tests
     {
         Sarray sa = Sarray.CreateInitialized(3, "x");
         Assert.Equal(new[] { "x", "x", "x" }, Strings(sa));
-        Assert.Throws<ArgumentException>(() => Sarray.CreateInitialized(0, "x"));
+        Assert.ThrowsAny<ArgumentException>(() => Sarray.CreateInitialized(0, "x"));
     }
 
     [Fact]
@@ -51,7 +51,7 @@ public class Sarray1Tests
         Assert.Equal(8, nalloc);
         Assert.Equal(5, n);
         Assert.Equal("s4", sa.GetString(4, L.L_NOCOPY));
-        Assert.Throws<ArgumentException>(() => sa.AddString("a", 7));
+        Assert.ThrowsAny<ArgumentException>(() => sa.AddString("a", 7));
     }
 
     [Fact]
@@ -62,8 +62,8 @@ public class Sarray1Tests
         Assert.Equal(new[] { "a", "c", "d" }, Strings(sa));
         Assert.Equal("d", sa.RemoveString(2));
         Assert.Equal(2, sa.Count);
-        Assert.Throws<ArgumentException>(() => sa.RemoveString(2));
-        Assert.Throws<ArgumentException>(() => sa.RemoveString(-1));
+        Assert.ThrowsAny<ArgumentException>(() => sa.RemoveString(2));
+        Assert.ThrowsAny<ArgumentException>(() => sa.RemoveString(-1));
     }
 
     [Fact]
@@ -73,8 +73,8 @@ public class Sarray1Tests
         sa.ReplaceString(1, "z", L.L_COPY);
         sa.ReplaceString(0, "y", L.L_INSERT);
         Assert.Equal(new[] { "y", "z" }, Strings(sa));
-        Assert.Throws<ArgumentException>(() => sa.ReplaceString(2, "q", L.L_COPY));
-        Assert.Throws<ArgumentException>(() => sa.ReplaceString(0, "q", L.L_NOCOPY + 5));
+        Assert.ThrowsAny<ArgumentException>(() => sa.ReplaceString(2, "q", L.L_COPY));
+        Assert.ThrowsAny<ArgumentException>(() => sa.ReplaceString(0, "q", L.L_NOCOPY + 5));
         sa.Clear();
         Assert.Equal(0, sa.Count);
         sa.GetArray(out int nalloc, out _);
@@ -85,8 +85,8 @@ public class Sarray1Tests
     public void GetStringChecksArguments()
     {
         Sarray sa = Make("a");
-        Assert.Throws<ArgumentException>(() => sa.GetString(1, L.L_COPY));
-        Assert.Throws<ArgumentException>(() => sa.GetString(0, L.L_CLONE));
+        Assert.ThrowsAny<ArgumentException>(() => sa.GetString(1, L.L_COPY));
+        Assert.ThrowsAny<ArgumentException>(() => sa.GetString(0, L.L_CLONE));
     }
 
     [Fact]
@@ -122,15 +122,15 @@ public class Sarray1Tests
         Assert.Equal("b c ", sa.ToStringRange(1, 2, 2));
         Assert.Equal("c,d,", sa.ToStringRange(2, 10, 3));
         Assert.Equal("", sa.ToStringRange(2, -1, 3));
-        Assert.Throws<ArgumentException>(() => sa.ToStringRange(4, 0, 0));
-        Assert.Throws<ArgumentException>(() => sa.ToStringRange(0, 0, 4));
+        Assert.ThrowsAny<ArgumentException>(() => sa.ToStringRange(4, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => sa.ToStringRange(0, 0, 4));
 
         Sarray empty = Sarray.Create(0);
         Assert.Equal("", empty.ToString(0));
         Assert.Equal("\n", empty.ToString(1));
         Assert.Equal(" ", empty.ToString(2));
         Assert.Equal(",", empty.ToString(3));
-        Assert.Throws<ArgumentException>(() => empty.ToStringRange(1, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => empty.ToStringRange(1, 0, 0));
     }
 
     [Fact]
@@ -147,7 +147,7 @@ public class Sarray1Tests
         Assert.Equal(new[] { "c", "y", "z" }, Strings(c));
         c.AppendRange(b, -5, 0);
         Assert.Equal(new[] { "c", "y", "z", "x" }, Strings(c));
-        Assert.Throws<ArgumentException>(() => c.AppendRange(b, 2, 1));
+        Assert.ThrowsAny<ArgumentException>(() => c.AppendRange(b, 2, 1));
     }
 
     [Fact]
@@ -239,7 +239,7 @@ public class Sarray1Tests
         Assert.Equal(new[] { "b", "c" }, Strings(sa.SelectRange(1, 2)));
         Assert.Equal(new[] { "c", "d" }, Strings(sa.SelectRange(2, 0)));
         Assert.Equal(new[] { "a", "b", "c", "d" }, Strings(sa.SelectRange(-3, 99)));
-        Assert.Throws<ArgumentException>(() => sa.SelectRange(3, 1));
+        Assert.ThrowsAny<ArgumentException>(() => sa.SelectRange(3, 1));
     }
 
     [Fact]
@@ -271,8 +271,8 @@ public class Sarray1Tests
     public void ConcatUniformlyNeedsNuma()
     {
         Sarray sa = Make("a", "b", "c");
-        Assert.Throws<ArgumentException>(() => sa.ConcatUniformly(0, 0));
-        Assert.Throws<ArgumentException>(() => sa.ConcatUniformly(4, 0));
-        Assert.Throws<ArgumentException>(() => sa.ConcatUniformly(2, 9));
+        Assert.ThrowsAny<ArgumentException>(() => sa.ConcatUniformly(0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => sa.ConcatUniformly(4, 0));
+        Assert.ThrowsAny<ArgumentException>(() => sa.ConcatUniformly(2, 9));
     }
 }

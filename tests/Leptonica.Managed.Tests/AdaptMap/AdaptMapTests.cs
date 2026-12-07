@@ -152,9 +152,9 @@ public class AdaptMapTests
     [Fact]
     public void FillMapHoles_RejectsBadPix()
     {
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 16).FillMapHoles(4, 4, L.L_FILL_BLACK));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 16).FillMapHoles(4, 4, L.L_FILL_BLACK));
         Pix cmapped = Pix.CreateWithCmap(4, 4, 8, L.L_SET_WHITE);
-        Assert.Throws<ArgumentException>(() => cmapped.FillMapHoles(4, 4, L.L_FILL_BLACK));
+        Assert.ThrowsAny<ArgumentException>(() => cmapped.FillMapHoles(4, 4, L.L_FILL_BLACK));
     }
 
     /*------------------------------------------------------------------*
@@ -197,7 +197,7 @@ public class AdaptMapTests
     [Fact]
     public void ExtendByReplication_RejectsNon8bpp()
     {
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 32).ExtendByReplication(1, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 32).ExtendByReplication(1, 1));
     }
 
     /*------------------------------------------------------------------*
@@ -247,10 +247,10 @@ public class AdaptMapTests
     {
         Pix pixs = MakeGray(8, 8, (x, y) => 100);
         Pix pixm = MakeMap(2, 2, 16, (x, y) => 256);
-        Assert.Throws<ArgumentException>(() => pixs.ApplyInvBackgroundGrayMap(MakeMap(2, 2, 8, (x, y) => 1), 4, 4));
-        Assert.Throws<ArgumentException>(() => pixs.ApplyInvBackgroundGrayMap(pixm, 0, 4));
-        Assert.Throws<ArgumentException>(() => pixs.ApplyInvBackgroundGrayMap(pixm, 4, 0));
-        Assert.Throws<ArgumentException>(() => Pix.Create(8, 8, 32).ApplyInvBackgroundGrayMap(pixm, 4, 4));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.ApplyInvBackgroundGrayMap(MakeMap(2, 2, 8, (x, y) => 1), 4, 4));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.ApplyInvBackgroundGrayMap(pixm, 0, 4));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.ApplyInvBackgroundGrayMap(pixm, 4, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(8, 8, 32).ApplyInvBackgroundGrayMap(pixm, 4, 4));
     }
 
     [Fact]
@@ -280,9 +280,9 @@ public class AdaptMapTests
         Pix pixs = MakeRgb(6, 4, (x, y) => (1, 2, 3));
         Pix m16 = MakeMap(2, 2, 16, (x, y) => 256);
         Pix m8 = MakeMap(2, 2, 8, (x, y) => 1);
-        Assert.Throws<ArgumentException>(() => pixs.ApplyInvBackgroundRGBMap(m16, m16, m8, 3, 2));
-        Assert.Throws<ArgumentException>(() => pixs.ApplyInvBackgroundRGBMap(m16, m16, m16, 0, 2));
-        Assert.Throws<ArgumentException>(() => MakeGray(6, 4, (x, y) => 1).ApplyInvBackgroundRGBMap(m16, m16, m16, 3, 2));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.ApplyInvBackgroundRGBMap(m16, m16, m8, 3, 2));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.ApplyInvBackgroundRGBMap(m16, m16, m16, 0, 2));
+        Assert.ThrowsAny<ArgumentException>(() => MakeGray(6, 4, (x, y) => 1).ApplyInvBackgroundRGBMap(m16, m16, m16, 3, 2));
     }
 
     /*------------------------------------------------------------------*
@@ -331,8 +331,8 @@ public class AdaptMapTests
     public void ApplyVariableGrayMap_RejectsBadArguments()
     {
         Pix pixs = MakeGray(8, 8, (x, y) => 100);
-        Assert.Throws<ArgumentException>(() => pixs.ApplyVariableGrayMap(MakeGray(8, 7, (x, y) => 1), 128));
-        Assert.Throws<ArgumentException>(() => Pix.Create(8, 8, 32).ApplyVariableGrayMap(Pix.Create(8, 8, 32), 128));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.ApplyVariableGrayMap(MakeGray(8, 7, (x, y) => 1), 128));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(8, 8, 32).ApplyVariableGrayMap(Pix.Create(8, 8, 32), 128));
     }
 
     /*------------------------------------------------------------------*
@@ -429,14 +429,14 @@ public class AdaptMapTests
     public void GetBackgroundGrayMap_RejectsBadArguments()
     {
         Pix pixs = MakeGray(60, 45, (x, y) => 150);
-        Assert.Throws<ArgumentException>(() => Pix.Create(60, 45, 32).GetBackgroundGrayMap(null, 10, 15, 60, 40));
-        Assert.Throws<ArgumentException>(() => pixs.GetBackgroundGrayMap(null, 3, 15, 60, 40));
-        Assert.Throws<ArgumentException>(() => pixs.GetBackgroundGrayMap(null, 10, 3, 60, 40));
-        Assert.Throws<ArgumentException>(() => pixs.GetBackgroundGrayMap(Pix.Create(60, 45, 8), 10, 15, 60, 40));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(60, 45, 32).GetBackgroundGrayMap(null, 10, 15, 60, 40));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.GetBackgroundGrayMap(null, 3, 15, 60, 40));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.GetBackgroundGrayMap(null, 10, 3, 60, 40));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.GetBackgroundGrayMap(Pix.Create(60, 45, 8), 10, 15, 60, 40));
         // An image mask that is all foreground leaves no background.
         Pix allfg = Pix.Create(60, 45, 1);
         Pix.Invert(allfg, allfg);
-        Assert.Throws<ArgumentException>(() => pixs.GetBackgroundGrayMap(allfg, 10, 15, 60, 40));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.GetBackgroundGrayMap(allfg, 10, 15, 60, 40));
     }
 
     [Fact]
@@ -536,11 +536,11 @@ public class AdaptMapTests
     public void GetBackgroundRGBMap_RejectsBadArguments()
     {
         Pix pixs = MakeRgb(60, 45, (x, y) => (200, 150, 100));
-        Assert.Throws<ArgumentException>(() => MakeGray(60, 45, (x, y) => 1)
+        Assert.ThrowsAny<ArgumentException>(() => MakeGray(60, 45, (x, y) => 1)
             .GetBackgroundRGBMap(null, null, 10, 15, 60, 40, out _, out _, out _));
-        Assert.Throws<ArgumentException>(() => pixs
+        Assert.ThrowsAny<ArgumentException>(() => pixs
             .GetBackgroundRGBMap(null, null, 3, 15, 60, 40, out _, out _, out _));
-        Assert.Throws<ArgumentException>(() => pixs
+        Assert.ThrowsAny<ArgumentException>(() => pixs
             .GetBackgroundRGBMap(Pix.Create(60, 45, 8), null, 10, 15, 60, 40, out _, out _, out _));
     }
 
@@ -575,11 +575,11 @@ public class AdaptMapTests
     public void BackgroundNorm_RejectsBadArguments()
     {
         Pix pixs = MakeGray(60, 45, (x, y) => 150);
-        Assert.Throws<ArgumentException>(() => Pix.Create(60, 45, 16).BackgroundNorm(null, null, 10, 15, 60, 40, 200, 2, 1));
-        Assert.Throws<ArgumentException>(() => pixs.BackgroundNorm(null, null, 3, 15, 60, 40, 200, 2, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(60, 45, 16).BackgroundNorm(null, null, 10, 15, 60, 40, 200, 2, 1));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.BackgroundNorm(null, null, 3, 15, 60, 40, 200, 2, 1));
         Pix allfg = Pix.Create(60, 45, 1);
         Pix.Invert(allfg, allfg);
-        Assert.Throws<ArgumentException>(() => pixs.BackgroundNorm(allfg, null, 10, 15, 60, 40, 200, 2, 1));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.BackgroundNorm(allfg, null, 10, 15, 60, 40, 200, 2, 1));
         // The mask is left as it was.
         Assert.False(allfg.Zero());
     }
@@ -588,9 +588,9 @@ public class AdaptMapTests
     public void BackgroundNormMorph_RejectsBadArguments()
     {
         Pix pixs = MakeGray(60, 45, (x, y) => 150);
-        Assert.Throws<ArgumentException>(() => pixs.BackgroundNormMorph(null, 1, 5, 200));
-        Assert.Throws<ArgumentException>(() => pixs.BackgroundNormMorph(null, 17, 5, 200));
-        Assert.Throws<ArgumentException>(() => Pix.Create(60, 45, 4).BackgroundNormMorph(null, 4, 5, 200));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.BackgroundNormMorph(null, 1, 5, 200));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.BackgroundNormMorph(null, 17, 5, 200));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(60, 45, 4).BackgroundNormMorph(null, 4, 5, 200));
     }
 
     [Fact]
@@ -598,14 +598,14 @@ public class AdaptMapTests
     {
         Pix gray = MakeGray(60, 45, (x, y) => 150);
         Pix rgb = MakeRgb(60, 45, (x, y) => (1, 2, 3));
-        Assert.Throws<ArgumentException>(() => rgb.BackgroundNormGrayArray(null, 10, 15, 60, 40, 200, 2, 1));
-        Assert.Throws<ArgumentException>(() => gray.BackgroundNormGrayArray(null, 3, 15, 60, 40, 200, 2, 1));
-        Assert.Throws<ArgumentException>(() => gray.BackgroundNormRGBArrays(null, null, 10, 15, 60, 40, 200, 2, 1,
+        Assert.ThrowsAny<ArgumentException>(() => rgb.BackgroundNormGrayArray(null, 10, 15, 60, 40, 200, 2, 1));
+        Assert.ThrowsAny<ArgumentException>(() => gray.BackgroundNormGrayArray(null, 3, 15, 60, 40, 200, 2, 1));
+        Assert.ThrowsAny<ArgumentException>(() => gray.BackgroundNormRGBArrays(null, null, 10, 15, 60, 40, 200, 2, 1,
                                                                             out _, out _, out _));
-        Assert.Throws<ArgumentException>(() => rgb.BackgroundNormGrayArrayMorph(null, 4, 5, 200));
-        Assert.Throws<ArgumentException>(() => gray.BackgroundNormRGBArraysMorph(null, 4, 5, 200,
+        Assert.ThrowsAny<ArgumentException>(() => rgb.BackgroundNormGrayArrayMorph(null, 4, 5, 200));
+        Assert.ThrowsAny<ArgumentException>(() => gray.BackgroundNormRGBArraysMorph(null, 4, 5, 200,
                                                                                  out _, out _, out _));
-        Assert.Throws<ArgumentException>(() => gray.BackgroundNormGrayArrayMorph(null, 1, 5, 200));
+        Assert.ThrowsAny<ArgumentException>(() => gray.BackgroundNormGrayArrayMorph(null, 1, 5, 200));
     }
 
     /*------------------------------------------------------------------*
@@ -615,34 +615,34 @@ public class AdaptMapTests
     public void ContrastNorm_RejectsBadArguments()
     {
         Pix pixs = MakeGray(100, 100, (x, y) => x);
-        Assert.Throws<ArgumentException>(() => Pix.ContrastNorm(null, Pix.Create(100, 100, 32), 20, 20, 50, 2, 2));
-        Assert.Throws<ArgumentException>(() => Pix.ContrastNorm(Pix.Create(100, 100, 8), pixs, 20, 20, 50, 2, 2));
-        Assert.Throws<ArgumentException>(() => Pix.ContrastNorm(null, pixs, 4, 20, 50, 2, 2));
-        Assert.Throws<ArgumentException>(() => Pix.ContrastNorm(null, pixs, 20, 4, 50, 2, 2));
-        Assert.Throws<ArgumentException>(() => Pix.ContrastNorm(null, pixs, 20, 20, 50, -1, 2));
-        Assert.Throws<ArgumentException>(() => Pix.ContrastNorm(null, pixs, 20, 20, 50, 2, 9));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.ContrastNorm(null, Pix.Create(100, 100, 32), 20, 20, 50, 2, 2));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.ContrastNorm(Pix.Create(100, 100, 8), pixs, 20, 20, 50, 2, 2));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.ContrastNorm(null, pixs, 4, 20, 50, 2, 2));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.ContrastNorm(null, pixs, 20, 4, 50, 2, 2));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.ContrastNorm(null, pixs, 20, 20, 50, -1, 2));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.ContrastNorm(null, pixs, 20, 20, 50, 2, 9));
     }
 
     [Fact]
     public void BackgroundNormFlex_RejectsBadArguments()
     {
         Pix pixs = MakeGray(100, 100, (x, y) => 150);
-        Assert.Throws<ArgumentException>(() => Pix.Create(100, 100, 32).BackgroundNormFlex(7, 7, 1, 1, 0));
-        Assert.Throws<ArgumentException>(() => pixs.BackgroundNormFlex(2, 7, 1, 1, 0));
-        Assert.Throws<ArgumentException>(() => pixs.BackgroundNormFlex(7, 11, 1, 1, 0));
-        Assert.Throws<ArgumentException>(() => pixs.BackgroundNormFlex(7, 7, 0, 1, 0));
-        Assert.Throws<ArgumentException>(() => pixs.BackgroundNormFlex(7, 7, 1, 4, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(100, 100, 32).BackgroundNormFlex(7, 7, 1, 1, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.BackgroundNormFlex(2, 7, 1, 1, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.BackgroundNormFlex(7, 11, 1, 1, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.BackgroundNormFlex(7, 7, 0, 1, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.BackgroundNormFlex(7, 7, 1, 4, 0));
     }
 
     [Fact]
     public void ThresholdSpreadNorm_RejectsBadArguments()
     {
         Pix pixs = MakeGray(100, 100, (x, y) => 150);
-        Assert.Throws<ArgumentException>(() => Pix.Create(100, 100, 32)
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(100, 100, 32)
             .ThresholdSpreadNorm(L.L_SOBEL_EDGE, 10, 0, 0, 1.0f, 0, 255, 128, out _, out _, out _));
-        Assert.Throws<ArgumentException>(() => pixs
+        Assert.ThrowsAny<ArgumentException>(() => pixs
             .ThresholdSpreadNorm(7, 10, 0, 0, 1.0f, 0, 255, 128, out _, out _, out _));
-        Assert.Throws<ArgumentException>(() => pixs
+        Assert.ThrowsAny<ArgumentException>(() => pixs
             .ThresholdSpreadNorm(L.L_SOBEL_EDGE, 10, 0, 0, 1.0f, 0, 255, 128, false, false, false,
                                  out _, out _, out _));
     }
@@ -651,25 +651,25 @@ public class AdaptMapTests
     public void GlobalNormNoSatRGB_RejectsBadArguments()
     {
         Pix pixs = MakeRgb(10, 10, (x, y) => (200, 190, 180));
-        Assert.Throws<ArgumentException>(() => Pix.GlobalNormNoSatRGB(null, MakeGray(10, 10, (x, y) => 1), 200, 190, 180, 1, 0.9f));
-        Assert.Throws<ArgumentException>(() => Pix.GlobalNormNoSatRGB(null, pixs, 200, 190, 180, 0, 0.9f));
-        Assert.Throws<ArgumentException>(() => Pix.GlobalNormNoSatRGB(null, pixs, 200, 190, 180, 1, 1.5f));
-        Assert.Throws<ArgumentException>(() => Pix.GlobalNormNoSatRGB(null, pixs, 0, 190, 180, 1, 0.9f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.GlobalNormNoSatRGB(null, MakeGray(10, 10, (x, y) => 1), 200, 190, 180, 1, 0.9f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.GlobalNormNoSatRGB(null, pixs, 200, 190, 180, 0, 0.9f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.GlobalNormNoSatRGB(null, pixs, 200, 190, 180, 1, 1.5f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.GlobalNormNoSatRGB(null, pixs, 0, 190, 180, 1, 0.9f));
     }
 
     [Fact]
     public void GlobalNormRGB_RejectsGrayWithoutColormap()
     {
-        Assert.Throws<ArgumentException>(() => Pix.GlobalNormRGB(null, MakeGray(10, 10, (x, y) => 1), 200, 190, 180, 255));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.GlobalNormRGB(null, MakeGray(10, 10, (x, y) => 1), 200, 190, 180, 255));
     }
 
     [Fact]
     public void BackgroundNormTo1MinMax_RejectsBadArguments()
     {
         Pix pixs = MakeGray(20, 20, (x, y) => 150);
-        Assert.Throws<ArgumentException>(() => pixs.BackgroundNormTo1MinMax(0, 1));
-        Assert.Throws<ArgumentException>(() => pixs.BackgroundNormTo1MinMax(11, 1));
-        Assert.Throws<ArgumentException>(() => pixs.BackgroundNormTo1MinMax(5, 3));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.BackgroundNormTo1MinMax(0, 1));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.BackgroundNormTo1MinMax(11, 1));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.BackgroundNormTo1MinMax(5, 3));
     }
 
     [Fact]
@@ -688,7 +688,7 @@ public class AdaptMapTests
     public void CleanBackgroundToWhite_ResetsLargeWhiteValue()
     {
         // The argument check on depth runs first.
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             Pix.Create(20, 20, 16).CleanBackgroundToWhite(null, null, 1.0f, 70, 190));
     }
 
@@ -763,9 +763,9 @@ public class AdaptMapTests
     [Fact]
     public void GetInvBackgroundMap_RejectsSmallMaps()
     {
-        Assert.Throws<ArgumentException>(() => MakeGray(4, 8, (x, y) => 100).GetInvBackgroundMap(200, 0, 0));
-        Assert.Throws<ArgumentException>(() => MakeGray(8, 4, (x, y) => 100).GetInvBackgroundMap(200, 0, 0));
-        Assert.Throws<ArgumentException>(() => Pix.Create(8, 8, 16).GetInvBackgroundMap(200, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => MakeGray(4, 8, (x, y) => 100).GetInvBackgroundMap(200, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => MakeGray(8, 4, (x, y) => 100).GetInvBackgroundMap(200, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(8, 8, 16).GetInvBackgroundMap(200, 0, 0));
     }
 
     [Fact]
@@ -889,8 +889,8 @@ public class AdaptMapTests
         pixs.SmoothConnectedRegions(Pix.Create(12, 6, 1), 1);   // mask without foreground
 
         Assert.Equal(before, pixs.Data);
-        Assert.Throws<ArgumentException>(() => pixs.SmoothConnectedRegions(Pix.Create(12, 6, 8), 1));
-        Assert.Throws<ArgumentException>(() => Pix.Create(12, 6, 32).SmoothConnectedRegions(null, 1));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.SmoothConnectedRegions(Pix.Create(12, 6, 8), 1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(12, 6, 32).SmoothConnectedRegions(null, 1));
     }
 
     [Fact]

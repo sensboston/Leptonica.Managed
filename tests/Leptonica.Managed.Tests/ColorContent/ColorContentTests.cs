@@ -52,7 +52,7 @@ public class ColorContentTests
         Assert.Equal(0u, Get(pb, 0, 0));
         Assert.Equal(0u, Get(pr, 0, 0));
         Assert.Equal(200u, Get(pb, 1, 0));
-        Assert.Throws<ArgumentException>(() => pix.ColorContent(0, 0, 0, 256, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.ColorContent(0, 0, 0, 256, out _, out _, out _));
     }
 
     [Theory]
@@ -70,7 +70,7 @@ public class ColorContentTests
     public void ColorMagnitude_RejectsBadType()
     {
         Pix pix = MakeRgb(1, 1, (x, y) => (1, 2, 3));
-        Assert.Throws<ArgumentException>(() => pix.ColorMagnitude(0, 0, 0, 9));
+        Assert.ThrowsAny<ArgumentException>(() => pix.ColorMagnitude(0, 0, 0, 9));
     }
 
     [Fact]
@@ -91,7 +91,7 @@ public class ColorContentTests
         pix.ColorFraction(20, 244, 60, 1, out float pixfract, out float colorfract);
         Assert.Equal(0f, pixfract);
         Assert.Equal(0f, colorfract);
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             Pix.Create(3, 3, 8).ColorFraction(20, 244, 60, 1, out _, out _));
     }
 
@@ -110,7 +110,7 @@ public class ColorContentTests
         Pix pix = MakeRgb(2, 1, (x, y) => (10, 20, 30));
         Assert.Same(pix, pix.ColorShiftWhitePoint(0, 0, 0));
         Assert.Same(pix, pix.ColorShiftWhitePoint(100, 0, 100));
-        Assert.Throws<ArgumentException>(() => Pix.Create(2, 2, 8).ColorShiftWhitePoint(1, 1, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(2, 2, 8).ColorShiftWhitePoint(1, 1, 1));
     }
 
     [Fact]
@@ -138,8 +138,8 @@ public class ColorContentTests
         Pix pix = MakeRgb(3, 1, (x, y) => x switch { 0 => (100, 100, 100), 1 => (240, 240, 240), _ => (150, 100, 50) });
         Pix m = pix.MaskOverGrayPixels(220, 10);
         Assert.Equal(new uint[] { 1, 0, 0 }, new[] { Get(m, 0, 0), Get(m, 1, 0), Get(m, 2, 0) });
-        Assert.Throws<ArgumentException>(() => pix.MaskOverGrayPixels(256, 10));
-        Assert.Throws<ArgumentException>(() => pix.MaskOverGrayPixels(100, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.MaskOverGrayPixels(256, 10));
+        Assert.ThrowsAny<ArgumentException>(() => pix.MaskOverGrayPixels(100, 0));
     }
 
     [Fact]
@@ -159,8 +159,8 @@ public class ColorContentTests
                 pix.SetPixel(x, y, (uint)(x < 5 ? 100 : 150));
         // two significant levels plus black and white
         Assert.Equal(4, pix.NumSignificantGrayColors(20, 236, 0.05f, 1));
-        Assert.Throws<ArgumentException>(() => pix.NumSignificantGrayColors(200, 100, 0.05f, 1));
-        Assert.Throws<ArgumentException>(() => pix.NumSignificantGrayColors(20, 236, 1.5f, 1));
+        Assert.ThrowsAny<ArgumentException>(() => pix.NumSignificantGrayColors(200, 100, 0.05f, 1));
+        Assert.ThrowsAny<ArgumentException>(() => pix.NumSignificantGrayColors(20, 236, 1.5f, 1));
     }
 
     [Fact]
@@ -173,7 +173,7 @@ public class ColorContentTests
         Pix pix2 = Pix.Create(4, 1, 2);
         pix2.SetPixel(1, 0, 3);
         Assert.Equal(2, pix2.NumColors(1));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 1, 1).NumColors(1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 1, 1).NumColors(1));
     }
 
     [Fact]
@@ -231,8 +231,8 @@ public class ColorContentTests
                 Assert.Equal(((b >> shift) << shift) | half, bv);
             }
         }
-        Assert.Throws<ArgumentException>(() => L.MakeRGBIndexTables(out _, out _, out _, 1));
-        Assert.Throws<ArgumentException>(() => L.GetRGBFromIndex(0, 7, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => L.MakeRGBIndexTables(out _, out _, out _, 1));
+        Assert.ThrowsAny<ArgumentException>(() => L.GetRGBFromIndex(0, 7, out _, out _, out _));
     }
 
     [Fact]
@@ -257,15 +257,15 @@ public class ColorContentTests
         Assert.Equal((224, 32, 32), (r, g, b));
         Pix.ExtractRGBValues(colors[1], out r, out g, out b);
         Assert.Equal((32, 224, 32), (r, g, b));
-        Assert.Throws<ArgumentException>(() => pix.GetMostPopulatedColors(7, 1, 2, out _, out _));
-        Assert.Throws<ArgumentException>(() => pix.GetMostPopulatedColors(2, 1, 0, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.GetMostPopulatedColors(7, 1, 2, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.GetMostPopulatedColors(2, 1, 0, out _, out _));
     }
 
     [Fact]
     public void SimpleColorQuantize_RejectsBadSigbits()
     {
         Pix pix = MakeRgb(4, 4, (x, y) => (x, y, 0));
-        Assert.Throws<ArgumentException>(() => pix.SimpleColorQuantize(5, 1, 4));
+        Assert.ThrowsAny<ArgumentException>(() => pix.SimpleColorQuantize(5, 1, 4));
     }
 
     [Fact]
@@ -306,7 +306,7 @@ public class ColorContentTests
         Assert.Equal(2, n);
         Assert.True(iscolor);
 
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 16).ColorsForQuantization(0, out _, out _, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 16).ColorsForQuantization(0, out _, out _, 0));
     }
 
     [Fact]

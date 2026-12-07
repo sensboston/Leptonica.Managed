@@ -36,8 +36,8 @@ public class SudokuTests
         int[] array = L_Sudoku.ReadString(Solution);
         Assert.Equal(81, array.Length);
         Assert.Equal(Solution.Split(' ').Select(int.Parse).ToArray(), array);
-        Assert.Throws<ArgumentException>(() => L_Sudoku.ReadString("1 2 3"));
-        Assert.Throws<ArgumentException>(() => L_Sudoku.ReadString(Solution.Replace("5", "x")));
+        Assert.ThrowsAny<ArgumentException>(() => L_Sudoku.ReadString("1 2 3"));
+        Assert.ThrowsAny<ArgumentException>(() => L_Sudoku.ReadString(Solution.Replace("5", "x")));
     }
 
     [Fact]
@@ -58,15 +58,15 @@ public class SudokuTests
 
             string fewlines = Path.Combine(dir, "few.dat");
             File.WriteAllText(fewlines, string.Join("\n", rows.Take(8)));
-            Assert.Throws<ArgumentException>(() => L_Sudoku.ReadFile(fewlines));
+            Assert.ThrowsAny<ArgumentException>(() => L_Sudoku.ReadFile(fewlines));
 
             string badrow = Path.Combine(dir, "bad.dat");
             File.WriteAllText(badrow, string.Join("\n", rows.Take(8)) + "\n1 2 3\n");
-            Assert.Throws<ArgumentException>(() => L_Sudoku.ReadFile(badrow));
+            Assert.ThrowsAny<ArgumentException>(() => L_Sudoku.ReadFile(badrow));
 
             string notnum = Path.Combine(dir, "notnum.dat");
             File.WriteAllText(notnum, string.Join("\n", rows.Take(8)) + "\n1 2 3 4 5 6 7 8 x\n");
-            Assert.Throws<ArgumentException>(() => L_Sudoku.ReadFile(notnum));
+            Assert.ThrowsAny<ArgumentException>(() => L_Sudoku.ReadFile(notnum));
         } finally {
             Directory.Delete(dir, true);
         }
@@ -133,7 +133,7 @@ public class SudokuTests
         int[] array2 = L_Sudoku.ReadString(Solution);
         Assert.Equal(sud.Init, L_Sudoku.Generate(array2, 3693, 28, 7).Init);
 
-        Assert.Throws<ArgumentException>(() => L_Sudoku.Generate(L_Sudoku.ReadString(Solution), 1, 81, 5));
+        Assert.ThrowsAny<ArgumentException>(() => L_Sudoku.Generate(L_Sudoku.ReadString(Solution), 1, 81, 5));
         /* an invalid 'solution' (two 3s in the first row, not removed by the single random removal) is detected */
         int[] invalid = L_Sudoku.ReadString(Solution);
         invalid[1] = invalid[0];
@@ -144,7 +144,7 @@ public class SudokuTests
     public void OutputChecksTheArrayType()
     {
         L_Sudoku sud = L_Sudoku.Create(L_Sudoku.ReadString(Puzzle));
-        Assert.Throws<ArgumentException>(() => sud.Output(5));
+        Assert.ThrowsAny<ArgumentException>(() => sud.Output(5));
         var stderr = new StringWriter();
         TextWriter old = Console.Error;
         Console.SetError(stderr);

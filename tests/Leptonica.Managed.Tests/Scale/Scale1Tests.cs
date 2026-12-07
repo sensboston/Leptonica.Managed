@@ -204,11 +204,11 @@ public class Scale1Tests
     [Fact]
     public void LI_RejectsWrongDepth()
     {
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 32).ScaleGrayLI(2.0f, 2.0f));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).ScaleColorLI(2.0f, 2.0f));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 1).ScaleLI(2.0f, 2.0f));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).ScaleGray2xLI().ScaleColor2xLI());
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).ScaleColor4xLI());
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 32).ScaleGrayLI(2.0f, 2.0f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).ScaleColorLI(2.0f, 2.0f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 1).ScaleLI(2.0f, 2.0f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).ScaleGray2xLI().ScaleColor2xLI());
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).ScaleColor4xLI());
     }
 
     [Fact]
@@ -298,10 +298,10 @@ public class Scale1Tests
             AssertSame(pixs, pixs.ScaleByIntSampling(1));
         }
         Pix pix = Pix.Create(4, 4, 8);
-        Assert.Throws<ArgumentException>(() => pix.ScaleBySampling(0.0f, 1.0f));
-        Assert.Throws<ArgumentException>(() => pix.ScaleBySamplingWithShift(2.0f, 2.0f, 0.25f, 0.0f));
-        Assert.Throws<ArgumentException>(() => pix.ScaleBySamplingWithShift(2.0f, 2.0f, 0.0f, 1.0f));
-        Assert.Throws<ArgumentException>(() => pix.ScaleBySamplingToSize(0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.ScaleBySampling(0.0f, 1.0f));
+        Assert.ThrowsAny<ArgumentException>(() => pix.ScaleBySamplingWithShift(2.0f, 2.0f, 0.25f, 0.0f));
+        Assert.ThrowsAny<ArgumentException>(() => pix.ScaleBySamplingWithShift(2.0f, 2.0f, 0.0f, 1.0f));
+        Assert.ThrowsAny<ArgumentException>(() => pix.ScaleBySamplingToSize(0, 0));
     }
 
     [Fact]
@@ -375,9 +375,9 @@ public class Scale1Tests
         Random rng = new(8);
         Pix pixs = Random(rng, 33, 4, 1);
         AssertSame(pixs, pixs.ScaleBinary(1.0f, 1.0f));
-        Assert.Throws<ArgumentException>(() => pixs.ScaleBinary(0.0f, 1.0f));
-        Assert.Throws<ArgumentException>(() => pixs.ScaleBinaryWithShift(2.0f, 2.0f, 0.3f, 0.0f));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).ScaleBinary(2.0f, 2.0f));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.ScaleBinary(0.0f, 1.0f));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.ScaleBinaryWithShift(2.0f, 2.0f, 0.3f, 0.0f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).ScaleBinary(2.0f, 2.0f));
     }
 
     [Fact]
@@ -388,7 +388,7 @@ public class Scale1Tests
         AssertSame(pixs.ScaleBinary(2.5f, 0.4f), pixs.Scale(2.5f, 0.4f));
         AssertSame(pixs.ScaleBinary(0.5f, 0.5f), pixs.ScaleGeneral(0.5f, 0.5f, 0.2f, 1));
         AssertSame(pixs, pixs.Scale(1.0f, 1.0f));
-        Assert.Throws<ArgumentException>(() => pixs.ScaleGeneral(-1.0f, 1.0f, 0.0f, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.ScaleGeneral(-1.0f, 1.0f, 0.0f, 0));
     }
 
     [Fact]
@@ -400,8 +400,8 @@ public class Scale1Tests
         Assert.Equal((7, 9), Size(pixs.ScaleToSize(7, 9)));
         Assert.Equal((25, 12), Size(pixs.ScaleToSizeRel(5, 2)));
         AssertSame(pixs, pixs.ScaleToSizeRel(0, 0));
-        Assert.Throws<ArgumentException>(() => pixs.ScaleToSize(0, 0));
-        Assert.Throws<ArgumentException>(() => pixs.ScaleToSizeRel(-20, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.ScaleToSize(0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.ScaleToSizeRel(-20, 0));
 
         pixs.XRes = 150;
         Pix pixd = pixs.ScaleToResolution(300.0f, 0.0f, out float fact);
@@ -435,9 +435,9 @@ public class Scale1Tests
         AssertRow(pixd, 0, 200, 200);
         AssertRow(pixd, 1, 202, 202);
         Assert.Equal((5, 4), Size(pixs.ScaleRGBToGrayFast(1, L.COLOR_RED)));
-        Assert.Throws<ArgumentException>(() => pixs.ScaleRGBToGrayFast(0, L.COLOR_RED));
-        Assert.Throws<ArgumentException>(() => pixs.ScaleRGBToGrayFast(2, L.L_ALPHA_CHANNEL));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).ScaleRGBToGrayFast(2, L.COLOR_RED));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.ScaleRGBToGrayFast(0, L.COLOR_RED));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.ScaleRGBToGrayFast(2, L.L_ALPHA_CHANNEL));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).ScaleRGBToGrayFast(2, L.COLOR_RED));
     }
 
     [Fact]
@@ -459,8 +459,8 @@ public class Scale1Tests
         Assert.Equal((3, 2), Size(pixd));
         AssertRow(pixd, 0, 1, 1, 0);   // 0, 60, 120 vs 70
         AssertRow(pixd, 1, 1, 1, 0);   // 2, 62, 122
-        Assert.Throws<ArgumentException>(() => pixs.ScaleGrayToBinaryFast(0, 70));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 32).ScaleGrayToBinaryFast(2, 70));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.ScaleGrayToBinaryFast(0, 70));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 32).ScaleGrayToBinaryFast(2, 70));
     }
 
     /*------------------------------------------------------------------*
@@ -546,7 +546,7 @@ public class Scale1Tests
         Assert.Equal((30, 15), Size(pixs.ScaleAreaMapToSize(30, 0)));
         Assert.Equal((40, 20), Size(pixs.ScaleAreaMapToSize(0, 20)));
         Assert.Equal((20, 30), Size(pixs.ScaleAreaMapToSize(20, 30)));
-        Assert.Throws<ArgumentException>(() => pixs.ScaleAreaMapToSize(0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.ScaleAreaMapToSize(0, 0));
     }
 
     /*------------------------------------------------------------------*
@@ -559,7 +559,7 @@ public class Scale1Tests
         Pix pixd = pixs.ScaleRGBToGray2(0.25f, 0.5f, 0.25f);
         Assert.Equal((2, 1), Size(pixd));
         AssertRow(pixd, 0, 140, 140);
-        Assert.Throws<ArgumentException>(() => pixs.ScaleRGBToGray2(0.5f, 0.5f, 0.5f));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).ScaleRGBToGray2(0.25f, 0.5f, 0.25f));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.ScaleRGBToGray2(0.5f, 0.5f, 0.5f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).ScaleRGBToGray2(0.25f, 0.5f, 0.25f));
     }
 }
