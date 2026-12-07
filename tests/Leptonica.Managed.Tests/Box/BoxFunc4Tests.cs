@@ -85,10 +85,10 @@ public class BoxFunc4Tests
     public void SelectRange_Errors()
     {
         Boxa boxa = Four();
-        Assert.Throws<ArgumentException>(() => boxa.SelectRange(0, -1, L.L_INSERT));
-        Assert.Throws<ArgumentException>(() => boxa.SelectRange(0, -1, 7));
-        Assert.Throws<ArgumentException>(() => boxa.SelectRange(4, -1, L.L_COPY));   // first >= n
-        Assert.Throws<ArgumentException>(() => boxa.SelectRange(3, 1, L.L_COPY));    // first > last
+        Assert.ThrowsAny<ArgumentException>(() => boxa.SelectRange(0, -1, L.L_INSERT));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.SelectRange(0, -1, 7));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.SelectRange(4, -1, L.L_COPY));   // first >= n
+        Assert.ThrowsAny<ArgumentException>(() => boxa.SelectRange(3, 1, L.L_COPY));    // first > last
     }
 
     [Fact]
@@ -96,7 +96,7 @@ public class BoxFunc4Tests
     {
         Boxa r = Boxa.Create(0).SelectRange(0, -1, L.L_COPY);
         Assert.Equal(0, r.Count);
-        Assert.Throws<ArgumentException>(() => Boxa.Create(0).SelectRange(0, -1, 5));
+        Assert.ThrowsAny<ArgumentException>(() => Boxa.Create(0).SelectRange(0, -1, 5));
     }
 
     [Fact]
@@ -119,10 +119,10 @@ public class BoxFunc4Tests
         Boxaa cl = baa.SelectRange(0, 0, L.L_CLONE);
         Assert.Same(baa.GetBoxa(0, L.L_CLONE), cl.GetBoxa(0, L.L_CLONE));
 
-        Assert.Throws<ArgumentException>(() => baa.SelectRange(0, -1, L.L_INSERT));
-        Assert.Throws<ArgumentException>(() => baa.SelectRange(3, -1, L.L_COPY));
-        Assert.Throws<ArgumentException>(() => baa.SelectRange(2, 0, L.L_COPY));
-        Assert.Throws<ArgumentException>(() => Boxaa.Create(0).SelectRange(0, -1, L.L_COPY));   // empty
+        Assert.ThrowsAny<ArgumentException>(() => baa.SelectRange(0, -1, L.L_INSERT));
+        Assert.ThrowsAny<ArgumentException>(() => baa.SelectRange(3, -1, L.L_COPY));
+        Assert.ThrowsAny<ArgumentException>(() => baa.SelectRange(2, 0, L.L_COPY));
+        Assert.ThrowsAny<ArgumentException>(() => Boxaa.Create(0).SelectRange(0, -1, L.L_COPY));   // empty
     }
 
     /*------------------------- size / area / ratio selection --------------------*/
@@ -164,11 +164,11 @@ public class BoxFunc4Tests
     public void MakeSizeIndicator_Errors()
     {
         Boxa boxa = Four();
-        Assert.Throws<ArgumentException>(() => boxa.MakeSizeIndicator(1, 1, 0, L.L_SELECT_IF_LT));
-        Assert.Throws<ArgumentException>(() => boxa.MakeSizeIndicator(1, 1, L.L_SELECT_XVAL, L.L_SELECT_IF_LT));
-        Assert.Throws<ArgumentException>(() => boxa.MakeSizeIndicator(1, 1, L.L_SELECT_WIDTH, 0));
-        Assert.Throws<ArgumentException>(() => boxa.MakeSizeIndicator(1, 1, L.L_SELECT_WIDTH, 5));
-        Assert.Throws<ArgumentException>(() => Boxa.Create(0).MakeSizeIndicator(1, 1, L.L_SELECT_WIDTH, L.L_SELECT_IF_LT));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.MakeSizeIndicator(1, 1, 0, L.L_SELECT_IF_LT));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.MakeSizeIndicator(1, 1, L.L_SELECT_XVAL, L.L_SELECT_IF_LT));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.MakeSizeIndicator(1, 1, L.L_SELECT_WIDTH, 0));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.MakeSizeIndicator(1, 1, L.L_SELECT_WIDTH, 5));
+        Assert.ThrowsAny<ArgumentException>(() => Boxa.Create(0).MakeSizeIndicator(1, 1, L.L_SELECT_WIDTH, L.L_SELECT_IF_LT));
     }
 
     [Fact]
@@ -209,8 +209,8 @@ public class BoxFunc4Tests
         r = Boxa.Create(0).SelectBySize(10, 10, 99, 99, out changed);
         Assert.Equal(0, r.Count);
 
-        Assert.Throws<ArgumentException>(() => boxa.SelectBySize(1, 1, 0, L.L_SELECT_IF_LT, out _));
-        Assert.Throws<ArgumentException>(() => boxa.SelectBySize(1, 1, L.L_SELECT_WIDTH, 0, out _));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.SelectBySize(1, 1, 0, L.L_SELECT_IF_LT, out _));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.SelectBySize(1, 1, L.L_SELECT_WIDTH, 0, out _));
     }
 
     [Fact]
@@ -235,9 +235,9 @@ public class BoxFunc4Tests
     [Fact]
     public void MakeAreaIndicator_Errors()
     {
-        Assert.Throws<ArgumentException>(() => Four().MakeAreaIndicator(1, 0));
-        Assert.Throws<ArgumentException>(() => Four().MakeAreaIndicator(1, 5));
-        Assert.Throws<ArgumentException>(() => Boxa.Create(0).MakeAreaIndicator(1, L.L_SELECT_IF_LT));
+        Assert.ThrowsAny<ArgumentException>(() => Four().MakeAreaIndicator(1, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Four().MakeAreaIndicator(1, 5));
+        Assert.ThrowsAny<ArgumentException>(() => Boxa.Create(0).MakeAreaIndicator(1, L.L_SELECT_IF_LT));
     }
 
     [Fact]
@@ -257,7 +257,7 @@ public class BoxFunc4Tests
 
         r = Boxa.Create(0).SelectByArea(1, 99, out changed);   // empty: returned before the relation check
         Assert.Equal(0, r.Count);
-        Assert.Throws<ArgumentException>(() => boxa.SelectByArea(1, 0, out _));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.SelectByArea(1, 0, out _));
     }
 
     [Fact]
@@ -296,8 +296,8 @@ public class BoxFunc4Tests
     [Fact]
     public void MakeWHRatioIndicator_Errors()
     {
-        Assert.Throws<ArgumentException>(() => Four().MakeWHRatioIndicator(1f, 0));
-        Assert.Throws<ArgumentException>(() => Boxa.Create(0).MakeWHRatioIndicator(1f, L.L_SELECT_IF_LT));
+        Assert.ThrowsAny<ArgumentException>(() => Four().MakeWHRatioIndicator(1f, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Boxa.Create(0).MakeWHRatioIndicator(1f, L.L_SELECT_IF_LT));
     }
 
     [Fact]
@@ -319,7 +319,7 @@ public class BoxFunc4Tests
 
         r = Boxa.Create(0).SelectByWHRatio(1f, 99, out changed);
         Assert.Equal(0, r.Count);
-        Assert.Throws<ArgumentException>(() => boxa.SelectByWHRatio(1f, 0, out _));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.SelectByWHRatio(1f, 0, out _));
     }
 
     [Fact]
@@ -383,7 +383,7 @@ public class BoxFunc4Tests
         Numa longNa = Numa.Create(5);
         for (int i = 0; i < 5; i++)
             longNa.AddNumber(i == 4 ? 1 : 0);
-        Assert.Throws<ArgumentException>(() => boxa.SelectWithIndicator(longNa, out _));   // no box 4
+        Assert.ThrowsAny<ArgumentException>(() => boxa.SelectWithIndicator(longNa, out _));   // no box 4
     }
 
     /*---------------------------------- permutation ----------------------------*/
@@ -446,7 +446,7 @@ public class BoxFunc4Tests
         Assert.Equal(0, Boxa.PermuteRandom(null, Boxa.Create(0)).Count);
 
         Boxa other = MakeBoxa((0, 0, 1, 1));
-        Assert.Throws<ArgumentException>(() => Boxa.PermuteRandom(other, one));
+        Assert.ThrowsAny<ArgumentException>(() => Boxa.PermuteRandom(other, one));
     }
 
     [Fact]
@@ -460,11 +460,11 @@ public class BoxFunc4Tests
         boxa.SwapBoxes(3, 0);                       // order of i, j does not matter
         Assert.Equal((0, 0, 10, 20), G(boxa, 0));
 
-        Assert.Throws<ArgumentException>(() => boxa.SwapBoxes(-1, 1));
-        Assert.Throws<ArgumentException>(() => boxa.SwapBoxes(4, 1));
-        Assert.Throws<ArgumentException>(() => boxa.SwapBoxes(1, -1));
-        Assert.Throws<ArgumentException>(() => boxa.SwapBoxes(1, 4));
-        Assert.Throws<ArgumentException>(() => boxa.SwapBoxes(2, 2));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.SwapBoxes(-1, 1));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.SwapBoxes(4, 1));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.SwapBoxes(1, -1));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.SwapBoxes(1, 4));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.SwapBoxes(2, 2));
     }
 
     /*---------------------------------- conversions ----------------------------*/
@@ -506,8 +506,8 @@ public class BoxFunc4Tests
         Pta p = Box.Create(10, 20, 1, 1).ConvertToPta(2);
         Assert.Equal((10, 20), P(p, 0));
         Assert.Equal((10, 20), P(p, 1));
-        Assert.Throws<ArgumentException>(() => Box.Create(0, 0, 1, 1).ConvertToPta(3));
-        Assert.Throws<ArgumentException>(() => Box.Create(0, 0, 1, 1).ConvertToPta(0));
+        Assert.ThrowsAny<ArgumentException>(() => Box.Create(0, 0, 1, 1).ConvertToPta(3));
+        Assert.ThrowsAny<ArgumentException>(() => Box.Create(0, 0, 1, 1).ConvertToPta(0));
     }
 
     [Fact]
@@ -530,11 +530,11 @@ public class BoxFunc4Tests
     [Fact]
     public void PtaConvertToBox_Errors()
     {
-        Assert.Throws<ArgumentException>(() => MakePta((1, 1)).ConvertToBox());
-        Assert.Throws<ArgumentException>(() => MakePta((1, 1), (2, 2), (3, 3)).ConvertToBox());
-        Assert.Throws<ArgumentException>(() => Pta.Create(0).ConvertToBox());
+        Assert.ThrowsAny<ArgumentException>(() => MakePta((1, 1)).ConvertToBox());
+        Assert.ThrowsAny<ArgumentException>(() => MakePta((1, 1), (2, 2), (3, 3)).ConvertToBox());
+        Assert.ThrowsAny<ArgumentException>(() => Pta.Create(0).ConvertToBox());
         // LR left of UL: negative width, rejected by boxCreate
-        Assert.Throws<ArgumentException>(() => MakePta((7, 9), (3, 4)).ConvertToBox());
+        Assert.ThrowsAny<ArgumentException>(() => MakePta((7, 9), (3, 4)).ConvertToBox());
     }
 
     [Fact]
@@ -577,9 +577,9 @@ public class BoxFunc4Tests
     [Fact]
     public void PtaConvertToBoxa_Errors()
     {
-        Assert.Throws<ArgumentException>(() => MakePta((1, 1), (2, 2)).ConvertToBoxa(3));
-        Assert.Throws<ArgumentException>(() => MakePta((1, 1), (2, 2), (3, 3)).ConvertToBoxa(2));   // 3 % 2 != 0
-        Assert.Throws<ArgumentException>(() => MakePta((1, 1), (2, 2)).ConvertToBoxa(4));           // 2 % 4 != 0
+        Assert.ThrowsAny<ArgumentException>(() => MakePta((1, 1), (2, 2)).ConvertToBoxa(3));
+        Assert.ThrowsAny<ArgumentException>(() => MakePta((1, 1), (2, 2), (3, 3)).ConvertToBoxa(2));   // 3 % 2 != 0
+        Assert.ThrowsAny<ArgumentException>(() => MakePta((1, 1), (2, 2)).ConvertToBoxa(4));           // 2 % 4 != 0
         Assert.Equal(0, Pta.Create(0).ConvertToBoxa(2).Count);
     }
 
@@ -650,7 +650,7 @@ public class BoxFunc4Tests
         // C: boxCreate(-10, 0, 10, 5) fails and *pbox stays NULL; the port throws.
         Boxa boxa = Boxa.Create(0);
         boxa.AddBox(Neg(-10, 0, 5, 5), L.L_INSERT);
-        Assert.Throws<ArgumentException>(() => boxa.GetExtent(out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.GetExtent(out _, out _, out _));
     }
 
     [Fact]
@@ -677,8 +677,8 @@ public class BoxFunc4Tests
     [Fact]
     public void GetCoverage_ErrorsAndExact()
     {
-        Assert.Throws<ArgumentException>(() => Boxa.Create(0).GetCoverage(10, 10, 0));
-        Assert.Throws<ArgumentException>(() => Boxa.Create(0).GetCoverage(10, 10, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Boxa.Create(0).GetCoverage(10, 10, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Boxa.Create(0).GetCoverage(10, 10, 1));
 
         // exact: the area of the union of the boxes, counted pixel by pixel
         (int x, int y, int w, int h)[] boxes = { (0, 0, 10, 20), (5, 5, 30, 10), (2, 3, 10, 10), (7, 7, 50, 50) };
@@ -798,11 +798,11 @@ public class BoxFunc4Tests
     public void DisplayTiled_ValidatesTheIndexRangeBeforeUsingStubs()
     {
         Boxa boxa = Four();
-        Assert.Throws<ArgumentException>(() => boxa.DisplayTiled(null, 4, -1, 500, 2, 1.0f, 0, 10, 2));   // first >= n
-        Assert.Throws<ArgumentException>(() => boxa.DisplayTiled(null, 3, 1, 500, 2, 1.0f, 0, 10, 2));    // first > last
-        Assert.Throws<ArgumentException>(() => Boxa.Create(0).DisplayTiled(null, 0, -1, 500, 2, 1.0f, 0, 10, 2));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.DisplayTiled(null, 4, -1, 500, 2, 1.0f, 0, 10, 2));   // first >= n
+        Assert.ThrowsAny<ArgumentException>(() => boxa.DisplayTiled(null, 3, 1, 500, 2, 1.0f, 0, 10, 2));    // first > last
+        Assert.ThrowsAny<ArgumentException>(() => Boxa.Create(0).DisplayTiled(null, 0, -1, 500, 2, 1.0f, 0, 10, 2));
         // only invalid boxes: nothing is left after boxaSaveValid()
-        Assert.Throws<ArgumentException>(
+        Assert.ThrowsAny<ArgumentException>(
             () => MakeBoxa((0, 0, 0, 5)).DisplayTiled(null, 0, -1, 500, 2, 1.0f, 0, 10, 2));
     }
 

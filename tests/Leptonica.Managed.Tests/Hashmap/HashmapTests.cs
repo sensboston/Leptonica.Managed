@@ -47,7 +47,7 @@ public class HashmapTests
         Assert.Equal(2, item.Count);     // CHECK does not count
         Assert.Equal(1, hmap.NItems);
         Assert.Equal(1999, hmap.NToGo);
-        Assert.Throws<ArgumentException>(() => hmap.Lookup(1, 1, 0));
+        Assert.ThrowsAny<ArgumentException>(() => hmap.Lookup(1, 1, 0));
     }
 
     [Fact]

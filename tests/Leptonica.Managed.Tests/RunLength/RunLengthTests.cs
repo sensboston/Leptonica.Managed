@@ -44,8 +44,8 @@ public class RunLengthTests
     {
         Pix pix = MakePix();
         int[] s = new int[6], e = new int[6];
-        Assert.Throws<ArgumentException>(() => pix.FindHorizontalRuns(3, s, e, out _));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).FindHorizontalRuns(0, s, e, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.FindHorizontalRuns(3, s, e, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).FindHorizontalRuns(0, s, e, out _));
     }
 
     [Fact]
@@ -59,7 +59,7 @@ public class RunLengthTests
         pix.FindVerticalRuns(0, s, e, out n);
         Assert.Equal(1, n);
         Assert.Equal((1, 1), (s[0], e[0]));
-        Assert.Throws<ArgumentException>(() => pix.FindVerticalRuns(10, s, e, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.FindVerticalRuns(10, s, e, out _));
     }
 
     [Fact]
@@ -180,9 +180,9 @@ public class RunLengthTests
     public void StrokeWidthTransform_RejectsBadArgs()
     {
         Pix pix = MakePix();
-        Assert.Throws<ArgumentException>(() => pix.StrokeWidthTransform(1, 4, 2));
-        Assert.Throws<ArgumentException>(() => pix.StrokeWidthTransform(1, 8, 3));
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 8).StrokeWidthTransform(1, 8, 2));
+        Assert.ThrowsAny<ArgumentException>(() => pix.StrokeWidthTransform(1, 4, 2));
+        Assert.ThrowsAny<ArgumentException>(() => pix.StrokeWidthTransform(1, 8, 3));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 8).StrokeWidthTransform(1, 8, 2));
     }
 
     [Fact]

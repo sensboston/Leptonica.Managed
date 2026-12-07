@@ -57,7 +57,7 @@ public class NumaBasicTests
         Numa na = Numa.CreateFromIArray(new[] { 3, -4, 5 }, 3);
         Assert.Equal(new[] { 3f, -4f, 5f }, Values(na));
         Assert.Equal(3, na.Nalloc);
-        Assert.Throws<ArgumentException>(() => Numa.CreateFromIArray(new[] { 1 }, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.CreateFromIArray(new[] { 1 }, 0));
     }
 
     [Fact]
@@ -73,8 +73,8 @@ public class NumaBasicTests
         Assert.Equal(new[] { 9f, 8f, 3.75f }, Values(inserted));
         Assert.Same(src, inserted.GetFArray(L.L_NOCOPY));
 
-        Assert.Throws<ArgumentException>(() => Numa.CreateFromFArray(src, 0, L.L_COPY));
-        Assert.Throws<ArgumentException>(() => Numa.CreateFromFArray(src, 3, L.L_CLONE));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.CreateFromFArray(src, 0, L.L_COPY));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.CreateFromFArray(src, 3, L.L_CLONE));
     }
 
     [Fact]
@@ -82,8 +82,8 @@ public class NumaBasicTests
     {
         Numa na = Numa.CreateFromString("1, 2.5,-3e1,4");
         Assert.Equal(new[] { 1f, 2.5f, -30f, 4f }, Values(na));
-        Assert.Throws<ArgumentException>(() => Numa.CreateFromString(""));
-        Assert.Throws<ArgumentException>(() => Numa.CreateFromString("1,abc,3"));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.CreateFromString(""));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.CreateFromString("1,abc,3"));
     }
 
     /*------------------------------- accessors ------------------------------*/
@@ -103,13 +103,13 @@ public class NumaBasicTests
     public void Accessors_ThrowOnBadIndex()
     {
         Numa na = MakeNuma(1f, 2f);
-        Assert.Throws<ArgumentException>(() => na.GetFValue(-1));
-        Assert.Throws<ArgumentException>(() => na.GetFValue(2));
-        Assert.Throws<ArgumentException>(() => na.GetIValue(2));
-        Assert.Throws<ArgumentException>(() => na.SetValue(2, 1f));
-        Assert.Throws<ArgumentException>(() => na.ShiftValue(-1, 1f));
-        Assert.Throws<ArgumentException>(() => Numa.Create(0).GetIArray());
-        Assert.Throws<ArgumentException>(() => Numa.Create(0).GetFArray(L.L_COPY));
+        Assert.ThrowsAny<ArgumentException>(() => na.GetFValue(-1));
+        Assert.ThrowsAny<ArgumentException>(() => na.GetFValue(2));
+        Assert.ThrowsAny<ArgumentException>(() => na.GetIValue(2));
+        Assert.ThrowsAny<ArgumentException>(() => na.SetValue(2, 1f));
+        Assert.ThrowsAny<ArgumentException>(() => na.ShiftValue(-1, 1f));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.Create(0).GetIArray());
+        Assert.ThrowsAny<ArgumentException>(() => Numa.Create(0).GetFArray(L.L_COPY));
     }
 
     [Fact]
@@ -173,7 +173,7 @@ public class NumaBasicTests
         Assert.Equal(new[] { "0003", "0013", "-004" }, StringsOf(sa));
         sa = na.ConvertToSarray(8, 2, 0, L.L_FLOAT_VALUE);
         Assert.Equal(new[] { "    3.00", "   12.60", "   -4.40" }, StringsOf(sa));
-        Assert.Throws<ArgumentException>(() => na.ConvertToSarray(4, 0, 0, 7));
+        Assert.ThrowsAny<ArgumentException>(() => na.ConvertToSarray(4, 0, 0, 7));
     }
 
     private static string[] StringsOf(Sarray sa)
@@ -230,8 +230,8 @@ public class NumaBasicTests
         na.InsertNumber(4, 4f);
         Assert.Equal(new[] { 0f, 1f, 2f, 3f, 4f }, Values(na));
         Assert.Equal(8, na.Nalloc);
-        Assert.Throws<ArgumentException>(() => na.InsertNumber(-1, 1f));
-        Assert.Throws<ArgumentException>(() => na.InsertNumber(6, 1f));
+        Assert.ThrowsAny<ArgumentException>(() => na.InsertNumber(-1, 1f));
+        Assert.ThrowsAny<ArgumentException>(() => na.InsertNumber(6, 1f));
     }
 
     [Fact]
@@ -242,8 +242,8 @@ public class NumaBasicTests
         Assert.Equal(new[] { 0f, 2f, 3f }, Values(na));
         na.RemoveNumber(2);
         Assert.Equal(new[] { 0f, 2f }, Values(na));
-        Assert.Throws<ArgumentException>(() => na.RemoveNumber(2));
-        Assert.Throws<ArgumentException>(() => na.RemoveNumber(-1));
+        Assert.ThrowsAny<ArgumentException>(() => na.RemoveNumber(2));
+        Assert.ThrowsAny<ArgumentException>(() => na.RemoveNumber(-1));
     }
 
     [Fact]
@@ -252,7 +252,7 @@ public class NumaBasicTests
         Numa na = MakeNuma(0f, 1f);
         na.ReplaceNumber(1, 7f);
         Assert.Equal(new[] { 0f, 7f }, Values(na));
-        Assert.Throws<ArgumentException>(() => na.ReplaceNumber(2, 1f));
+        Assert.ThrowsAny<ArgumentException>(() => na.ReplaceNumber(2, 1f));
     }
 
     /*------------------------------ serialization ---------------------------*/
@@ -354,15 +354,15 @@ public class NumaBasicTests
     [Fact]
     public void Read_Errors()
     {
-        Assert.Throws<ArgumentException>(() => Numa.ReadMem(Encoding.ASCII.GetBytes("junk")));
-        Assert.Throws<ArgumentException>(() => Numa.ReadMem(Array.Empty<byte>()));
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() => Numa.ReadMem(Encoding.ASCII.GetBytes("junk")));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.ReadMem(Array.Empty<byte>()));
+        Assert.ThrowsAny<ArgumentException>(() =>
             Numa.ReadMem(Encoding.ASCII.GetBytes("\nNuma Version 2\nNumber of numbers = 0\n\n")));
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             Numa.ReadMem(Encoding.ASCII.GetBytes("\nNuma Version 1\nNumber of numbers = -1\n\n")));
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             Numa.ReadMem(Encoding.ASCII.GetBytes("\nNuma Version 1\nNumber of numbers = 200000000\n\n")));
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             Numa.ReadMem(Encoding.ASCII.GetBytes("\nNuma Version 1\nNumber of numbers = 2\n  [0] = 1.0\n\n")));
     }
 
@@ -396,9 +396,9 @@ public class NumaBasicTests
         Assert.Same(na, naa.GetNuma(1, L.L_CLONE));
         Assert.NotSame(na, naa.GetNuma(2, L.L_CLONE));
         Assert.NotSame(na, naa.GetNuma(0, L.L_COPY));
-        Assert.Throws<ArgumentException>(() => naa.AddNuma(na, 7));
-        Assert.Throws<ArgumentException>(() => naa.GetNuma(3, L.L_CLONE));
-        Assert.Throws<ArgumentException>(() => naa.GetNuma(0, 7));
+        Assert.ThrowsAny<ArgumentException>(() => naa.AddNuma(na, 7));
+        Assert.ThrowsAny<ArgumentException>(() => naa.GetNuma(3, L.L_CLONE));
+        Assert.ThrowsAny<ArgumentException>(() => naa.GetNuma(0, 7));
     }
 
     [Fact]
@@ -413,8 +413,8 @@ public class NumaBasicTests
         Assert.Equal(0, naa.GetNumaCount(1));
         Assert.Equal(1, naa.GetNumaCount(2));
         Assert.Equal(3, naa.GetNumberCount());
-        Assert.Throws<ArgumentException>(() => naa.AddNumber(3, 1f));
-        Assert.Throws<ArgumentException>(() => naa.GetNumaCount(-1));
+        Assert.ThrowsAny<ArgumentException>(() => naa.AddNumber(3, 1f));
+        Assert.ThrowsAny<ArgumentException>(() => naa.GetNumaCount(-1));
     }
 
     [Fact]
@@ -426,8 +426,8 @@ public class NumaBasicTests
         naa.AddNumber(1, -2.75f);
         naa.GetValue(1, 1, out fval, out ival);
         Assert.Equal((-2.75f, -2), (fval, ival));   /* truncated, not rounded */
-        Assert.Throws<ArgumentException>(() => naa.GetValue(3, 0, out _, out _));
-        Assert.Throws<ArgumentException>(() => naa.GetValue(0, 2, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => naa.GetValue(3, 0, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => naa.GetValue(0, 2, out _, out _));
     }
 
     [Fact]
@@ -437,8 +437,8 @@ public class NumaBasicTests
         Numa na = MakeNuma(8f);
         naa.ReplaceNuma(0, na);
         Assert.Same(na, naa.GetNuma(0, L.L_CLONE));
-        Assert.Throws<ArgumentException>(() => naa.ReplaceNuma(3, na));
-        Assert.Throws<ArgumentException>(() => naa.ReplaceNuma(-1, na));
+        Assert.ThrowsAny<ArgumentException>(() => naa.ReplaceNuma(3, na));
+        Assert.ThrowsAny<ArgumentException>(() => naa.ReplaceNuma(-1, na));
     }
 
     [Fact]
@@ -509,14 +509,14 @@ public class NumaBasicTests
     [Fact]
     public void Numaa_Read_Errors()
     {
-        Assert.Throws<ArgumentException>(() => Numaa.ReadMem(Encoding.ASCII.GetBytes("junk")));
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() => Numaa.ReadMem(Encoding.ASCII.GetBytes("junk")));
+        Assert.ThrowsAny<ArgumentException>(() =>
             Numaa.ReadMem(Encoding.ASCII.GetBytes("\nNumaa Version 2\nNumber of numa = 0\n\n")));
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             Numaa.ReadMem(Encoding.ASCII.GetBytes("\nNumaa Version 1\nNumber of numa = -2\n\n")));
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             Numaa.ReadMem(Encoding.ASCII.GetBytes("\nNumaa Version 1\nNumber of numa = 1\n\nbad")));
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             Numaa.ReadMem(Encoding.ASCII.GetBytes("\nNumaa Version 1\nNumber of numa = 1\n\nNuma[0]:junk")));
     }
 }

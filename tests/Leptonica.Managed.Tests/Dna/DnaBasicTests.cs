@@ -50,7 +50,7 @@ public class DnaBasicTests
         AssertValues(da, 3, -4, 5);
         src[0] = 99;
         Assert.Equal(3, da.GetIValue(0));
-        Assert.Throws<ArgumentException>(() => L_Dna.CreateFromIArray(src, 0));
+        Assert.ThrowsAny<ArgumentException>(() => L_Dna.CreateFromIArray(src, 0));
     }
 
     [Fact]
@@ -68,9 +68,9 @@ public class DnaBasicTests
         owned[1] = 7.0;
         Assert.Equal(7.0, inserted.GetDValue(1));
 
-        Assert.Throws<ArgumentException>(() => L_Dna.CreateFromDArray(src, 0, L.L_COPY));
-        Assert.Throws<ArgumentException>(() => L_Dna.CreateFromDArray(src, 3, L.L_CLONE));
-        Assert.Throws<ArgumentException>(() => L_Dna.CreateFromDArray(src, 4, L.L_COPY));
+        Assert.ThrowsAny<ArgumentException>(() => L_Dna.CreateFromDArray(src, 0, L.L_COPY));
+        Assert.ThrowsAny<ArgumentException>(() => L_Dna.CreateFromDArray(src, 3, L.L_CLONE));
+        Assert.ThrowsAny<ArgumentException>(() => L_Dna.CreateFromDArray(src, 4, L.L_COPY));
     }
 
     [Fact]
@@ -108,7 +108,7 @@ public class DnaBasicTests
         da.Empty();
         Assert.Equal(0, da.Count);
         Assert.Equal(nalloc, da.Nalloc);
-        Assert.Throws<ArgumentException>(() => da.GetDValue(0));
+        Assert.ThrowsAny<ArgumentException>(() => da.GetDValue(0));
     }
 
     /*------------------------------ insert / remove / replace ------------------------------*/
@@ -121,8 +121,8 @@ public class DnaBasicTests
         da.InsertNumber(2, 1.5);
         da.InsertNumber(5, 4.0);
         AssertValues(da, 0.5, 1, 1.5, 2, 3, 4.0);
-        Assert.Throws<ArgumentException>(() => da.InsertNumber(-1, 0));
-        Assert.Throws<ArgumentException>(() => da.InsertNumber(7, 0));
+        Assert.ThrowsAny<ArgumentException>(() => da.InsertNumber(-1, 0));
+        Assert.ThrowsAny<ArgumentException>(() => da.InsertNumber(7, 0));
         Assert.Equal(6, da.Count);
     }
 
@@ -147,8 +147,8 @@ public class DnaBasicTests
         AssertValues(da, 1, 3);
         da.RemoveNumber(0);
         AssertValues(da, 3);
-        Assert.Throws<ArgumentException>(() => da.RemoveNumber(1));
-        Assert.Throws<ArgumentException>(() => da.RemoveNumber(-1));
+        Assert.ThrowsAny<ArgumentException>(() => da.RemoveNumber(1));
+        Assert.ThrowsAny<ArgumentException>(() => da.RemoveNumber(-1));
     }
 
     [Fact]
@@ -157,8 +157,8 @@ public class DnaBasicTests
         L_Dna da = Make(1, 2, 3);
         da.ReplaceNumber(1, 9.25);
         AssertValues(da, 1, 9.25, 3);
-        Assert.Throws<ArgumentException>(() => da.ReplaceNumber(3, 0));
-        Assert.Throws<ArgumentException>(() => da.ReplaceNumber(-1, 0));
+        Assert.ThrowsAny<ArgumentException>(() => da.ReplaceNumber(3, 0));
+        Assert.ThrowsAny<ArgumentException>(() => da.ReplaceNumber(-1, 0));
     }
 
     /*------------------------------ accessors ------------------------------*/
@@ -186,8 +186,8 @@ public class DnaBasicTests
         L_Dna da = Make(2.4, 2.5, -2.4, -2.5, 0.0, -0.4, 3e9 / 3e9);
         Assert.Equal(new[] { 2, 3, -2, -3, 0, 0, 1 }, da.GetIArray());
         Assert.Equal(-3, da.GetIValue(3));
-        Assert.Throws<ArgumentException>(() => da.GetIValue(7));
-        Assert.Throws<ArgumentException>(() => da.GetIValue(-1));
+        Assert.ThrowsAny<ArgumentException>(() => da.GetIValue(7));
+        Assert.ThrowsAny<ArgumentException>(() => da.GetIValue(-1));
     }
 
     [Fact]
@@ -198,9 +198,9 @@ public class DnaBasicTests
         da.ShiftValue(1, -0.25);
         da.ShiftValue(2, 4);
         AssertValues(da, 10.5, 1.75, 7);
-        Assert.Throws<ArgumentException>(() => da.SetValue(3, 0));
-        Assert.Throws<ArgumentException>(() => da.ShiftValue(-1, 0));
-        Assert.Throws<ArgumentException>(() => da.GetDValue(3));
+        Assert.ThrowsAny<ArgumentException>(() => da.SetValue(3, 0));
+        Assert.ThrowsAny<ArgumentException>(() => da.ShiftValue(-1, 0));
+        Assert.ThrowsAny<ArgumentException>(() => da.GetDValue(3));
     }
 
     [Fact]
@@ -352,12 +352,12 @@ public class DnaBasicTests
     {
         Assert.Equal(0, L_Dna.ReadMem(Bytes("\nL_Dna Version 1\nNumber of numbers = 0\n\n")).Count);
 
-        Assert.Throws<ArgumentException>(() => L_Dna.ReadMem(Bytes("")));
-        Assert.Throws<ArgumentException>(() => L_Dna.ReadMem(Bytes("\nNuma Version 1\n")));
-        Assert.Throws<ArgumentException>(() => L_Dna.ReadMem(Bytes("\nL_Dna Version 2\nNumber of numbers = 0\n")));
-        Assert.Throws<ArgumentException>(() => L_Dna.ReadMem(Bytes("\nL_Dna Version 1\nNumber of numbers = -1\n")));
-        Assert.Throws<ArgumentException>(() => L_Dna.ReadMem(Bytes("\nL_Dna Version 1\nNumber of numbers = 100000001\n")));
-        Assert.Throws<ArgumentException>(() => L_Dna.ReadMem(Bytes("\nL_Dna Version 1\nNumber of numbers = 2\n  [0] = 1.0\n")));
+        Assert.ThrowsAny<ArgumentException>(() => L_Dna.ReadMem(Bytes("")));
+        Assert.ThrowsAny<ArgumentException>(() => L_Dna.ReadMem(Bytes("\nNuma Version 1\n")));
+        Assert.ThrowsAny<ArgumentException>(() => L_Dna.ReadMem(Bytes("\nL_Dna Version 2\nNumber of numbers = 0\n")));
+        Assert.ThrowsAny<ArgumentException>(() => L_Dna.ReadMem(Bytes("\nL_Dna Version 1\nNumber of numbers = -1\n")));
+        Assert.ThrowsAny<ArgumentException>(() => L_Dna.ReadMem(Bytes("\nL_Dna Version 1\nNumber of numbers = 100000001\n")));
+        Assert.ThrowsAny<ArgumentException>(() => L_Dna.ReadMem(Bytes("\nL_Dna Version 1\nNumber of numbers = 2\n  [0] = 1.0\n")));
     }
 
     [Fact]
@@ -435,7 +435,7 @@ public class DnaBasicTests
         Assert.NotSame(da, daa.GetDna(0, L.L_CLONE));
         Assert.Same(da, daa.GetDna(1, L.L_CLONE));
         Assert.Same(da, daa.GetDna(2, L.L_CLONE));
-        Assert.Throws<ArgumentException>(() => daa.AddDna(da, 17));
+        Assert.ThrowsAny<ArgumentException>(() => daa.AddDna(da, 17));
     }
 
     [Fact]
@@ -450,13 +450,13 @@ public class DnaBasicTests
         clone.SetValue(0, 200);
         Assert.Equal(200.0, daa.GetValue(0, 0));
 
-        Assert.Throws<ArgumentException>(() => daa.GetDna(3, L.L_COPY));
-        Assert.Throws<ArgumentException>(() => daa.GetDna(-1, L.L_COPY));
-        Assert.Throws<ArgumentException>(() => daa.GetDna(0, 9));
-        Assert.Throws<ArgumentException>(() => daa.GetDnaCount(3));
-        Assert.Throws<ArgumentException>(() => daa.GetValue(0, 2));
-        Assert.Throws<ArgumentException>(() => daa.GetValue(3, 0));
-        Assert.Throws<ArgumentException>(() => daa.AddNumber(3, 1.0));
+        Assert.ThrowsAny<ArgumentException>(() => daa.GetDna(3, L.L_COPY));
+        Assert.ThrowsAny<ArgumentException>(() => daa.GetDna(-1, L.L_COPY));
+        Assert.ThrowsAny<ArgumentException>(() => daa.GetDna(0, 9));
+        Assert.ThrowsAny<ArgumentException>(() => daa.GetDnaCount(3));
+        Assert.ThrowsAny<ArgumentException>(() => daa.GetValue(0, 2));
+        Assert.ThrowsAny<ArgumentException>(() => daa.GetValue(3, 0));
+        Assert.ThrowsAny<ArgumentException>(() => daa.AddNumber(3, 1.0));
     }
 
     [Fact]
@@ -470,8 +470,8 @@ public class DnaBasicTests
         daa.ReplaceDna(2, Make(7, 8, 9));
         Assert.Equal(6, daa.GetNumberCount());
         Assert.Equal(9.0, daa.GetValue(2, 2));
-        Assert.Throws<ArgumentException>(() => daa.ReplaceDna(3, Make(1)));
-        Assert.Throws<ArgumentException>(() => daa.ReplaceDna(-1, Make(1)));
+        Assert.ThrowsAny<ArgumentException>(() => daa.ReplaceDna(3, Make(1)));
+        Assert.ThrowsAny<ArgumentException>(() => daa.ReplaceDna(-1, Make(1)));
     }
 
     [Fact]
@@ -538,11 +538,11 @@ public class DnaBasicTests
     {
         Assert.Equal(0, L_Dnaa.ReadMem(Bytes("\nL_Dnaa Version 1\nNumber of L_Dna = 0\n\n")).Count);
 
-        Assert.Throws<ArgumentException>(() => L_Dnaa.ReadMem(Bytes("")));
-        Assert.Throws<ArgumentException>(() => L_Dnaa.ReadMem(Bytes("\nL_Dnaa Version 2\nNumber of L_Dna = 0\n\n")));
-        Assert.Throws<ArgumentException>(() => L_Dnaa.ReadMem(Bytes("\nL_Dnaa Version 1\nNumber of L_Dna = -1\n\n")));
-        Assert.Throws<ArgumentException>(() => L_Dnaa.ReadMem(Bytes("\nL_Dnaa Version 1\nNumber of L_Dna = 1000001\n\n")));
-        Assert.Throws<ArgumentException>(() => L_Dnaa.ReadMem(Bytes("\nL_Dnaa Version 1\nNumber of L_Dna = 1\n\nBogus[0]:")));
-        Assert.Throws<ArgumentException>(() => L_Dnaa.ReadMem(Bytes("\nL_Dnaa Version 1\nNumber of L_Dna = 1\n\nL_Dna[0]:\nL_Dna Version 9\n")));
+        Assert.ThrowsAny<ArgumentException>(() => L_Dnaa.ReadMem(Bytes("")));
+        Assert.ThrowsAny<ArgumentException>(() => L_Dnaa.ReadMem(Bytes("\nL_Dnaa Version 2\nNumber of L_Dna = 0\n\n")));
+        Assert.ThrowsAny<ArgumentException>(() => L_Dnaa.ReadMem(Bytes("\nL_Dnaa Version 1\nNumber of L_Dna = -1\n\n")));
+        Assert.ThrowsAny<ArgumentException>(() => L_Dnaa.ReadMem(Bytes("\nL_Dnaa Version 1\nNumber of L_Dna = 1000001\n\n")));
+        Assert.ThrowsAny<ArgumentException>(() => L_Dnaa.ReadMem(Bytes("\nL_Dnaa Version 1\nNumber of L_Dna = 1\n\nBogus[0]:")));
+        Assert.ThrowsAny<ArgumentException>(() => L_Dnaa.ReadMem(Bytes("\nL_Dnaa Version 1\nNumber of L_Dna = 1\n\nL_Dna[0]:\nL_Dna Version 9\n")));
     }
 }

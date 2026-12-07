@@ -34,7 +34,7 @@ public class ByteaTests
         src[0] = (byte)'j';
         Assert.Equal("hello", Text(ba));
         Assert.Equal(5, ba.Size);
-        Assert.Throws<ArgumentException>(() => L_Bytea.InitFromMem(ReadOnlySpan<byte>.Empty));
+        Assert.ThrowsAny<ArgumentException>(() => L_Bytea.InitFromMem(ReadOnlySpan<byte>.Empty));
     }
 
     [Fact]
@@ -94,7 +94,7 @@ public class ByteaTests
         byte[] data = a.GetData(out _);
         Assert.Equal(0, data[3]);
         Assert.Equal(0, data[5]);
-        Assert.Throws<ArgumentException>(() => a.Split(3, out _));
+        Assert.ThrowsAny<ArgumentException>(() => a.Split(3, out _));
     }
 
     [Fact]
@@ -110,7 +110,7 @@ public class ByteaTests
         ms = new MemoryStream();
         a.WriteStream(ms, 7, 100);
         Assert.Equal("789", Encoding.ASCII.GetString(ms.ToArray()));
-        Assert.Throws<ArgumentException>(() => a.WriteStream(new MemoryStream(), 10, 0));
+        Assert.ThrowsAny<ArgumentException>(() => a.WriteStream(new MemoryStream(), 10, 0));
     }
 
     [Fact]

@@ -79,7 +79,7 @@ public class GraphicsTests
     [Fact]
     public void GeneratePtaBox_ZeroSizeThrows()
     {
-        Assert.Throws<ArgumentException>(() => Pix.GeneratePtaBox(Box.Create(1, 1, 0, 3), 1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.GeneratePtaBox(Box.Create(1, 1, 0, 3), 1));
     }
 
     [Fact]
@@ -112,8 +112,8 @@ public class GraphicsTests
     public void GeneratePtaHashBox_InvalidArgs()
     {
         Box box = Box.Create(0, 0, 10, 10);
-        Assert.Throws<ArgumentException>(() => Pix.GeneratePtaHashBox(box, 1, 1, L.L_HORIZONTAL_LINE, 0));
-        Assert.Throws<ArgumentException>(() => Pix.GeneratePtaHashBox(box, 5, 1, 17, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.GeneratePtaHashBox(box, 1, 1, L.L_HORIZONTAL_LINE, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.GeneratePtaHashBox(box, 5, 1, 17, 0));
     }
 
     [Fact]
@@ -163,8 +163,8 @@ public class GraphicsTests
     [Fact]
     public void GeneratePtaGrid_Validates()
     {
-        Assert.Throws<ArgumentException>(() => Pix.GeneratePtaGrid(10, 10, 0, 2, 1));
-        Assert.Throws<ArgumentException>(() => Pix.GeneratePtaGrid(3, 10, 2, 2, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.GeneratePtaGrid(10, 10, 0, 2, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.GeneratePtaGrid(3, 10, 2, 2, 1));
     }
 
     [Fact]
@@ -187,9 +187,9 @@ public class GraphicsTests
     {
         Assert.Equal(9, Pix.GeneratePtaFilledCircle(1).Count);
         Assert.Equal(21, Pix.GeneratePtaFilledCircle(2).Count);
-        Assert.Throws<ArgumentException>(() => Pix.GeneratePtaFilledCircle(0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.GeneratePtaFilledCircle(0));
         Assert.Equal(9, Pix.GeneratePtaFilledSquare(3).Count);
-        Assert.Throws<ArgumentException>(() => Pix.GeneratePtaFilledSquare(0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.GeneratePtaFilledSquare(0));
     }
 
     [Fact]
@@ -217,7 +217,7 @@ public class GraphicsTests
         Pta pta = Pix.MakePlotPtaFromNumaGen(na, L.L_HORIZONTAL_LINE, 1, 20, 10, 0);
         // scale = 10 / 2 = 5
         Assert.Equal(new[] { (0, 20), (1, 25), (2, 30) }, Points(pta));
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             Pix.MakePlotPtaFromNumaGen(na, 77, 1, 20, 10, 0));
     }
 
@@ -226,7 +226,7 @@ public class GraphicsTests
     {
         Numa na = Numa.Create(1);
         na.AddNumber(1f);
-        Assert.Throws<ArgumentException>(() => Pix.MakePlotPtaFromNuma(na, 100, 99, 1, 10));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.MakePlotPtaFromNuma(na, 100, 99, 1, 10));
     }
 
     /*------------------------------- Rendering -------------------------*/
@@ -264,9 +264,9 @@ public class GraphicsTests
     {
         Pix pix = Pix.Create(4, 4, 8);
         Pta pta = Pta.Create(0);
-        Assert.Throws<ArgumentException>(() => pix.RenderPta(pta, 9));
+        Assert.ThrowsAny<ArgumentException>(() => pix.RenderPta(pta, 9));
         pix.SetColormap(PixColormap.Create(8));
-        Assert.Throws<ArgumentException>(() => pix.RenderPta(pta, L.L_SET_PIXELS));
+        Assert.ThrowsAny<ArgumentException>(() => pix.RenderPta(pta, L.L_SET_PIXELS));
     }
 
     [Fact]
@@ -293,7 +293,7 @@ public class GraphicsTests
         Assert.Equal(expected, Get(p32, 1, 1));
 
         Pix p16 = Pix.Create(4, 4, 16);
-        Assert.Throws<ArgumentException>(() => p16.RenderPtaArb(pta, 1, 2, 3));
+        Assert.ThrowsAny<ArgumentException>(() => p16.RenderPtaArb(pta, 1, 2, 3));
     }
 
     [Fact]
@@ -326,7 +326,7 @@ public class GraphicsTests
     public void RenderPtaBlend_RequiresRgb()
     {
         Pix pix = Pix.Create(4, 4, 8);
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             pix.RenderPtaBlend(Pta.Create(0), 1, 2, 3, 0.5f));
     }
 
@@ -340,7 +340,7 @@ public class GraphicsTests
         Pix pix2 = Pix.Create(12, 12, 1);
         pix2.RenderBox(Box.Create(2, 2, 5, 4), 1, L.L_SET_PIXELS);
         Assert.Equal(14, CountOn(pix2));
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             pix2.RenderBox(Box.Create(2, 2, 5, 4), 1, 0));
     }
 
@@ -371,7 +371,7 @@ public class GraphicsTests
         Pix pix = Pix.Create(12, 12, 1);
         pix.RenderHashBox(Box.Create(0, 0, 10, 10), 5, 1, L.L_HORIZONTAL_LINE, 0, L.L_SET_PIXELS);
         Assert.Equal(30, CountOn(pix));
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             pix.RenderHashBox(Box.Create(0, 0, 10, 10), 5, 1, L.L_HORIZONTAL_LINE, 0, 7));
     }
 
@@ -440,7 +440,7 @@ public class GraphicsTests
     public void RenderGridArb_Validates()
     {
         Pix pix = Pix.Create(20, 20, 1);
-        Assert.Throws<ArgumentException>(() => pix.RenderGridArb(0, 2, 1, 0, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.RenderGridArb(0, 2, 1, 0, 0, 0));
     }
 
     [Fact]
@@ -508,7 +508,7 @@ public class GraphicsTests
         Pta pta = Pta.Create(2);
         pta.AddPt(1, 1);
         pta.AddPt(2, 2);
-        Assert.Throws<ArgumentException>(() => pix.FillPolygon(pta, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.FillPolygon(pta, 0, 0));
     }
 
     /*------------------------------- Contours --------------------------*/
@@ -541,9 +541,9 @@ public class GraphicsTests
     public void RenderContours_Invalid()
     {
         Pix pix = Pix.Create(4, 1, 8);
-        Assert.Throws<ArgumentException>(() => pix.RenderContours(300, 10, 1));
-        Assert.Throws<ArgumentException>(() => pix.RenderContours(0, 0, 1));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 1, 4).RenderContours(0, 1, 1));
+        Assert.ThrowsAny<ArgumentException>(() => pix.RenderContours(300, 10, 1));
+        Assert.ThrowsAny<ArgumentException>(() => pix.RenderContours(0, 0, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 1, 4).RenderContours(0, 1, 1));
     }
 
     [Fact]
@@ -563,15 +563,15 @@ public class GraphicsTests
     public void FPixAutoRenderContours_ValidatesCount()
     {
         FPix fpix = FPix.Create(3, 1);
-        Assert.Throws<ArgumentException>(() => fpix.AutoRenderContours(1));
-        Assert.Throws<ArgumentException>(() => fpix.AutoRenderContours(501));
+        Assert.ThrowsAny<ArgumentException>(() => fpix.AutoRenderContours(1));
+        Assert.ThrowsAny<ArgumentException>(() => fpix.AutoRenderContours(501));
     }
 
     [Fact]
     public void FPixAutoRenderContours_Validates()
     {
         FPix fpix = FPix.Create(3, 1);
-        Assert.Throws<ArgumentException>(() => fpix.AutoRenderContours(10));  // all equal
+        Assert.ThrowsAny<ArgumentException>(() => fpix.AutoRenderContours(10));  // all equal
         fpix.SetPixel(2, 0, 10f);
         Assert.Equal(8, fpix.AutoRenderContours(11).Depth);
     }
@@ -585,6 +585,6 @@ public class GraphicsTests
         pix.Rasterop(4, 4, 7, 7, L.PIX_SET, null, 0, 0);
         Pta pta = pix.GeneratePtaBoundary(1);
         Assert.Equal(24, pta.Count);
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).GeneratePtaBoundary(1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).GeneratePtaBoundary(1));
     }
 }

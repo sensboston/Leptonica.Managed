@@ -475,7 +475,7 @@ public sealed partial class L_Dna
             try {
                 return ReadStream(fp);
             } catch (ArgumentException e) {
-                throw new ArgumentException($"Error in l_dnaRead: da not read: {filename}", e);
+                throw new LeptonicaArgumentException($"Error in l_dnaRead: da not read: {filename}", e);
             }
         }
     }
@@ -850,7 +850,7 @@ public sealed partial class L_Dnaa
             try {
                 return ReadStream(fp);
             } catch (ArgumentException e) {
-                throw new ArgumentException($"Error in l_dnaaRead: daa not read: {filename}", e);
+                throw new LeptonicaArgumentException($"Error in l_dnaaRead: daa not read: {filename}", e);
             }
         }
     }

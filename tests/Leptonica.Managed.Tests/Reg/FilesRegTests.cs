@@ -36,9 +36,9 @@ public class FilesRegTests
         TestPathJoin(rp, "", "a", "a");  /* 16 */
 
             /* The next 3 joins properly throw ArgumentException in C# (return NULL in C) */
-        Assert.Throws<ArgumentException>(() => Utils.PathJoin("..", "a"));
-        Assert.Throws<ArgumentException>(() => Utils.PathJoin("/tmp", ".."));
-        Assert.Throws<ArgumentException>(() => Utils.PathJoin("./", ".."));
+        Assert.ThrowsAny<ArgumentException>(() => Utils.PathJoin("..", "a"));
+        Assert.ThrowsAny<ArgumentException>(() => Utils.PathJoin("/tmp", ".."));
+        Assert.ThrowsAny<ArgumentException>(() => Utils.PathJoin("./", ".."));
 
             /* ======= Test lept_rmdir() and lept_mkdir() ======= */
         Utils.LeptRmdir("junkfiles");

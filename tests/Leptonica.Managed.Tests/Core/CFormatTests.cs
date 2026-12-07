@@ -269,11 +269,11 @@ public class CFormatTests
     [Fact]
     public void InvalidUseThrows()
     {
-        Assert.Throws<ArgumentException>(() => CFormat.Sprintf("%d"));
-        Assert.Throws<ArgumentException>(() => CFormat.Sprintf("%d", "x"));
-        Assert.Throws<ArgumentException>(() => CFormat.Sprintf("%f", 1));
-        Assert.Throws<ArgumentException>(() => CFormat.Sprintf("%s", 1));
-        Assert.Throws<ArgumentException>(() => CFormat.Sprintf("%*d", 5));
+        Assert.ThrowsAny<ArgumentException>(() => CFormat.Sprintf("%d"));
+        Assert.ThrowsAny<ArgumentException>(() => CFormat.Sprintf("%d", "x"));
+        Assert.ThrowsAny<ArgumentException>(() => CFormat.Sprintf("%f", 1));
+        Assert.ThrowsAny<ArgumentException>(() => CFormat.Sprintf("%s", 1));
+        Assert.ThrowsAny<ArgumentException>(() => CFormat.Sprintf("%*d", 5));
         Assert.Throws<FormatException>(() => CFormat.Sprintf("%y", 1));
         Assert.Throws<FormatException>(() => CFormat.Sprintf("abc%", 1));
         Assert.Throws<FormatException>(() => CFormat.Sprintf("%n", 1));

@@ -34,7 +34,7 @@ public class DnaFunc1Tests
         Assert.Equal(new double[] { 1, 2, 4, 5, 9, 8 }, Values(a));
         a.Join(null, 0, -1);
         Assert.Equal(6, a.Count);
-        Assert.Throws<ArgumentException>(() => a.Join(Make(1, 2, 3), 2, 1));
+        Assert.ThrowsAny<ArgumentException>(() => a.Join(Make(1, 2, 3), 2, 1));
     }
 
     [Fact]
@@ -55,8 +55,8 @@ public class DnaFunc1Tests
         Assert.Equal(new double[] { 20, 30 }, Values(a.SelectRange(1, 2)));
         Assert.Equal(new double[] { 10, 20, 30, 40 }, Values(a.SelectRange(-5, -1)));
         Assert.Equal(new double[] { 30, 40 }, Values(a.SelectRange(2, 99)));
-        Assert.Throws<ArgumentException>(() => a.SelectRange(4, 5));
-        Assert.Throws<ArgumentException>(() => a.SelectRange(3, 1));
+        Assert.ThrowsAny<ArgumentException>(() => a.SelectRange(4, 5));
+        Assert.ThrowsAny<ArgumentException>(() => a.SelectRange(3, 1));
         Assert.Empty(Values(L_Dna.Create(0).SelectRange(0, -1)));
     }
 
@@ -81,7 +81,7 @@ public class DnaFunc1Tests
         pix.SetPixel(0, 1, 6);
         pix.SetPixel(1, 1, 0xffffffffu);
         Assert.Equal(new double[] { 4278190080.0, 5, 6, 4294967295.0 }, Values(pix.ConvertDataToDna()));
-        Assert.Throws<ArgumentException>(() => Pix.Create(2, 2, 8).ConvertDataToDna());
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(2, 2, 8).ConvertDataToDna());
     }
 
     [Fact]

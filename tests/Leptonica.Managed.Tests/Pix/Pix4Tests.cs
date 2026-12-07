@@ -130,8 +130,8 @@ public class Pix4Tests
     [Fact]
     public void GrayHistogram_InvalidArguments()
     {
-        Assert.Throws<ArgumentException>(() => Pix.Create(3, 3, 32).GetGrayHistogram(1));
-        Assert.Throws<ArgumentException>(() => Gray8().GetGrayHistogram(0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(3, 3, 32).GetGrayHistogram(1));
+        Assert.ThrowsAny<ArgumentException>(() => Gray8().GetGrayHistogram(0));
     }
 
     [Fact]
@@ -165,8 +165,8 @@ public class Pix4Tests
     public void GrayHistogramMasked_InvalidArguments()
     {
         Pix mask8 = Pix.Create(2, 2, 8);
-        Assert.Throws<ArgumentException>(() => Gray8().GetGrayHistogramMasked(mask8, 0, 0, 1));
-        Assert.Throws<ArgumentException>(() => Pix.Create(3, 3, 32)
+        Assert.ThrowsAny<ArgumentException>(() => Gray8().GetGrayHistogramMasked(mask8, 0, 0, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(3, 3, 32)
             .GetGrayHistogramMasked(Pix.Create(2, 2, 1), 0, 0, 1));
     }
 
@@ -237,8 +237,8 @@ public class Pix4Tests
     [Fact]
     public void ColorHistogram_InvalidArguments()
     {
-        Assert.Throws<ArgumentException>(() => Gray8().GetColorHistogram(1, out _, out _, out _));
-        Assert.Throws<ArgumentException>(() => Rgb3x2().GetColorHistogram(0, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Gray8().GetColorHistogram(1, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Rgb3x2().GetColorHistogram(0, out _, out _, out _));
     }
 
     [Fact]
@@ -293,8 +293,8 @@ public class Pix4Tests
     [Fact]
     public void CmapHistogram_InvalidArguments()
     {
-        Assert.Throws<ArgumentException>(() => Gray8().GetCmapHistogram(1));
-        Assert.Throws<ArgumentException>(() => Cmapped2().GetCmapHistogram(0));
+        Assert.ThrowsAny<ArgumentException>(() => Gray8().GetCmapHistogram(1));
+        Assert.ThrowsAny<ArgumentException>(() => Cmapped2().GetCmapHistogram(0));
     }
 
     [Fact]
@@ -345,9 +345,9 @@ public class Pix4Tests
     public void RankValueMasked_InvalidArguments()
     {
         Pix pix = Make(4, 1, 8, 10, 20, 30, 40);
-        Assert.Throws<ArgumentException>(() => pix.GetRankValueMasked(null, 0, 0, 1, 1.5f, out _, out _));
-        Assert.Throws<ArgumentException>(() => pix.GetRankValueMasked(null, 0, 0, 0, 0.5f, out _, out _));
-        Assert.Throws<ArgumentException>(() => Pix.Create(3, 3, 32)
+        Assert.ThrowsAny<ArgumentException>(() => pix.GetRankValueMasked(null, 0, 0, 1, 1.5f, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.GetRankValueMasked(null, 0, 0, 0, 0.5f, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(3, 3, 32)
             .GetRankValueMasked(null, 0, 0, 1, 0.5f, out _, out _));
     }
 
@@ -400,11 +400,11 @@ public class Pix4Tests
     public void AverageMasked_InvalidArguments()
     {
         Pix pix = Gray4x2();
-        Assert.Throws<ArgumentException>(() => pix.GetAverageMasked(null, 0, 0, 0, L.L_MEAN_ABSVAL));
-        Assert.Throws<ArgumentException>(() => pix.GetAverageMasked(null, 0, 0, 1, 99));
-        Assert.Throws<ArgumentException>(() => pix.GetAverageMasked(Pix.Create(4, 1, 1), 0, 0, 1, L.L_MEAN_ABSVAL));  // empty mask
-        Assert.Throws<ArgumentException>(() => pix.GetAverageMasked(Pix.Create(4, 1, 8), 0, 0, 1, L.L_MEAN_ABSVAL));  // mask not 1 bpp
-        Assert.Throws<ArgumentException>(() => Pix.Create(3, 3, 32).GetAverageMasked(null, 0, 0, 1, L.L_MEAN_ABSVAL));
+        Assert.ThrowsAny<ArgumentException>(() => pix.GetAverageMasked(null, 0, 0, 0, L.L_MEAN_ABSVAL));
+        Assert.ThrowsAny<ArgumentException>(() => pix.GetAverageMasked(null, 0, 0, 1, 99));
+        Assert.ThrowsAny<ArgumentException>(() => pix.GetAverageMasked(Pix.Create(4, 1, 1), 0, 0, 1, L.L_MEAN_ABSVAL));  // empty mask
+        Assert.ThrowsAny<ArgumentException>(() => pix.GetAverageMasked(Pix.Create(4, 1, 8), 0, 0, 1, L.L_MEAN_ABSVAL));  // mask not 1 bpp
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(3, 3, 32).GetAverageMasked(null, 0, 0, 1, L.L_MEAN_ABSVAL));
     }
 
     [Fact]
@@ -441,8 +441,8 @@ public class Pix4Tests
     [Fact]
     public void PixelAverage_InvalidArguments()
     {
-        Assert.Throws<ArgumentException>(() => Gray4x2().GetPixelAverage(null, 0, 0, 1));
-        Assert.Throws<ArgumentException>(() => Rgb3x1().GetPixelAverage(null, 0, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Gray4x2().GetPixelAverage(null, 0, 0, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Rgb3x1().GetPixelAverage(null, 0, 0, 0));
         Assert.Throws<LeptonicaException>(() => Rgb3x1().GetPixelAverage(Make(1, 1, 1, 1), 10, 10, 1));
     }
 
@@ -479,7 +479,7 @@ public class Pix4Tests
     [Fact]
     public void AverageMaskedRGB_InvalidArguments()
     {
-        Assert.Throws<ArgumentException>(() => Gray4x2()
+        Assert.ThrowsAny<ArgumentException>(() => Gray4x2()
             .GetAverageMaskedRGB(null, 0, 0, 1, L.L_MEAN_ABSVAL, out _, out _, out _));
     }
 
@@ -549,10 +549,10 @@ public class Pix4Tests
     public void AverageTiled_InvalidArguments()
     {
         Pix pix = Tiles4x4();
-        Assert.Throws<ArgumentException>(() => pix.GetAverageTiled(1, 2, L.L_MEAN_ABSVAL));
-        Assert.Throws<ArgumentException>(() => pix.GetAverageTiled(2, 2, L.L_VARIANCE));
-        Assert.Throws<ArgumentException>(() => pix.GetAverageTiled(5, 2, L.L_MEAN_ABSVAL));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 32).GetAverageTiled(2, 2, L.L_MEAN_ABSVAL));
+        Assert.ThrowsAny<ArgumentException>(() => pix.GetAverageTiled(1, 2, L.L_MEAN_ABSVAL));
+        Assert.ThrowsAny<ArgumentException>(() => pix.GetAverageTiled(2, 2, L.L_VARIANCE));
+        Assert.ThrowsAny<ArgumentException>(() => pix.GetAverageTiled(5, 2, L.L_MEAN_ABSVAL));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 32).GetAverageTiled(2, 2, L.L_MEAN_ABSVAL));
     }
 
     [Fact]
@@ -627,9 +627,9 @@ public class Pix4Tests
     public void RowAndColumnStats_InvalidArguments()
     {
         Pix pix = Pix.Create(4, 4, 32);
-        Assert.Throws<ArgumentException>(() => pix.RowStats(null, out _, out _, out _, out _, out _, out _));
-        Assert.Throws<ArgumentException>(() => pix.ColumnStats(null, out _, out _, out _, out _, out _, out _));
-        Assert.Throws<ArgumentException>(() => Stats4x2()
+        Assert.ThrowsAny<ArgumentException>(() => pix.RowStats(null, out _, out _, out _, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.ColumnStats(null, out _, out _, out _, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Stats4x2()
             .RowStats(Box.Create(10, 10, 2, 2), out _, out _, out _, out _, out _, out _));
     }
 
@@ -697,10 +697,10 @@ public class Pix4Tests
     {
         Pix pix = Stats4x2();
         float[] vect = new float[4];
-        Assert.Throws<ArgumentException>(() => pix.GetRowStats(99, 16, 0, vect));
-        Assert.Throws<ArgumentException>(() => pix.GetRowStats(L.L_MEDIAN_VAL, 0, 0, vect));
-        Assert.Throws<ArgumentException>(() => pix.GetColumnStats(L.L_MODE_VAL, 257, 0, vect));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 32).GetRowStats(L.L_MEAN_ABSVAL, 0, 0, vect));
+        Assert.ThrowsAny<ArgumentException>(() => pix.GetRowStats(99, 16, 0, vect));
+        Assert.ThrowsAny<ArgumentException>(() => pix.GetRowStats(L.L_MEDIAN_VAL, 0, 0, vect));
+        Assert.ThrowsAny<ArgumentException>(() => pix.GetColumnStats(L.L_MODE_VAL, 257, 0, vect));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 32).GetRowStats(L.L_MEAN_ABSVAL, 0, 0, vect));
     }
 
     [Fact]
@@ -709,8 +709,8 @@ public class Pix4Tests
         Pix pix = Pix.Create(3, 2, 8);
         pix.SetPixelColumn(1, new[] { 7.9f, 3.2f });
         Assert.Equal(new uint[] { 0, 7, 0, 0, 3, 0 }, Pixels(pix));
-        Assert.Throws<ArgumentException>(() => pix.SetPixelColumn(-1, new[] { 0f, 0f }));
-        Assert.Throws<ArgumentException>(() => Pix.Create(3, 2, 32).SetPixelColumn(0, new[] { 0f, 0f }));
+        Assert.ThrowsAny<ArgumentException>(() => pix.SetPixelColumn(-1, new[] { 0f, 0f }));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(3, 2, 32).SetPixelColumn(0, new[] { 0f, 0f }));
     }
 
     /*------------------------------------------------------------*
@@ -746,9 +746,9 @@ public class Pix4Tests
     [Fact]
     public void RangeValues_InvalidArguments()
     {
-        Assert.Throws<ArgumentException>(() => Colors3x1().GetRangeValues(1, L.L_SELECT_MIN, out _, out _));
-        Assert.Throws<ArgumentException>(() => Colors3x1().GetRangeValues(0, L.L_SELECT_RED, out _, out _));
-        Assert.Throws<ArgumentException>(() => Pix.Create(3, 3, 16).GetRangeValues(1, L.L_SELECT_RED, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Colors3x1().GetRangeValues(1, L.L_SELECT_MIN, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Colors3x1().GetRangeValues(0, L.L_SELECT_RED, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(3, 3, 16).GetRangeValues(1, L.L_SELECT_RED, out _, out _));
     }
 
     [Fact]
@@ -776,9 +776,9 @@ public class Pix4Tests
     [Fact]
     public void ExtremeValue_InvalidArguments()
     {
-        Assert.Throws<ArgumentException>(() => Colors3x1().GetExtremeValue(1, 99, out _, out _, out _, out _));
-        Assert.Throws<ArgumentException>(() => Colors3x1().GetExtremeValue(0, L.L_SELECT_MAX, out _, out _, out _, out _));
-        Assert.Throws<ArgumentException>(() => Pix.Create(3, 3, 4).GetExtremeValue(1, L.L_SELECT_MAX, out _, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Colors3x1().GetExtremeValue(1, 99, out _, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Colors3x1().GetExtremeValue(0, L.L_SELECT_MAX, out _, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(3, 3, 4).GetExtremeValue(1, L.L_SELECT_MAX, out _, out _, out _, out _));
     }
 
     private static Pix MaxPix() => Make(4, 3, 8,
@@ -830,12 +830,12 @@ public class Pix4Tests
     [Fact]
     public void MaxValueInRect_InvalidArguments()
     {
-        Assert.Throws<ArgumentException>(() => Pix.Create(3, 3, 4).GetMaxValueInRect(null, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(3, 3, 4).GetMaxValueInRect(null, out _, out _, out _));
         PixColormap cmap = PixColormap.Create(8);
         cmap.AddColor(0, 0, 0);
         Pix pix = Pix.Create(3, 3, 8);
         pix.SetColormap(cmap);
-        Assert.Throws<ArgumentException>(() => pix.GetMaxValueInRect(null, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.GetMaxValueInRect(null, out _, out _, out _));
     }
 
     [Fact]
@@ -847,7 +847,7 @@ public class Pix4Tests
         Assert.Equal(3, Make(3, 1, 2, 0, 3, 1).GetMaxColorIndex());
         Assert.Equal(9, Make(3, 2, 4, 0, 9, 1, 3, 3, 2).GetMaxColorIndex());
         Assert.Equal(200, Make(3, 2, 8, 0, 9, 1, 3, 200, 2).GetMaxColorIndex());
-        Assert.Throws<ArgumentException>(() => Pix.Create(3, 3, 16).GetMaxColorIndex());
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(3, 3, 16).GetMaxColorIndex());
     }
 
     /*------------------------------------------------------------*
@@ -896,20 +896,20 @@ public class Pix4Tests
     {
         MakeBinnedPair(5, 2, new uint[] { 100, 10, 90, 20, 80, 30, 70, 40, 60, 50 },
                        out Pix pixs, out Pix pixg);
-        Assert.Throws<ArgumentException>(() => pixs.GetBinnedColor(pixg, 1, 101, null));
-        Assert.Throws<ArgumentException>(() => pixs.GetBinnedColor(pixg, 1, 0, null));
-        Assert.Throws<ArgumentException>(() => pixg.GetBinnedColor(pixg, 1, 2, null));
-        Assert.Throws<ArgumentException>(() => pixs.GetBinnedColor(pixs, 1, 2, null));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.GetBinnedColor(pixg, 1, 101, null));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.GetBinnedColor(pixg, 1, 0, null));
+        Assert.ThrowsAny<ArgumentException>(() => pixg.GetBinnedColor(pixg, 1, 2, null));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.GetBinnedColor(pixs, 1, 2, null));
     }
 
     [Fact]
     public void RankColorArray_InvalidArguments()
     {
         Pix pix = Pix.Create(20, 20, 32);
-        Assert.Throws<ArgumentException>(() => pix.GetRankColorArray(1, L.L_SELECT_RED, 1, null, 0));
-        Assert.Throws<ArgumentException>(() => pix.GetRankColorArray(2, L.L_SELECT_RED, 0, null, 0));
-        Assert.Throws<ArgumentException>(() => pix.GetRankColorArray(2, 99, 1, null, 0));
-        Assert.Throws<ArgumentException>(() => Pix.Create(20, 20, 8).GetRankColorArray(2, L.L_SELECT_RED, 1, null, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.GetRankColorArray(1, L.L_SELECT_RED, 1, null, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.GetRankColorArray(2, L.L_SELECT_RED, 0, null, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.GetRankColorArray(2, 99, 1, null, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(20, 20, 8).GetRankColorArray(2, L.L_SELECT_RED, 1, null, 0));
     }
 
     [Fact]
@@ -922,19 +922,19 @@ public class Pix4Tests
     [Fact]
     public void DisplayColorArray_InvalidFontsize()
     {
-        Assert.Throws<ArgumentException>(() => Pix.DisplayColorArray(new uint[] { 0 }, 1, 20, 1, 3));
-        Assert.Throws<ArgumentException>(() => Pix.DisplayColorArray(new uint[] { 0 }, 1, 20, 1, 22));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.DisplayColorArray(new uint[] { 0 }, 1, 20, 1, 3));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.DisplayColorArray(new uint[] { 0 }, 1, 20, 1, 22));
     }
 
     [Fact]
     public void RankBinByStrip_InvalidArguments()
     {
         Pix pix = Pix.Create(40, 40, 32);
-        Assert.Throws<ArgumentException>(() => pix.RankBinByStrip(99, 5, 10, L.L_SELECT_RED));
-        Assert.Throws<ArgumentException>(() => pix.RankBinByStrip(L.L_SCAN_HORIZONTAL, 0, 10, L.L_SELECT_RED));
-        Assert.Throws<ArgumentException>(() => pix.RankBinByStrip(L.L_SCAN_HORIZONTAL, 5, 1, L.L_SELECT_RED));
-        Assert.Throws<ArgumentException>(() => pix.RankBinByStrip(L.L_SCAN_HORIZONTAL, 5, 10, 99));
-        Assert.Throws<ArgumentException>(() => Pix.Create(10, 40, 32).RankBinByStrip(L.L_SCAN_HORIZONTAL, 5, 5, L.L_SELECT_RED));
-        Assert.Throws<ArgumentException>(() => Pix.Create(40, 40, 8).RankBinByStrip(L.L_SCAN_HORIZONTAL, 5, 10, L.L_SELECT_RED));
+        Assert.ThrowsAny<ArgumentException>(() => pix.RankBinByStrip(99, 5, 10, L.L_SELECT_RED));
+        Assert.ThrowsAny<ArgumentException>(() => pix.RankBinByStrip(L.L_SCAN_HORIZONTAL, 0, 10, L.L_SELECT_RED));
+        Assert.ThrowsAny<ArgumentException>(() => pix.RankBinByStrip(L.L_SCAN_HORIZONTAL, 5, 1, L.L_SELECT_RED));
+        Assert.ThrowsAny<ArgumentException>(() => pix.RankBinByStrip(L.L_SCAN_HORIZONTAL, 5, 10, 99));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(10, 40, 32).RankBinByStrip(L.L_SCAN_HORIZONTAL, 5, 5, L.L_SELECT_RED));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(40, 40, 8).RankBinByStrip(L.L_SCAN_HORIZONTAL, 5, 10, L.L_SELECT_RED));
     }
 }

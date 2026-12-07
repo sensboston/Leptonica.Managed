@@ -43,9 +43,9 @@ public class FPix1Tests
     [Fact]
     public void FPixCreate_Errors()
     {
-        Assert.Throws<ArgumentException>(() => FPix.Create(0, 5));
-        Assert.Throws<ArgumentException>(() => FPix.Create(5, 0));
-        Assert.Throws<ArgumentException>(() => FPix.Create(1 << 15, 1 << 14));
+        Assert.ThrowsAny<ArgumentException>(() => FPix.Create(0, 5));
+        Assert.ThrowsAny<ArgumentException>(() => FPix.Create(5, 0));
+        Assert.ThrowsAny<ArgumentException>(() => FPix.Create(1 << 15, 1 << 14));
     }
 
     [Fact]
@@ -139,16 +139,16 @@ public class FPix1Tests
     [Fact]
     public void FPixSerialization_Errors()
     {
-        Assert.Throws<ArgumentException>(() => FPix.ReadMem(Encoding.ASCII.GetBytes("garbage")));
-        Assert.Throws<ArgumentException>(() => FPix.ReadMem(
+        Assert.ThrowsAny<ArgumentException>(() => FPix.ReadMem(Encoding.ASCII.GetBytes("garbage")));
+        Assert.ThrowsAny<ArgumentException>(() => FPix.ReadMem(
             Encoding.ASCII.GetBytes("\nFPix Version 1\nw = 1, h = 1, nbytes = 4\nxres = 0, yres = 0\nabcd\n")));
-        Assert.Throws<ArgumentException>(() => FPix.ReadMem(
+        Assert.ThrowsAny<ArgumentException>(() => FPix.ReadMem(
             Encoding.ASCII.GetBytes("\nFPix Version 2\nw = 1, h = 1, nbytes = 4\n")));
         /* truncated data */
-        Assert.Throws<ArgumentException>(() => FPix.ReadMem(
+        Assert.ThrowsAny<ArgumentException>(() => FPix.ReadMem(
             Encoding.ASCII.GetBytes("\nFPix Version 2\nw = 1, h = 1, nbytes = 4\nxres = 0, yres = 0\nab")));
         /* nbytes larger than the data array */
-        Assert.Throws<ArgumentException>(() => FPix.ReadMem(
+        Assert.ThrowsAny<ArgumentException>(() => FPix.ReadMem(
             Encoding.ASCII.GetBytes("\nFPix Version 2\nw = 1, h = 1, nbytes = 8\nxres = 0, yres = 0\nabcdefgh\n")));
     }
 
@@ -164,7 +164,7 @@ public class FPix1Tests
         } finally {
             File.Delete(path);
         }
-        Assert.Throws<ArgumentException>(() => FPix.Read(path));
+        Assert.ThrowsAny<ArgumentException>(() => FPix.Read(path));
     }
 
     [Fact]
@@ -173,7 +173,7 @@ public class FPix1Tests
         FPix fpix = MakeFPix(2, 2);
         Assert.Same(fpix, FPix.EndianByteSwap(fpix, fpix));
         Assert.Same(fpix, FPix.EndianByteSwap(null, fpix));
-        Assert.Throws<ArgumentException>(() => FPix.EndianByteSwap(MakeFPix(2, 2), fpix));
+        Assert.ThrowsAny<ArgumentException>(() => FPix.EndianByteSwap(MakeFPix(2, 2), fpix));
     }
 
     [Fact]
@@ -198,7 +198,7 @@ public class FPix1Tests
             "val[0, 3] = 0.000000   \n" +
             "\n",
             Encoding.ASCII.GetString(ms1.ToArray()));
-        Assert.Throws<ArgumentException>(() => fpix.PrintStream(ms, 0));
+        Assert.ThrowsAny<ArgumentException>(() => fpix.PrintStream(ms, 0));
     }
 
     /*------------------------------- FPixa -----------------------------*/
@@ -223,12 +223,12 @@ public class FPix1Tests
         fpixa.GetFPixDimensions(1, out int w, out int h);
         Assert.Equal((3, 2), (w, h));
 
-        Assert.Throws<ArgumentException>(() => fpixa.GetFPix(3, L.L_CLONE));
-        Assert.Throws<ArgumentException>(() => fpixa.GetFPix(-1, L.L_CLONE));
-        Assert.Throws<ArgumentException>(() => fpixa.GetFPix(0, 99));
-        Assert.Throws<ArgumentException>(() => fpixa.AddFPix(a, 99));
-        Assert.Throws<ArgumentException>(() => fpixa.GetData(3));
-        Assert.Throws<ArgumentException>(() => fpixa.GetFPixDimensions(3, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => fpixa.GetFPix(3, L.L_CLONE));
+        Assert.ThrowsAny<ArgumentException>(() => fpixa.GetFPix(-1, L.L_CLONE));
+        Assert.ThrowsAny<ArgumentException>(() => fpixa.GetFPix(0, 99));
+        Assert.ThrowsAny<ArgumentException>(() => fpixa.AddFPix(a, 99));
+        Assert.ThrowsAny<ArgumentException>(() => fpixa.GetData(3));
+        Assert.ThrowsAny<ArgumentException>(() => fpixa.GetFPixDimensions(3, out _, out _));
     }
 
     [Fact]
@@ -259,7 +259,7 @@ public class FPix1Tests
         FPixa cc = fpixa.Copy(L.L_COPY_CLONE);
         Assert.Same(fpixa.GetFPix(1, L.L_CLONE), cc.GetFPix(1, L.L_CLONE));
 
-        Assert.Throws<ArgumentException>(() => fpixa.Copy(L.L_INSERT));
+        Assert.ThrowsAny<ArgumentException>(() => fpixa.Copy(L.L_INSERT));
     }
 
     [Fact]
@@ -273,8 +273,8 @@ public class FPix1Tests
         Assert.False(fpixa.SetPixel(0, 3, 0, 1f));
         Assert.False(fpixa.GetPixel(0, 0, 3, out val));
         Assert.Equal(0f, val);
-        Assert.Throws<ArgumentException>(() => fpixa.SetPixel(1, 0, 0, 1f));
-        Assert.Throws<ArgumentException>(() => fpixa.GetPixel(-1, 0, 0, out _));
+        Assert.ThrowsAny<ArgumentException>(() => fpixa.SetPixel(1, 0, 0, 1f));
+        Assert.ThrowsAny<ArgumentException>(() => fpixa.GetPixel(-1, 0, 0, out _));
     }
 
     /*------------------------------- DPix ------------------------------*/
@@ -293,9 +293,9 @@ public class FPix1Tests
     [Fact]
     public void DPixCreate_Errors()
     {
-        Assert.Throws<ArgumentException>(() => DPix.Create(0, 5));
-        Assert.Throws<ArgumentException>(() => DPix.Create(5, -1));
-        Assert.Throws<ArgumentException>(() => DPix.Create(1 << 14, 1 << 14));
+        Assert.ThrowsAny<ArgumentException>(() => DPix.Create(0, 5));
+        Assert.ThrowsAny<ArgumentException>(() => DPix.Create(5, -1));
+        Assert.ThrowsAny<ArgumentException>(() => DPix.Create(1 << 14, 1 << 14));
     }
 
     [Fact]
@@ -353,10 +353,10 @@ public class FPix1Tests
     [Fact]
     public void DPixSerialization_Errors()
     {
-        Assert.Throws<ArgumentException>(() => DPix.ReadMem(Encoding.ASCII.GetBytes("\nFPix Version 2\n")));
-        Assert.Throws<ArgumentException>(() => DPix.ReadMem(
+        Assert.ThrowsAny<ArgumentException>(() => DPix.ReadMem(Encoding.ASCII.GetBytes("\nFPix Version 2\n")));
+        Assert.ThrowsAny<ArgumentException>(() => DPix.ReadMem(
             Encoding.ASCII.GetBytes("\nDPix Version 3\nw = 1, h = 1, nbytes = 8\nxres = 0, yres = 0\n")));
-        Assert.Throws<ArgumentException>(() => DPix.ReadMem(
+        Assert.ThrowsAny<ArgumentException>(() => DPix.ReadMem(
             Encoding.ASCII.GetBytes("\nDPix Version 2\nw = 1, h = 1, nbytes = 8\nxres = 0, yres = 0\nabc")));
     }
 
@@ -380,7 +380,7 @@ public class FPix1Tests
         DPix dpix = MakeDPix(2, 2);
         Assert.Same(dpix, DPix.EndianByteSwap(dpix, dpix));
         Assert.Same(dpix, DPix.EndianByteSwap(null, dpix));
-        Assert.Throws<ArgumentException>(() => DPix.EndianByteSwap(MakeDPix(2, 2), dpix));
+        Assert.ThrowsAny<ArgumentException>(() => DPix.EndianByteSwap(MakeDPix(2, 2), dpix));
     }
 
     /*------------------------------ helpers ----------------------------*/

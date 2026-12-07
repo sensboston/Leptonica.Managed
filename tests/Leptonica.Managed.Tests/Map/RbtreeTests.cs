@@ -68,8 +68,8 @@ public class RbtreeTests
     [Fact]
     public void Create_ValidatesKeyType()
     {
-        Assert.Throws<ArgumentException>(() => L_Rbtree.Create(4));
-        Assert.Throws<ArgumentException>(() => L_Rbtree.Create(-1));
+        Assert.ThrowsAny<ArgumentException>(() => L_Rbtree.Create(4));
+        Assert.ThrowsAny<ArgumentException>(() => L_Rbtree.Create(-1));
         Assert.NotNull(L_Rbtree.Create(0));    // as in C, keytype 0 is accepted
         Assert.NotNull(L_Rbtree.Create(L.L_FLOAT_TYPE));
     }
@@ -218,7 +218,7 @@ public class RbtreeTests
         Assert.Equal(9, m.Size);
         Assert.Equal(10UL, m.GetLast()!.Key.Utype);
         Assert.Equal(9UL, L_Amap.GetPrev(m.GetLast()!)!.Key.Utype);
-        Assert.Throws<ArgumentException>(() => L_Amap.Create(0));
+        Assert.ThrowsAny<ArgumentException>(() => L_Amap.Create(0));
     }
 
     [Fact]
@@ -235,6 +235,6 @@ public class RbtreeTests
         Assert.Equal(1, s.GetFirst()!.Key.Itype);
         Assert.Equal(9, s.GetLast()!.Key.Itype);
         Assert.Equal(1, L_Aset.GetPrev(s.GetLast()!)!.Key.Itype);
-        Assert.Throws<ArgumentException>(() => L_Aset.Create(7));
+        Assert.ThrowsAny<ArgumentException>(() => L_Aset.Create(7));
     }
 }

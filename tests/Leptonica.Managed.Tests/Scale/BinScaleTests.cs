@@ -47,10 +47,10 @@ public class BinScaleTests
     public void ExpandBinaryReplicate_InvalidArguments()
     {
         Pix pixs = RandomBinary(8, 8, 1);
-        Assert.Throws<ArgumentException>(() => pixs.ExpandBinaryReplicate(0, 2));
-        Assert.Throws<ArgumentException>(() => pixs.ExpandBinaryReplicate(2, -1));
-        Assert.Throws<ArgumentException>(() => Pix.Create(8, 8, 8).ExpandBinaryReplicate(2, 2));
-        Assert.Throws<ArgumentException>(() => pixs.ExpandBinaryPower2(3));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.ExpandBinaryReplicate(0, 2));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.ExpandBinaryReplicate(2, -1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(8, 8, 8).ExpandBinaryReplicate(2, 2));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.ExpandBinaryPower2(3));
     }
 
     [Fact]
@@ -107,10 +107,10 @@ public class BinScaleTests
     public void ReduceRankBinary2_InvalidArguments()
     {
         Pix pixs = RandomBinary(16, 16, 1);
-        Assert.Throws<ArgumentException>(() => pixs.ReduceRankBinary2(0));
-        Assert.Throws<ArgumentException>(() => pixs.ReduceRankBinary2(5));
-        Assert.Throws<ArgumentException>(() => RandomBinary(16, 1, 1).ReduceRankBinary2(1));
-        Assert.Throws<ArgumentException>(() => RandomBinary(16, 1, 1).ReduceBinary2());
+        Assert.ThrowsAny<ArgumentException>(() => pixs.ReduceRankBinary2(0));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.ReduceRankBinary2(5));
+        Assert.ThrowsAny<ArgumentException>(() => RandomBinary(16, 1, 1).ReduceRankBinary2(1));
+        Assert.ThrowsAny<ArgumentException>(() => RandomBinary(16, 1, 1).ReduceBinary2());
     }
 
     [Fact]
@@ -128,7 +128,7 @@ public class BinScaleTests
 
         Pix copy = pixs.ReduceRankBinaryCascade(0, 1, 1, 1);
         Assert.Equal(pixs.Data, copy.Data);
-        Assert.Throws<ArgumentException>(() => pixs.ReduceRankBinaryCascade(1, 5, 1, 1));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.ReduceRankBinaryCascade(1, 5, 1, 1));
     }
 
     [Fact]

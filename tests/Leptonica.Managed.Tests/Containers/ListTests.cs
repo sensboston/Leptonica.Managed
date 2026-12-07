@@ -71,9 +71,9 @@ public class ListTests
         L_Dllist<Item>.InsertBefore(ref head, head!.Next, new Item(9));    // in the middle
         Assert.Equal(new[] { 1, 9, 2 }, Forward(head));
         Assert.Equal(new[] { 2, 9, 1 }, Backward(head!));
-        Assert.Throws<ArgumentException>(() => L_Dllist<Item>.InsertBefore(ref head, null, new Item(5)));
+        Assert.ThrowsAny<ArgumentException>(() => L_Dllist<Item>.InsertBefore(ref head, null, new Item(5)));
         L_Dllist<Item>? empty = null;
-        Assert.Throws<ArgumentException>(() => L_Dllist<Item>.InsertBefore(ref empty, head, new Item(5)));
+        Assert.ThrowsAny<ArgumentException>(() => L_Dllist<Item>.InsertBefore(ref empty, head, new Item(5)));
     }
 
     [Fact]
@@ -85,7 +85,7 @@ public class ListTests
         L_Dllist<Item>.InsertAfter(ref head, head, new Item(2));           // in the middle
         Assert.Equal(new[] { 1, 2, 3 }, Forward(head));
         Assert.Equal(new[] { 3, 2, 1 }, Backward(head!));
-        Assert.Throws<ArgumentException>(() => L_Dllist<Item>.InsertAfter(ref head, null, new Item(5)));
+        Assert.ThrowsAny<ArgumentException>(() => L_Dllist<Item>.InsertAfter(ref head, null, new Item(5)));
     }
 
     [Fact]
@@ -103,10 +103,10 @@ public class ListTests
         Assert.Equal(3, L_Dllist<Item>.RemoveElement(ref head, head!).Id);
         Assert.Null(head);
         L_Dllist<Item>? none = null;
-        Assert.Throws<ArgumentException>(() => L_Dllist<Item>.RemoveElement(ref none, Build(1)!));
+        Assert.ThrowsAny<ArgumentException>(() => L_Dllist<Item>.RemoveElement(ref none, Build(1)!));
         var other = Build(7);
         var h1 = Build(1);
-        Assert.Throws<ArgumentException>(() => L_Dllist<Item>.RemoveElement(ref h1, other!));
+        Assert.ThrowsAny<ArgumentException>(() => L_Dllist<Item>.RemoveElement(ref h1, other!));
     }
 
     [Fact]
@@ -121,8 +121,8 @@ public class ListTests
         Assert.Equal(2, L_Dllist<Item>.RemoveFromTail(ref head, ref tail).Id);
         Assert.Null(head);
         Assert.Null(tail);
-        Assert.Throws<ArgumentException>(() => L_Dllist<Item>.RemoveFromHead(ref head));
-        Assert.Throws<ArgumentException>(() => L_Dllist<Item>.RemoveFromTail(ref head, ref tail));
+        Assert.ThrowsAny<ArgumentException>(() => L_Dllist<Item>.RemoveFromHead(ref head));
+        Assert.ThrowsAny<ArgumentException>(() => L_Dllist<Item>.RemoveFromTail(ref head, ref tail));
     }
 
     [Fact]
@@ -162,6 +162,6 @@ public class ListTests
         Assert.Equal(new[] { 5, 6 }, Forward(empty1));
         Assert.Null(h2);
         L_Dllist<Item>? nothing = null;
-        Assert.Throws<ArgumentException>(() => L_Dllist<Item>.Reverse(ref nothing));
+        Assert.ThrowsAny<ArgumentException>(() => L_Dllist<Item>.Reverse(ref nothing));
     }
 }

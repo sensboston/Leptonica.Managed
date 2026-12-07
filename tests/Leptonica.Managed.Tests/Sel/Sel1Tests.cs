@@ -56,10 +56,10 @@ public class Sel1Tests
     [Fact]
     public void Create_Errors()
     {
-        Assert.Throws<ArgumentException>(() => Sel.Create(0, 3));
-        Assert.Throws<ArgumentException>(() => Sel.Create(3, 0));
-        Assert.Throws<ArgumentException>(() => Sel.Create(10001, 3));
-        Assert.Throws<ArgumentException>(() => Sel.Create(3, 10001));
+        Assert.ThrowsAny<ArgumentException>(() => Sel.Create(0, 3));
+        Assert.ThrowsAny<ArgumentException>(() => Sel.Create(3, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Sel.Create(10001, 3));
+        Assert.ThrowsAny<ArgumentException>(() => Sel.Create(3, 10001));
         Assert.NotNull(Sel.Create(1, 10000));
     }
 
@@ -76,9 +76,9 @@ public class Sel1Tests
     [Fact]
     public void CreateBrick_Errors()
     {
-        Assert.Throws<ArgumentException>(() => Sel.CreateBrick(0, 3, 0, 0, L.SEL_HIT));
-        Assert.Throws<ArgumentException>(() => Sel.CreateBrick(3, -1, 0, 0, L.SEL_HIT));
-        Assert.Throws<ArgumentException>(() => Sel.CreateBrick(3, 3, 1, 1, 3));
+        Assert.ThrowsAny<ArgumentException>(() => Sel.CreateBrick(0, 3, 0, 0, L.SEL_HIT));
+        Assert.ThrowsAny<ArgumentException>(() => Sel.CreateBrick(3, -1, 0, 0, L.SEL_HIT));
+        Assert.ThrowsAny<ArgumentException>(() => Sel.CreateBrick(3, 3, 1, 1, 3));
     }
 
     [Fact]
@@ -102,9 +102,9 @@ public class Sel1Tests
     [Fact]
     public void CreateComb_Errors()
     {
-        Assert.Throws<ArgumentException>(() => Sel.CreateComb(0, 2, Sel.L_HORIZ));
-        Assert.Throws<ArgumentException>(() => Sel.CreateComb(2, 0, Sel.L_HORIZ));
-        Assert.Throws<ArgumentException>(() => Sel.CreateComb(2, 2, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Sel.CreateComb(0, 2, Sel.L_HORIZ));
+        Assert.ThrowsAny<ArgumentException>(() => Sel.CreateComb(2, 0, Sel.L_HORIZ));
+        Assert.ThrowsAny<ArgumentException>(() => Sel.CreateComb(2, 2, 0));
     }
 
     [Fact]
@@ -129,8 +129,8 @@ public class Sel1Tests
         int[][] a = Sel.Create2dIntArray(3, 5);
         Assert.Equal(3, a.Length);
         Assert.All(a, row => Assert.Equal(5, row.Length));
-        Assert.Throws<ArgumentException>(() => Sel.Create2dIntArray(0, 5));
-        Assert.Throws<ArgumentException>(() => Sel.Create2dIntArray(5, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Sel.Create2dIntArray(0, 5));
+        Assert.ThrowsAny<ArgumentException>(() => Sel.Create2dIntArray(5, 0));
     }
 
     /*--------------------------- accessors ---------------------------*/
@@ -141,12 +141,12 @@ public class Sel1Tests
         Sel sel = Sel.Create(2, 3);
         sel.SetElement(1, 2, L.SEL_HIT);
         Assert.Equal(L.SEL_HIT, sel.GetElement(1, 2));
-        Assert.Throws<ArgumentException>(() => sel.SetElement(2, 0, L.SEL_HIT));
-        Assert.Throws<ArgumentException>(() => sel.SetElement(0, 3, L.SEL_HIT));
-        Assert.Throws<ArgumentException>(() => sel.SetElement(-1, 0, L.SEL_HIT));
-        Assert.Throws<ArgumentException>(() => sel.SetElement(0, 0, 7));
-        Assert.Throws<ArgumentException>(() => sel.GetElement(2, 0));
-        Assert.Throws<ArgumentException>(() => sel.GetElement(0, -1));
+        Assert.ThrowsAny<ArgumentException>(() => sel.SetElement(2, 0, L.SEL_HIT));
+        Assert.ThrowsAny<ArgumentException>(() => sel.SetElement(0, 3, L.SEL_HIT));
+        Assert.ThrowsAny<ArgumentException>(() => sel.SetElement(-1, 0, L.SEL_HIT));
+        Assert.ThrowsAny<ArgumentException>(() => sel.SetElement(0, 0, 7));
+        Assert.ThrowsAny<ArgumentException>(() => sel.GetElement(2, 0));
+        Assert.ThrowsAny<ArgumentException>(() => sel.GetElement(0, -1));
     }
 
     [Fact]
@@ -157,7 +157,7 @@ public class Sel1Tests
         sel.SetElement(1, 1, L.SEL_MISS);
         Assert.Equal(L.SEL_MISS, sel.GetTypeAtOrigin());
         sel.SetOrigin(5, 5);
-        Assert.Throws<ArgumentException>(() => sel.GetTypeAtOrigin());
+        Assert.ThrowsAny<ArgumentException>(() => sel.GetTypeAtOrigin());
     }
 
     [Fact]
@@ -196,9 +196,9 @@ public class Sel1Tests
         Assert.Equal((9, 7), (s1, s2));
         Assert.Equal(("sel_9h", "sel_comb_63h", "sel_9v", "sel_comb_63v"), (h1, h2, v1, v2));
 
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             Sel.GetCompositeParameters(1, out _, out _, out _, out _, out _, out _));
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             Sel.GetCompositeParameters(64, out _, out _, out _, out _, out _, out _));
     }
 
@@ -251,8 +251,8 @@ public class Sel1Tests
         Assert.Equal(Rows(sel), Rows(sel.RotateOrth(4)));
         Assert.Equal(Rows(sel), Rows(sel.RotateOrth(1).RotateOrth(3)));
         Assert.Equal(Rows(sel), Rows(sel.RotateOrth(2).RotateOrth(2)));
-        Assert.Throws<ArgumentException>(() => sel.RotateOrth(-1));
-        Assert.Throws<ArgumentException>(() => sel.RotateOrth(5));
+        Assert.ThrowsAny<ArgumentException>(() => sel.RotateOrth(-1));
+        Assert.ThrowsAny<ArgumentException>(() => sel.RotateOrth(5));
     }
 
     /*-------------------------- strings --------------------------*/
@@ -282,13 +282,13 @@ public class Sel1Tests
     [Fact]
     public void CreateFromString_Errors()
     {
-        Assert.Throws<ArgumentException>(() => Sel.CreateFromString("", 1, 1));
-        Assert.Throws<ArgumentException>(() => Sel.CreateFromString("X", 0, 1));
-        Assert.Throws<ArgumentException>(() => Sel.CreateFromString("X", 1, 0));
-        Assert.Throws<ArgumentException>(() => Sel.CreateFromString("XX", 1, 3));
-        Assert.Throws<ArgumentException>(() => Sel.CreateFromString("Xq", 1, 2));
-        Assert.Throws<ArgumentException>(() => Sel.CreateFromString("xx", 1, 2));    /* no origin */
-        Assert.Throws<ArgumentException>(() => Sel.CreateFromString("XX", 1, 2));    /* two origins */
+        Assert.ThrowsAny<ArgumentException>(() => Sel.CreateFromString("", 1, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Sel.CreateFromString("X", 0, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Sel.CreateFromString("X", 1, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Sel.CreateFromString("XX", 1, 3));
+        Assert.ThrowsAny<ArgumentException>(() => Sel.CreateFromString("Xq", 1, 2));
+        Assert.ThrowsAny<ArgumentException>(() => Sel.CreateFromString("xx", 1, 2));    /* no origin */
+        Assert.ThrowsAny<ArgumentException>(() => Sel.CreateFromString("XX", 1, 2));    /* two origins */
     }
 
     [Fact]
@@ -298,7 +298,7 @@ public class Sel1Tests
         string s = sel.PrintToString();
         Assert.Equal("x o\nxCx\no x\n", s);
         /* the length check counts every char, so the row ends must be removed first */
-        Assert.Throws<ArgumentException>(() => Sel.CreateFromString(s, 3, 3, "t1"));
+        Assert.ThrowsAny<ArgumentException>(() => Sel.CreateFromString(s, 3, 3, "t1"));
         Sel sel2 = Sel.CreateFromString(s.Replace("\n", ""), 3, 3, "t1");
         Assert.Equal(Rows(sel), Rows(sel2));
         Assert.Equal(Serialize(sel), Serialize(sel2));
@@ -332,10 +332,10 @@ public class Sel1Tests
     public void CreateFromPta_Errors()
     {
         Pta pta = Pta.Create(0);
-        Assert.Throws<ArgumentException>(() => Sel.CreateFromPta(pta, 0, 0));   /* empty */
+        Assert.ThrowsAny<ArgumentException>(() => Sel.CreateFromPta(pta, 0, 0));   /* empty */
         pta.AddPt(1, 1);
-        Assert.Throws<ArgumentException>(() => Sel.CreateFromPta(pta, -1, 0));
-        Assert.Throws<ArgumentException>(() => Sel.CreateFromPta(pta, 0, -1));
+        Assert.ThrowsAny<ArgumentException>(() => Sel.CreateFromPta(pta, -1, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Sel.CreateFromPta(pta, 0, -1));
     }
 
     private static Pix MakeColorPix()
@@ -379,19 +379,19 @@ public class Sel1Tests
     [Fact]
     public void CreateFromColorPix_Errors()
     {
-        Assert.Throws<ArgumentException>(() => Sel.CreateFromColorPix(Pix.Create(3, 3, 8), "x"));
+        Assert.ThrowsAny<ArgumentException>(() => Sel.CreateFromColorPix(Pix.Create(3, 3, 8), "x"));
 
         Pix pix = MakeColorPix();
         Pix.ComposeRGBPixel(0, 0, 255, out uint blue);
         pix.SetPixel(2, 1, blue);
-        Assert.Throws<ArgumentException>(() => Sel.CreateFromColorPix(pix, "x"));   /* invalid color */
+        Assert.ThrowsAny<ArgumentException>(() => Sel.CreateFromColorPix(pix, "x"));   /* invalid color */
 
         Pix nohits = Pix.Create(2, 2, 32);
         Pix.ComposeRGBPixel(255, 255, 255, out uint white);
         for (int y = 0; y < 2; y++)
             for (int x = 0; x < 2; x++)
                 nohits.SetPixel(x, y, white);
-        Assert.Throws<ArgumentException>(() => Sel.CreateFromColorPix(nohits, "x"));
+        Assert.ThrowsAny<ArgumentException>(() => Sel.CreateFromColorPix(nohits, "x"));
     }
 
     /*-------------------------- serialization --------------------------*/
@@ -437,12 +437,12 @@ public class Sel1Tests
     [Fact]
     public void ReadStream_Errors()
     {
-        Assert.Throws<ArgumentException>(() => Sel.ReadStream(new MemoryStream(Encoding.ASCII.GetBytes("garbage"))));
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() => Sel.ReadStream(new MemoryStream(Encoding.ASCII.GetBytes("garbage"))));
+        Assert.ThrowsAny<ArgumentException>(() =>
             Sel.ReadStream(new MemoryStream(Encoding.ASCII.GetBytes("  Sel Version 2\n  ------  a  ------\n"))));
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             Sel.ReadStream(new MemoryStream(Encoding.ASCII.GetBytes("  Sel Version 1\n"))));
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             Sel.ReadStream(new MemoryStream(Encoding.ASCII.GetBytes(
                 "  Sel Version 1\n  ------  a  ------\n  sy = 0, sx = 3, cy = 0, cx = 0\n"))));
     }
@@ -481,8 +481,8 @@ public class Sel1Tests
         Assert.Equal(0, sela.Count);
 
         Sel unnamed = Sel.CreateBrick(1, 1, 0, 0, L.SEL_HIT);
-        Assert.Throws<ArgumentException>(() => sela.AddSel(unnamed, null, L.L_INSERT));
-        Assert.Throws<ArgumentException>(() => sela.AddSel(unnamed, "n", L.L_CLONE));
+        Assert.ThrowsAny<ArgumentException>(() => sela.AddSel(unnamed, null, L.L_INSERT));
+        Assert.ThrowsAny<ArgumentException>(() => sela.AddSel(unnamed, "n", L.L_CLONE));
         Assert.Equal(0, sela.Count);
 
         sela.AddSel(unnamed, "n", L.L_COPY);
@@ -526,8 +526,8 @@ public class Sel1Tests
     {
         Sela sela = MakeSela();
         Assert.Equal("t1", sela.GetSel(0).Name);
-        Assert.Throws<ArgumentException>(() => sela.GetSel(-1));
-        Assert.Throws<ArgumentException>(() => sela.GetSel(2));
+        Assert.ThrowsAny<ArgumentException>(() => sela.GetSel(-1));
+        Assert.ThrowsAny<ArgumentException>(() => sela.GetSel(2));
     }
 
     [Fact]
@@ -551,7 +551,7 @@ public class Sel1Tests
         Assert.Equal("b", sela.GetBrickName(3, 1));
         Assert.Equal("v3", sela.GetBrickName(1, 3));
         Assert.Equal("t1", sela.GetBrickName(3, 3));
-        Assert.Throws<ArgumentException>(() => sela.GetBrickName(5, 5));
+        Assert.ThrowsAny<ArgumentException>(() => sela.GetBrickName(5, 5));
     }
 
     [Fact]
@@ -562,8 +562,8 @@ public class Sel1Tests
         sela.AddSel(Sel.CreateComb(2, 3, Sel.L_VERT), "sel_comb_6v", L.L_INSERT);
         Assert.Equal("sel_comb_6h", sela.GetCombName(6, Sel.L_HORIZ));
         Assert.Equal("sel_comb_6v", sela.GetCombName(6, Sel.L_VERT));
-        Assert.Throws<ArgumentException>(() => sela.GetCombName(8, Sel.L_HORIZ));
-        Assert.Throws<ArgumentException>(() => sela.GetCombName(6, 0));
+        Assert.ThrowsAny<ArgumentException>(() => sela.GetCombName(8, Sel.L_HORIZ));
+        Assert.ThrowsAny<ArgumentException>(() => sela.GetCombName(6, 0));
     }
 
     [Fact]
@@ -574,7 +574,7 @@ public class Sel1Tests
         Assert.Equal(2, sa.Count);
         Assert.Equal("t1", sa.GetString(0, L.L_NOCOPY));
         Assert.Equal("b", sa.GetString(1, L.L_NOCOPY));
-        Assert.Throws<ArgumentException>(() => Sela.Create(0).GetSelnames());
+        Assert.ThrowsAny<ArgumentException>(() => Sela.Create(0).GetSelnames());
     }
 
     [Fact]
@@ -613,10 +613,10 @@ public class Sel1Tests
     [Fact]
     public void Sela_ReadStream_Errors()
     {
-        Assert.Throws<ArgumentException>(() => Sela.ReadStream(new MemoryStream(Encoding.ASCII.GetBytes("junk"))));
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() => Sela.ReadStream(new MemoryStream(Encoding.ASCII.GetBytes("junk"))));
+        Assert.ThrowsAny<ArgumentException>(() =>
             Sela.ReadStream(new MemoryStream(Encoding.ASCII.GetBytes("\nSela Version 9\nNumber of Sels = 0\n\n"))));
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             Sela.ReadStream(new MemoryStream(Encoding.ASCII.GetBytes("\nSela Version 1\nNumber of Sels = 1\n\n"))));
     }
 
@@ -683,9 +683,9 @@ public class Sel1Tests
         string path = Path.GetTempFileName();
         try {
             File.WriteAllText(path, "sel_bad\nxxx\n");
-            Assert.Throws<ArgumentException>(() => Sela.CreateFromFile(path));
+            Assert.ThrowsAny<ArgumentException>(() => Sela.CreateFromFile(path));
             File.WriteAllText(path, "sel_bad\n\"xq\"\n");
-            Assert.Throws<ArgumentException>(() => Sela.CreateFromFile(path));
+            Assert.ThrowsAny<ArgumentException>(() => Sela.CreateFromFile(path));
         } finally {
             File.Delete(path);
         }

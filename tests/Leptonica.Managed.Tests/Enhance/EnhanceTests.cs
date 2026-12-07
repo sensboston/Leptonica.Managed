@@ -90,8 +90,8 @@ public class EnhanceTests
     [Fact]
     public void GammaTRC_InvalidArguments()
     {
-        Assert.Throws<ArgumentException>(() => Numa.GammaTRC(1.0f, 100, 100));
-        Assert.Throws<ArgumentException>(() => Numa.GammaTRC(1.0f, 200, 100));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.GammaTRC(1.0f, 100, 100));
+        Assert.ThrowsAny<ArgumentException>(() => Numa.GammaTRC(1.0f, 200, 100));
         /* gamma <= 0 is replaced by 1.0 */
         int[] tab = Table(Numa.GammaTRC(-1.0f, 0, 255));
         for (int i = 0; i < 256; i++)
@@ -246,9 +246,9 @@ public class EnhanceTests
     {
         Pix pix1 = Pix.Create(4, 4, 1);
         Pix pix8 = Pix.Create(4, 4, 8);
-        Assert.Throws<ArgumentException>(() => pix1.TRCMap(null, Numa.GammaTRC(1.0f, 0, 255)));
-        Assert.Throws<ArgumentException>(() => pix8.TRCMap(null, Numa.MakeSequence(0, 1, 100)));
-        Assert.Throws<ArgumentException>(() => pix8.TRCMap(pix8, Numa.GammaTRC(1.0f, 0, 255)));
+        Assert.ThrowsAny<ArgumentException>(() => pix1.TRCMap(null, Numa.GammaTRC(1.0f, 0, 255)));
+        Assert.ThrowsAny<ArgumentException>(() => pix8.TRCMap(null, Numa.MakeSequence(0, 1, 100)));
+        Assert.ThrowsAny<ArgumentException>(() => pix8.TRCMap(pix8, Numa.GammaTRC(1.0f, 0, 255)));
     }
 
     /*------------------------------ Pix wrappers ---------------------------*/
@@ -299,9 +299,9 @@ public class EnhanceTests
     {
         Pix pix8 = Pix.Create(4, 4, 8);
         Pix pix16 = Pix.Create(4, 4, 16);
-        Assert.Throws<ArgumentException>(() => Pix.GammaTRC(null, pix16, 0.5f, 0, 255));
-        Assert.Throws<ArgumentException>(() => Pix.GammaTRC(null, pix8, 0.5f, 100, 100));
-        Assert.Throws<ArgumentException>(() => Pix.GammaTRC(Pix.Create(4, 4, 8), pix8, 0.5f, 0, 255));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.GammaTRC(null, pix16, 0.5f, 0, 255));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.GammaTRC(null, pix8, 0.5f, 100, 100));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.GammaTRC(Pix.Create(4, 4, 8), pix8, 0.5f, 0, 255));
     }
 
     [Fact]
@@ -379,8 +379,8 @@ public class EnhanceTests
                                 ((uint)tabs[2][(s >> 8) & 0xff] << 8);
                 Assert.Equal(expected, Naive.GetPixel(rgbd, j, i));
             }
-        Assert.Throws<ArgumentException>(() => Pix.EqualizeTRC(null, pix, 1.5f, 1));
-        Assert.Throws<ArgumentException>(() => Pix.EqualizeTRC(null, pix, 0.5f, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.EqualizeTRC(null, pix, 1.5f, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.EqualizeTRC(null, pix, 0.5f, 0));
     }
 
     /*----------------------------- unsharp masking -------------------------*/
@@ -466,8 +466,8 @@ public class EnhanceTests
         AssertSame(pix, pix.UnsharpMasking(2, 0.5f));
         Assert.Same(pix, pix.UnsharpMasking(0, 0.5f));
         Assert.Same(pix, pix.UnsharpMasking(1, 0.0f));
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 1).UnsharpMasking(1, 0.5f));
-        Assert.Throws<ArgumentException>(() => pix.UnsharpMaskingFast(3, 0.5f, L.L_BOTH_DIRECTIONS));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 1).UnsharpMasking(1, 0.5f));
+        Assert.ThrowsAny<ArgumentException>(() => pix.UnsharpMaskingFast(3, 0.5f, L.L_BOTH_DIRECTIONS));
     }
 
     [Fact]
@@ -502,7 +502,7 @@ public class EnhanceTests
                 Assert.Equal(((uint)nr << 24) | ((uint)ng << 16) | ((uint)nb << 8), Naive.GetPixel(pixd, j, i));
             }
         AssertSame(pix, Pix.ColorShiftRGB(pix, 0.0f, 0.0f, 0.0f));
-        Assert.Throws<ArgumentException>(() => Pix.ColorShiftRGB(pix, 1.5f, 0.0f, 0.0f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.ColorShiftRGB(pix, 1.5f, 0.0f, 0.0f));
     }
 
     [Fact]
@@ -527,7 +527,7 @@ public class EnhanceTests
         Pix pixcd = pixc.MultConstantColor(2.0f, 1.0f, 0.5f);
         pixcd.Colormap!.GetColor(0, out int rv, out int gv, out int bv);
         Assert.Equal((255, 100, 25), (rv, gv, bv));
-        Assert.Throws<ArgumentException>(() => Pix.Create(3, 3, 8).MultConstantColor(1f, 1f, 1f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(3, 3, 8).MultConstantColor(1f, 1f, 1f));
     }
 
     [Fact]
@@ -554,7 +554,7 @@ public class EnhanceTests
                 uint expected = ((uint)b << 24) | ((uint)Math.Min(255, 2 * g) << 16) | ((uint)r << 8);
                 Assert.Equal(expected, Naive.GetPixel(pixd, j, i));
             }
-        Assert.Throws<ArgumentException>(() => pix.MultMatrixColor(L_Kernel.Create(3, 2)));
+        Assert.ThrowsAny<ArgumentException>(() => pix.MultMatrixColor(L_Kernel.Create(3, 2)));
     }
 
     [Fact]
@@ -572,7 +572,7 @@ public class EnhanceTests
                      ((uint)(int)(ratio * 120) << 8), Naive.GetPixel(pixd, 1, 0));
         Assert.Equal(Naive.GetPixel(pix, 2, 0), Naive.GetPixel(pixd, 2, 0));
         Assert.Equal(Naive.GetPixel(pix, 3, 0), Naive.GetPixel(pixd, 3, 0));
-        Assert.Throws<ArgumentException>(() => Pix.DarkenGray(null, pix, 150, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.DarkenGray(null, pix, 150, 0));
     }
 
     [Fact]
@@ -588,6 +588,6 @@ public class EnhanceTests
                 int v = (int)Naive.GetPixel(c1, j, i) - (int)Naive.GetPixel(c2, j, i);
                 Assert.Equal((uint)Math.Max(0, v), Naive.GetPixel(pixd, j, i));
             }
-        Assert.Throws<ArgumentException>(() => pix.HalfEdgeByBandpass(1, 1, 1, 1));
+        Assert.ThrowsAny<ArgumentException>(() => pix.HalfEdgeByBandpass(1, 1, 1, 1));
     }
 }

@@ -74,7 +74,7 @@ public class PixaBasicTests
         Assert.NotSame(pix, pixa.GetPix(1, L.L_CLONE));
         Assert.Same(pix, pixa.GetPix(2, L.L_CLONE));
         Assert.NotSame(pix, pixa.GetPix(0, L.L_COPY));
-        Assert.Throws<ArgumentException>(() => pixa.AddPix(pix, 7));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.AddPix(pix, 7));
         Assert.Equal(3, pixa.Count);
     }
 
@@ -99,24 +99,24 @@ public class PixaBasicTests
         pixa.ExtendArrayToSize(40);
         Assert.Equal(40, pixa.Nalloc);
         Assert.Equal(40, pixa.Boxa.Nalloc);
-        Assert.Throws<ArgumentException>(() => pixa.ExtendArrayToSize(5000001));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.ExtendArrayToSize(5000001));
     }
 
     [Fact]
     public void GetPix_Errors()
     {
         Pixa pixa = MakePixa(2, false);
-        Assert.Throws<ArgumentException>(() => pixa.GetPix(-1, L.L_CLONE));
-        Assert.Throws<ArgumentException>(() => pixa.GetPix(2, L.L_CLONE));
-        Assert.Throws<ArgumentException>(() => pixa.GetPix(0, L.L_INSERT));
-        Assert.Throws<ArgumentException>(() => pixa.GetPixDimensions(2, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.GetPix(-1, L.L_CLONE));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.GetPix(2, L.L_CLONE));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.GetPix(0, L.L_INSERT));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.GetPixDimensions(2, out _, out _, out _));
     }
 
     [Fact]
     public void GetBox_NullIsNotAnError()
     {
         Pixa pixa = MakePixa(3, false);
-        Assert.Throws<ArgumentException>(() => pixa.GetBox(0, L.L_CLONE));  // index beyond the boxa count
+        Assert.ThrowsAny<ArgumentException>(() => pixa.GetBox(0, L.L_CLONE));  // index beyond the boxa count
         pixa.Boxa.InitFull(null);
         Assert.Equal(20, pixa.Boxa.Count);
         Assert.NotNull(pixa.GetBox(0, L.L_CLONE));
@@ -125,17 +125,17 @@ public class PixaBasicTests
         Box box = pixa2.GetBox(1, L.L_CLONE)!;
         Assert.Same(box, pixa2.GetBox(1, L.L_CLONE));
         Assert.NotSame(box, pixa2.GetBox(1, L.L_COPY));
-        Assert.Throws<ArgumentException>(() => pixa2.GetBox(1, L.L_INSERT));
+        Assert.ThrowsAny<ArgumentException>(() => pixa2.GetBox(1, L.L_INSERT));
         pixa2.GetBoxGeometry(1, out int x, out int y, out int w, out int h);
         Assert.Equal((1, 2, 11, 21), (x, y, w, h));
-        Assert.Throws<ArgumentException>(() => pixa2.GetBoxGeometry(2, out _, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pixa2.GetBoxGeometry(2, out _, out _, out _, out _));
     }
 
     [Fact]
     public void GetBoxGeometry_MissingBox_Throws()
     {
         Pixa pixa = MakePixa(2, false);
-        Assert.Throws<ArgumentException>(() => pixa.GetBoxGeometry(0, out _, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.GetBoxGeometry(0, out _, out _, out _, out _));
     }
 
     [Fact]
@@ -146,7 +146,7 @@ public class PixaBasicTests
         Boxa copy = pixa.GetBoxa(L.L_COPY);
         Assert.NotSame(pixa.Boxa, copy);
         Assert.Equal(2, copy.Count);
-        Assert.Throws<ArgumentException>(() => pixa.GetBoxa(L.L_INSERT));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.GetBoxa(L.L_INSERT));
 
         Boxa boxa = Boxa.Create(0);
         boxa.AddBox(Box.Create(5, 5, 5, 5), L.L_INSERT);
@@ -155,7 +155,7 @@ public class PixaBasicTests
         pixa.SetBoxa(boxa, L.L_COPY);
         Assert.NotSame(boxa, pixa.Boxa);
         Assert.Equal(1, pixa.BoxaCount);
-        Assert.Throws<ArgumentException>(() => pixa.SetBoxa(boxa, 9));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.SetBoxa(boxa, 9));
     }
 
     [Fact]
@@ -187,7 +187,7 @@ public class PixaBasicTests
         Assert.Same(pixa.GetPix(2, L.L_CLONE), cc.GetPix(2, L.L_CLONE));
         Assert.Same(pixa.GetBox(2, L.L_CLONE), cc.GetBox(2, L.L_CLONE));
 
-        Assert.Throws<ArgumentException>(() => pixa.Copy(L.L_INSERT));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.Copy(L.L_INSERT));
     }
 
     [Fact]
@@ -216,7 +216,7 @@ public class PixaBasicTests
             Assert.Equal((10, 10, 8), (w, h, d));
             Assert.Equal((uint)(i + 1), pix.GetPixel(3, 4));
         }
-        Assert.Throws<ArgumentException>(() => Pixa.CreateFromPix(pixs, 0, 10, 10));
+        Assert.ThrowsAny<ArgumentException>(() => Pixa.CreateFromPix(pixs, 0, 10, 10));
     }
 
     [Fact]
@@ -260,7 +260,7 @@ public class PixaBasicTests
 
         pixa = Pixa.CreateFromBoxa(pixs, boxa, 1, 2, out _);
         Assert.Equal(2, pixa.Count);
-        Assert.Throws<ArgumentException>(() => Pixa.CreateFromBoxa(pixs, boxa, 0, -1, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Pixa.CreateFromBoxa(pixs, boxa, 0, -1, out _));
     }
 
     [Fact]
@@ -291,7 +291,7 @@ public class PixaBasicTests
         Assert.Equal(5u, pix.GetPixel(3, 3));
         Assert.Equal(5u, pix.GetPixel(12, 12));
         Assert.NotEqual(5u, pix.GetPixel(0, 0));
-        Assert.Throws<ArgumentException>(() => Pixa.SplitPix(pixs, 0, 2, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pixa.SplitPix(pixs, 0, 2, 0, 0));
     }
 
     /*----------------------------- verifications ----------------------------*/
@@ -300,8 +300,8 @@ public class PixaBasicTests
     public void VerifyDepthAndDimensions()
     {
         Pixa pixa = Pixa.Create(0);
-        Assert.Throws<ArgumentException>(() => pixa.VerifyDepth(out _, out _));
-        Assert.Throws<ArgumentException>(() => pixa.VerifyDimensions(out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.VerifyDepth(out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.VerifyDimensions(out _, out _, out _));
 
         pixa.AddPix(Pix.Create(10, 12, 8), L.L_INSERT);
         pixa.AddPix(Pix.Create(10, 12, 8), L.L_INSERT);
@@ -368,7 +368,7 @@ public class PixaBasicTests
         Assert.Equal(0, pixa.CountText());
 
         Sarray sa2 = Sarray.Create(2);
-        Assert.Throws<ArgumentException>(() => pixa.SetText(null, sa2));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.SetText(null, sa2));
     }
 
     [Fact]
@@ -397,7 +397,7 @@ public class PixaBasicTests
         Assert.Equal(new[] { 0, 10, 20 }, lines[0]);
         Assert.Equal(new[] { 0, 10 }, lines[1]);
         pixa.AddPix(Pix.Create(40, 2, 1), L.L_INSERT);
-        Assert.Throws<ArgumentException>(() => pixa.GetLinePtrs());
+        Assert.ThrowsAny<ArgumentException>(() => pixa.GetLinePtrs());
     }
 
     /*----------------------------- modifiers -------------------------------*/
@@ -415,8 +415,8 @@ public class PixaBasicTests
 
         pixa.ReplacePix(2, pix, null);
         Assert.NotSame(box, pixa.GetBox(2, L.L_CLONE));
-        Assert.Throws<ArgumentException>(() => pixa.ReplacePix(3, pix, null));
-        Assert.Throws<ArgumentException>(() => pixa.ReplacePix(-1, pix, null));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.ReplacePix(3, pix, null));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.ReplacePix(-1, pix, null));
     }
 
     [Fact]
@@ -438,8 +438,8 @@ public class PixaBasicTests
         Assert.Equal(4, pixa.BoxaCount);
         pixa.InsertPix(5, pix, null);
         Assert.Equal(6, pixa.Count);
-        Assert.Throws<ArgumentException>(() => pixa.InsertPix(7, pix, null));
-        Assert.Throws<ArgumentException>(() => pixa.InsertPix(-1, pix, null));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.InsertPix(7, pix, null));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.InsertPix(-1, pix, null));
     }
 
     [Fact]
@@ -465,8 +465,8 @@ public class PixaBasicTests
         Assert.Equal(12, w);
         pixa.GetBoxGeometry(1, out int x, out _, out _, out _);
         Assert.Equal(2, x);
-        Assert.Throws<ArgumentException>(() => pixa.RemovePix(3));
-        Assert.Throws<ArgumentException>(() => pixa.RemovePix(-1));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.RemovePix(3));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.RemovePix(-1));
     }
 
     [Fact]
@@ -489,7 +489,7 @@ public class PixaBasicTests
         Assert.Same(box1, pbox);
         Assert.Equal(2, pixa.Count);
         Assert.Equal(2, pixa.BoxaCount);
-        Assert.Throws<ArgumentException>(() => pixa.RemovePixAndSave(2, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.RemovePixAndSave(2, out _, out _));
     }
 
     [Fact]
@@ -508,7 +508,7 @@ public class PixaBasicTests
         Assert.Equal(13, w);
         pixa.GetPixDimensions(2, out w, out _, out _);
         Assert.Equal(15, w);
-        Assert.Throws<ArgumentException>(() => pixa.RemoveSelected(Numa.Create(1)));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.RemoveSelected(Numa.Create(1)));
     }
 
     [Fact]
@@ -554,7 +554,7 @@ public class PixaBasicTests
         pixad.Join(null, 0, -1);
         pixad.Join(Pixa.Create(0), 0, -1);
         Assert.Equal(10, pixad.Count);
-        Assert.Throws<ArgumentException>(() => pixad.Join(pixas, 4, 2));
+        Assert.ThrowsAny<ArgumentException>(() => pixad.Join(pixas, 4, 2));
     }
 
     [Fact]
@@ -583,8 +583,8 @@ public class PixaBasicTests
         Pixa copied = pixa1.Interleave(pixa2, L.L_COPY);
         Assert.NotSame(pixa1.GetPix(0, L.L_CLONE), copied.GetPix(0, L.L_CLONE));
 
-        Assert.Throws<ArgumentException>(() => pixa1.Interleave(pixa2, L.L_INSERT));
-        Assert.Throws<ArgumentException>(() => pixa1.Interleave(Pixa.Create(0), L.L_CLONE));
+        Assert.ThrowsAny<ArgumentException>(() => pixa1.Interleave(pixa2, L.L_INSERT));
+        Assert.ThrowsAny<ArgumentException>(() => pixa1.Interleave(Pixa.Create(0), L.L_CLONE));
     }
 
     /*------------------------------ serialization ---------------------------*/
@@ -698,10 +698,10 @@ public class PixaBasicTests
     [Fact]
     public void Read_Errors()
     {
-        Assert.Throws<ArgumentException>(() => Pixa.ReadMem(Encoding.ASCII.GetBytes("not a pixa")));
-        Assert.Throws<ArgumentException>(() => Pixa.ReadMem(Encoding.ASCII.GetBytes("\nPixa Version 3\nNumber of pix = 0\n")));
-        Assert.Throws<ArgumentException>(() => Pixa.ReadMem(Encoding.ASCII.GetBytes("\nPixa Version 2\nNumber of pix = -1\n")));
-        Assert.Throws<ArgumentException>(() => Pixa.ReadMem(Encoding.ASCII.GetBytes("\nPixa Version 2\nNumber of pix = 5000001\n")));
+        Assert.ThrowsAny<ArgumentException>(() => Pixa.ReadMem(Encoding.ASCII.GetBytes("not a pixa")));
+        Assert.ThrowsAny<ArgumentException>(() => Pixa.ReadMem(Encoding.ASCII.GetBytes("\nPixa Version 3\nNumber of pix = 0\n")));
+        Assert.ThrowsAny<ArgumentException>(() => Pixa.ReadMem(Encoding.ASCII.GetBytes("\nPixa Version 2\nNumber of pix = -1\n")));
+        Assert.ThrowsAny<ArgumentException>(() => Pixa.ReadMem(Encoding.ASCII.GetBytes("\nPixa Version 2\nNumber of pix = 5000001\n")));
         byte[] data = MakeSerializablePixa().WriteMem();
         Assert.ThrowsAny<Exception>(() => Pixa.ReadMem(data.AsSpan(0, data.Length - 40)));
     }
@@ -754,9 +754,9 @@ public class PixaBasicTests
         Pixa pixa = paa.GetPixa(1, L.L_CLONE);
         Assert.Same(pixa, paa.GetPixa(1, L.L_CLONE));
         Assert.NotSame(pixa, paa.GetPixa(1, L.L_COPY));
-        Assert.Throws<ArgumentException>(() => paa.GetPixa(45, L.L_CLONE));
-        Assert.Throws<ArgumentException>(() => paa.GetPixa(0, L.L_INSERT));
-        Assert.Throws<ArgumentException>(() => paa.AddPixa(pixa, 9));
+        Assert.ThrowsAny<ArgumentException>(() => paa.GetPixa(45, L.L_CLONE));
+        Assert.ThrowsAny<ArgumentException>(() => paa.GetPixa(0, L.L_INSERT));
+        Assert.ThrowsAny<ArgumentException>(() => paa.AddPixa(pixa, 9));
     }
 
     [Fact]
@@ -784,15 +784,15 @@ public class PixaBasicTests
         Assert.Equal(2, paa.GetPixa(0, L.L_CLONE).Count);
         Assert.Equal(1, paa.GetPixa(0, L.L_CLONE).BoxaCount);
         Assert.Same(pix, paa.GetPix(0, 0, L.L_CLONE));
-        Assert.Throws<ArgumentException>(() => paa.GetPix(0, 2, L.L_CLONE));
-        Assert.Throws<ArgumentException>(() => paa.GetPix(1, 0, L.L_CLONE));
-        Assert.Throws<ArgumentException>(() => paa.AddPix(3, pix, null, L.L_CLONE));
+        Assert.ThrowsAny<ArgumentException>(() => paa.GetPix(0, 2, L.L_CLONE));
+        Assert.ThrowsAny<ArgumentException>(() => paa.GetPix(1, 0, L.L_CLONE));
+        Assert.ThrowsAny<ArgumentException>(() => paa.AddPix(3, pix, null, L.L_CLONE));
 
         paa.AddBox(Box.Create(0, 0, 9, 9), L.L_INSERT);
         Assert.Equal(1, paa.GetBoxa(L.L_CLONE).Count);
         Assert.NotSame(paa.Boxa, paa.GetBoxa(L.L_COPY));
-        Assert.Throws<ArgumentException>(() => paa.GetBoxa(L.L_INSERT));
-        Assert.Throws<ArgumentException>(() => paa.AddBox(Box.Create(0, 0, 1, 1), 5));
+        Assert.ThrowsAny<ArgumentException>(() => paa.GetBoxa(L.L_INSERT));
+        Assert.ThrowsAny<ArgumentException>(() => paa.AddBox(Box.Create(0, 0, 1, 1), 5));
     }
 
     [Fact]
@@ -825,18 +825,18 @@ public class PixaBasicTests
     public void Pixaa_CreateFromPixa_Errors()
     {
         Pixa pixa = MakePixa(3, false);
-        Assert.Throws<ArgumentException>(() => Pixaa.CreateFromPixa(Pixa.Create(0), 2, L.L_CHOOSE_CONSECUTIVE, L.L_CLONE));
-        Assert.Throws<ArgumentException>(() => Pixaa.CreateFromPixa(pixa, 0, L.L_CHOOSE_CONSECUTIVE, L.L_CLONE));
-        Assert.Throws<ArgumentException>(() => Pixaa.CreateFromPixa(pixa, 2, 0, L.L_CLONE));
-        Assert.Throws<ArgumentException>(() => Pixaa.CreateFromPixa(pixa, 2, L.L_CHOOSE_SKIP_BY, L.L_INSERT));
+        Assert.ThrowsAny<ArgumentException>(() => Pixaa.CreateFromPixa(Pixa.Create(0), 2, L.L_CHOOSE_CONSECUTIVE, L.L_CLONE));
+        Assert.ThrowsAny<ArgumentException>(() => Pixaa.CreateFromPixa(pixa, 0, L.L_CHOOSE_CONSECUTIVE, L.L_CLONE));
+        Assert.ThrowsAny<ArgumentException>(() => Pixaa.CreateFromPixa(pixa, 2, 0, L.L_CLONE));
+        Assert.ThrowsAny<ArgumentException>(() => Pixaa.CreateFromPixa(pixa, 2, L.L_CHOOSE_SKIP_BY, L.L_INSERT));
     }
 
     [Fact]
     public void Pixaa_Verify()
     {
         Pixaa paa = Pixaa.Create(0);
-        Assert.Throws<ArgumentException>(() => paa.VerifyDepth(out _, out _));
-        Assert.Throws<ArgumentException>(() => paa.VerifyDimensions(out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => paa.VerifyDepth(out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => paa.VerifyDimensions(out _, out _, out _));
 
         Pixa pixa1 = Pixa.Create(0);
         pixa1.AddPix(Pix.Create(10, 10, 8), L.L_INSERT);
@@ -897,8 +897,8 @@ public class PixaBasicTests
         Pixa pixa = MakePixa(3, false);
         paa.ReplacePixa(2, pixa);
         Assert.Same(pixa, paa.GetPixa(2, L.L_CLONE));
-        Assert.Throws<ArgumentException>(() => paa.ReplacePixa(4, pixa));
-        Assert.Throws<ArgumentException>(() => paa.ReplacePixa(-1, pixa));
+        Assert.ThrowsAny<ArgumentException>(() => paa.ReplacePixa(4, pixa));
+        Assert.ThrowsAny<ArgumentException>(() => paa.ReplacePixa(-1, pixa));
 
         // Truncate removes the trailing empty pixa only.
         paa.ReplacePixa(3, Pixa.Create(0));
@@ -929,7 +929,7 @@ public class PixaBasicTests
         Assert.Equal(7, paad.Count);
         paad.Join(null, 0, -1);
         Assert.Equal(7, paad.Count);
-        Assert.Throws<ArgumentException>(() => paad.Join(paas, 3, 1));
+        Assert.ThrowsAny<ArgumentException>(() => paad.Join(paas, 3, 1));
     }
 
     [Fact]
@@ -984,8 +984,8 @@ public class PixaBasicTests
     [Fact]
     public void Pixaa_Read_Errors()
     {
-        Assert.Throws<ArgumentException>(() => Pixaa.ReadMem(Encoding.ASCII.GetBytes("junk")));
-        Assert.Throws<ArgumentException>(() => Pixaa.ReadMem(Encoding.ASCII.GetBytes("\nPixaa Version 7\nNumber of pixa = 0\n")));
-        Assert.Throws<ArgumentException>(() => Pixaa.ReadMem(Encoding.ASCII.GetBytes("\nPixaa Version 2\nNumber of pixa = -3\n")));
+        Assert.ThrowsAny<ArgumentException>(() => Pixaa.ReadMem(Encoding.ASCII.GetBytes("junk")));
+        Assert.ThrowsAny<ArgumentException>(() => Pixaa.ReadMem(Encoding.ASCII.GetBytes("\nPixaa Version 7\nNumber of pixa = 0\n")));
+        Assert.ThrowsAny<ArgumentException>(() => Pixaa.ReadMem(Encoding.ASCII.GetBytes("\nPixaa Version 2\nNumber of pixa = -3\n")));
     }
 }

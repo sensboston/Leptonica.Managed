@@ -131,12 +131,12 @@ public class GrayMorphTests
     {
         Pix pix8 = RandomGray(new Random(1), 10, 10);
         Pix pix1 = Pix.Create(10, 10, 1);
-        Assert.Throws<ArgumentException>(() => pix1.ErodeGray(3, 3));
-        Assert.Throws<ArgumentException>(() => pix8.DilateGray(0, 3));
-        Assert.Throws<ArgumentException>(() => pix8.OpenGray(3, -1));
-        Assert.Throws<ArgumentException>(() => pix1.CloseGray(3, 3));
-        Assert.Throws<ArgumentException>(() => pix8.ErodeGray3(2, 3));
-        Assert.Throws<ArgumentException>(() => pix1.DilateGray3(3, 3));
+        Assert.ThrowsAny<ArgumentException>(() => pix1.ErodeGray(3, 3));
+        Assert.ThrowsAny<ArgumentException>(() => pix8.DilateGray(0, 3));
+        Assert.ThrowsAny<ArgumentException>(() => pix8.OpenGray(3, -1));
+        Assert.ThrowsAny<ArgumentException>(() => pix1.CloseGray(3, 3));
+        Assert.ThrowsAny<ArgumentException>(() => pix8.ErodeGray3(2, 3));
+        Assert.ThrowsAny<ArgumentException>(() => pix1.DilateGray3(3, 3));
     }
 
     public static TheoryData<int, int> Dims3()
@@ -184,7 +184,7 @@ public class GrayMorphTests
     {
         Pix pix = RandomGray(new Random(3), 12, 12);
         pix.SetColormap(PixColormap.CreateLinear(8, 256));
-        Assert.Throws<ArgumentException>(() => pix.ErodeGray3(3, 3));
-        Assert.Throws<ArgumentException>(() => pix.CloseGray3(3, 3));
+        Assert.ThrowsAny<ArgumentException>(() => pix.ErodeGray3(3, 3));
+        Assert.ThrowsAny<ArgumentException>(() => pix.CloseGray3(3, 3));
     }
 }

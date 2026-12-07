@@ -43,7 +43,7 @@ public class TextOpsTests
     [Fact]
     public void LineStringsEmptyTextThrows()
     {
-        Assert.Throws<System.ArgumentException>(() => bmf.GetLineStrings("", 100, 0, out _));
+        Assert.ThrowsAny<System.ArgumentException>(() => bmf.GetLineStrings("", 100, 0, out _));
     }
 
     [Fact]
@@ -79,7 +79,7 @@ public class TextOpsTests
         /* no font: a copy */
         Pix copy = pix.AddTextlines(null, "one", 0xff000000, L.L_ADD_BELOW);
         Assert.True(Pix.Equal(pix, copy));
-        Assert.Throws<System.ArgumentException>(() => pix.AddTextlines(bmf, "x", 0, L.L_ADD_AT_TOP));
+        Assert.ThrowsAny<System.ArgumentException>(() => pix.AddTextlines(bmf, "x", 0, L.L_ADD_AT_TOP));
     }
 
     [Fact]

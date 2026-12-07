@@ -58,8 +58,8 @@ public class Utils2Tests
         Assert.Equal("cde", Utils.StringCopySegment("abcdefg", 2, 3));
         Assert.Equal("cdefg", Utils.StringCopySegment("abcdefg", 2, 0));
         Assert.Equal("fg", Utils.StringCopySegment("abcdefg", 5, 10));
-        Assert.Throws<ArgumentException>(() => Utils.StringCopySegment("abc", 3, 1));
-        Assert.Throws<ArgumentException>(() => Utils.StringCopySegment("abc", -1, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Utils.StringCopySegment("abc", 3, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Utils.StringCopySegment("abc", -1, 1));
     }
 
     [Fact]
@@ -120,7 +120,7 @@ public class Utils2Tests
         Assert.Equal(4, loc);
         Assert.False(Utils.StringFindSubstr("hello", "z", out loc));
         Assert.Equal(-1, loc);
-        Assert.Throws<ArgumentException>(() => Utils.StringFindSubstr("hello", "", out _));
+        Assert.ThrowsAny<ArgumentException>(() => Utils.StringFindSubstr("hello", "", out _));
 
         L_Dna da = Utils.StringFindEachSubstr("baaabbbaa", "aa")!;
         Assert.Equal(2, da.Count);
@@ -210,8 +210,8 @@ public class Utils2Tests
     [Fact]
     public void PathJoin_RejectsLeadingDotDot()
     {
-        Assert.Throws<ArgumentException>(() => Utils.PathJoin("..", "/etc/foo"));
-        Assert.Throws<ArgumentException>(() => Utils.PathJoin("/tmp", ".."));
+        Assert.ThrowsAny<ArgumentException>(() => Utils.PathJoin("..", "/etc/foo"));
+        Assert.ThrowsAny<ArgumentException>(() => Utils.PathJoin("/tmp", ".."));
     }
 
     [Fact]
@@ -229,7 +229,7 @@ public class Utils2Tests
         Assert.Equal("/tmp/", Utils.ModifyTrailingSlash("/tmp/", L.L_ADD_TRAIL_SLASH));
         Assert.Equal("/tmp", Utils.ModifyTrailingSlash("/tmp/", L.L_REMOVE_TRAIL_SLASH));
         Assert.Equal("/tmp", Utils.ModifyTrailingSlash("/tmp", L.L_REMOVE_TRAIL_SLASH));
-        Assert.Throws<ArgumentException>(() => Utils.ModifyTrailingSlash("/tmp", 7));
+        Assert.ThrowsAny<ArgumentException>(() => Utils.ModifyTrailingSlash("/tmp", 7));
     }
 
     [Fact]
@@ -238,8 +238,8 @@ public class Utils2Tests
         string tmp = Utils.MakeTempDirname(null);
         Assert.Equal(Utils.GenPathname("/tmp", null), tmp);
         Assert.Equal(Utils.GenPathname("/tmp/lept/golden", null), Utils.MakeTempDirname("lept/golden"));
-        Assert.Throws<ArgumentException>(() => Utils.MakeTempDirname("/abs"));
-        Assert.Throws<ArgumentException>(() => Utils.MakeTempDirname(".hidden"));
+        Assert.ThrowsAny<ArgumentException>(() => Utils.MakeTempDirname("/abs"));
+        Assert.ThrowsAny<ArgumentException>(() => Utils.MakeTempDirname(".hidden"));
     }
 
     [Theory]
@@ -275,7 +275,7 @@ public class Utils2Tests
             Assert.Equal(new byte[] { 5, 6, 7 }, Utils.BinaryReadSelect(path, 5, 0));
             Assert.Equal(new byte[] { 6, 7 }, Utils.BinaryReadSelect(path, 6, 10));
             Assert.Equal(8, Utils.BinaryReadSelect(path, 0, 0).Length);
-            Assert.Throws<ArgumentException>(() => Utils.BinaryReadSelect(path, 9, 1));
+            Assert.ThrowsAny<ArgumentException>(() => Utils.BinaryReadSelect(path, 9, 1));
             string empty = Path.Combine(dir, "e.bin");
             File.WriteAllBytes(empty, Array.Empty<byte>());
             Assert.Empty(Utils.BinaryReadSelect(empty, 0, 0));
@@ -314,7 +314,7 @@ public class Utils2Tests
             Utils.FileSplitLinesUniform(src, 2, 1, root, ".txt");
             Assert.Equal("a\nb\n", File.ReadAllText(root + "_0.txt"));
             Assert.Equal("c\nd\ne\n", File.ReadAllText(root + "_1.txt"));
-            Assert.Throws<ArgumentException>(() => Utils.FileSplitLinesUniform(src, 0, 1, root, null));
+            Assert.ThrowsAny<ArgumentException>(() => Utils.FileSplitLinesUniform(src, 0, 1, root, null));
             Assert.Throws<LeptonicaException>(() => Utils.FileSplitLinesUniform(src, 6, 1, root, null));
         } finally {
             Directory.Delete(dir, true);
@@ -364,7 +364,7 @@ public class Utils2Tests
             Assert.Equal(0, Utils.LeptRmdir(sub));
             Assert.False(Directory.Exists(tmpdir));
             Assert.Equal(0, Utils.LeptRmdir(sub));                   /* fails silently */
-            Assert.Throws<ArgumentException>(() => Utils.LeptRmdir("/abs"));
+            Assert.ThrowsAny<ArgumentException>(() => Utils.LeptRmdir("/abs"));
         } finally {
             if (Directory.Exists(tmpdir))
                 Directory.Delete(tmpdir, true);
@@ -381,7 +381,7 @@ public class Utils2Tests
             File.WriteAllText(f, "x");
             Assert.Equal(0, Utils.LeptRmfile(f));
             Assert.Equal(1, Utils.LeptRmfile(f));
-            Assert.Throws<ArgumentException>(() => Utils.LeptRmfile(""));
+            Assert.ThrowsAny<ArgumentException>(() => Utils.LeptRmfile(""));
         } finally {
             Directory.Delete(dir, true);
         }

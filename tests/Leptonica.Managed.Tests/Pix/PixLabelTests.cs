@@ -85,9 +85,9 @@ public class PixLabelTests
     public void ConnCompTransform_InvalidArguments()
     {
         Pix pix = Sample();
-        Assert.Throws<ArgumentException>(() => pix.ConnCompTransform(6, 8));
-        Assert.Throws<ArgumentException>(() => pix.ConnCompTransform(8, 4));
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 8).ConnCompTransform(8, 8));
+        Assert.ThrowsAny<ArgumentException>(() => pix.ConnCompTransform(6, 8));
+        Assert.ThrowsAny<ArgumentException>(() => pix.ConnCompTransform(8, 4));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 8).ConnCompTransform(8, 8));
     }
 
     [Fact]
@@ -105,7 +105,7 @@ public class PixLabelTests
         Assert.Equal(1u, Get(d4, 8, 0));
         Assert.Equal(1u, Get(d4, 9, 1));
         Assert.True(Binary(5, 5).ConnCompAreaTransform(8).Zero());
-        Assert.Throws<ArgumentException>(() => Sample().ConnCompAreaTransform(5));
+        Assert.ThrowsAny<ArgumentException>(() => Sample().ConnCompAreaTransform(5));
     }
 
     [Fact]
@@ -117,7 +117,7 @@ public class PixLabelTests
         Assert.Equal(1, ptaa.Count);        /* index 0 reserved for the background */
         Assert.Equal(0, ncc);
         Assert.True(pixd.Zero());
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             Binary(8, 8).ConnCompIncrInit(6, out _, out _, out _));
     }
 
@@ -165,7 +165,7 @@ public class PixLabelTests
         foreach (int x in new[] { 1, 2, 3, 4, 5 })
             Assert.Equal(1u, Get(pixd, x, 1));
         Assert.Equal(5, ptaa.GetPta(1, L.L_CLONE).Count);
-        Assert.Throws<ArgumentException>(() => ptaa.GetPta(2, L.L_CLONE));   /* deleted */
+        Assert.ThrowsAny<ArgumentException>(() => ptaa.GetPta(2, L.L_CLONE));   /* deleted */
     }
 
     [Fact]
@@ -196,12 +196,12 @@ public class PixLabelTests
     public void ConnCompIncrAdd_InvalidArguments()
     {
         Binary(6, 6).ConnCompIncrInit(8, out Pix pixd, out Ptaa ptaa, out int ncc);
-        Assert.Throws<ArgumentException>(() => pixd.ConnCompIncrAdd(ptaa, ref ncc, -1, 0, 0));
-        Assert.Throws<ArgumentException>(() => pixd.ConnCompIncrAdd(ptaa, ref ncc, 6, 0, 0));
-        Assert.Throws<ArgumentException>(() => pixd.ConnCompIncrAdd(ptaa, ref ncc, 0, 6, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pixd.ConnCompIncrAdd(ptaa, ref ncc, -1, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pixd.ConnCompIncrAdd(ptaa, ref ncc, 6, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pixd.ConnCompIncrAdd(ptaa, ref ncc, 0, 6, 0));
         Pix noconn = Pix.Create(6, 6, 32);   /* special == 0: not initialized */
-        Assert.Throws<ArgumentException>(() => noconn.ConnCompIncrAdd(ptaa, ref ncc, 1, 1, 0));
-        Assert.Throws<ArgumentException>(() => Pix.Create(6, 6, 8).ConnCompIncrAdd(ptaa, ref ncc, 1, 1, 0));
+        Assert.ThrowsAny<ArgumentException>(() => noconn.ConnCompIncrAdd(ptaa, ref ncc, 1, 1, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(6, 6, 8).ConnCompIncrAdd(ptaa, ref ncc, 1, 1, 0));
     }
 
     [Fact]
@@ -220,7 +220,7 @@ public class PixLabelTests
         /* 4-connected: only the nearest neighbors (2,1)=3, (1,2)=5, (3,2)=0, (2,3)=9 */
         Assert.Equal(new[] { 3, 5, 9 }, pix.GetSortedNeighborValues(2, 2, 4));
         Assert.Empty(Pix.Create(5, 5, 32).GetSortedNeighborValues(2, 2, 8));
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 1).GetSortedNeighborValues(2, 2, 8));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 1).GetSortedNeighborValues(2, 2, 8));
     }
 
     [Fact]
@@ -235,7 +235,7 @@ public class PixLabelTests
         Assert.Equal(center, Get(d, 4, 3));
         Assert.Equal(corner, Get(d, 0, 0));
         Assert.Equal(0u, Get(d, 2, 2));        /* background is black */
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 8).LocToColorTransform());
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 8).LocToColorTransform());
     }
 
     [Fact]

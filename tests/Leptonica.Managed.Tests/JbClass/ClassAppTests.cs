@@ -65,7 +65,7 @@ public class ClassAppTests
         Assert.InRange(cy, 75, 85);
 
         /* Rejects 1 bpp input */
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             Pix.Create(64, 64, 1).FindWordAndCharacterBoxes(null, 128, out _, out _, null));
     }
 
@@ -125,9 +125,9 @@ public class ClassAppTests
             Assert.Equal(2, wc.NPages);
             Assert.Equal(8, natl.Count);
 
-            Assert.Throws<ArgumentException>(() =>
+            Assert.ThrowsAny<ArgumentException>(() =>
                 JbClass.Correlation(inDir, 0.8f, 0.6f, 99, corrRoot, 0, 0, 0));
-            Assert.Throws<ArgumentException>(() =>
+            Assert.ThrowsAny<ArgumentException>(() =>
                 JbClass.WordsInTextlines(inDir, 3, 200, 60, 0.8f, 0.6f, out _, 0, 0));
         } finally {
             if (Directory.Exists(dir))

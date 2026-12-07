@@ -225,8 +225,8 @@ public class RotateOrthTests
     public void InvalidArguments()
     {
         Pix pixs = Pix.Create(4, 4, 8);
-        Assert.Throws<ArgumentException>(() => pixs.RotateOrth(4));
-        Assert.Throws<ArgumentException>(() => pixs.RotateOrth(-1));
-        Assert.Throws<ArgumentException>(() => pixs.Rotate90(0));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.RotateOrth(4));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.RotateOrth(-1));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.Rotate90(0));
     }
 }

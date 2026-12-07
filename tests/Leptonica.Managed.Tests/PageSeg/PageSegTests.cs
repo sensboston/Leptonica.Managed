@@ -53,8 +53,8 @@ public class PageSegTests
     public void FindLargestRectangleChecksArguments()
     {
         Pix pix = Rects(12, 10);
-        Assert.Throws<ArgumentException>(() => pix.FindLargestRectangle(2, out Box _));
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 8).FindLargestRectangle(0, out Box _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.FindLargestRectangle(2, out Box _));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 8).FindLargestRectangle(0, out Box _));
     }
 
     [Fact]
@@ -116,8 +116,8 @@ public class PageSegTests
         /* the rank value is interpolated within the histogram bin: 200.5, rounded up */
         Assert.Equal(201, pix.EstimateBackground(70, 0.0f));
         Assert.Equal(201, pix.EstimateBackground(0, 0.2f));
-        Assert.Throws<ArgumentException>(() => pix.EstimateBackground(70, 1.0f));
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 1).EstimateBackground(70, 0.0f));
+        Assert.ThrowsAny<ArgumentException>(() => pix.EstimateBackground(70, 1.0f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 1).EstimateBackground(70, 0.0f));
     }
 
     [Fact]
@@ -185,17 +185,17 @@ public class PageSegTests
         Assert.Equal((0, 0, 20, 10), (x, y, w, h));
 
         Assert.Null(Pix.Create(20, 10, 1).FindRectangleInCC(null, 0.5f, L.L_SCAN_HORIZONTAL, L.L_LARGEST_AREA, 0));
-        Assert.Throws<ArgumentException>(() => pix.FindRectangleInCC(null, 0.0f, L.L_SCAN_HORIZONTAL, L.L_LARGEST_AREA, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.FindRectangleInCC(null, 0.0f, L.L_SCAN_HORIZONTAL, L.L_LARGEST_AREA, 0));
     }
 
     [Fact]
     public void MasksNeedAtLeastMinimumSize()
     {
         Pix small = Pix.Create(50, 50, 1);
-        Assert.Throws<ArgumentException>(() => small.GetRegionsBinary(out _, out _, out _, null));
-        Assert.Throws<ArgumentException>(() => small.GenerateHalftoneMask(out bool _, null));
-        Assert.Throws<ArgumentException>(() => small.GenTextlineMask(out _, out _, null));
-        Assert.Throws<ArgumentException>(() => small.CropImage(0, 0, 0, 0, 0, 1.0f, 0, null, out _));
+        Assert.ThrowsAny<ArgumentException>(() => small.GetRegionsBinary(out _, out _, out _, null));
+        Assert.ThrowsAny<ArgumentException>(() => small.GenerateHalftoneMask(out bool _, null));
+        Assert.ThrowsAny<ArgumentException>(() => small.GenTextlineMask(out _, out _, null));
+        Assert.ThrowsAny<ArgumentException>(() => small.CropImage(0, 0, 0, 0, 0, 1.0f, 0, null, out _));
     }
 
     [Fact]
@@ -217,10 +217,10 @@ public class PageSegTests
     public void CleanImageChecksArguments()
     {
         Pix pix = Pix.Create(200, 200, 1);
-        Assert.Throws<ArgumentException>(() => pix.CleanImage(1, 4, 1, 0));
-        Assert.Throws<ArgumentException>(() => pix.CleanImage(0, 0, 1, 0));
-        Assert.Throws<ArgumentException>(() => pix.CleanImage(1, 0, 3, 0));
-        Assert.Throws<ArgumentException>(() => pix.CleanImage(1, 0, 1, 4));
+        Assert.ThrowsAny<ArgumentException>(() => pix.CleanImage(1, 4, 1, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.CleanImage(0, 0, 1, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.CleanImage(1, 0, 3, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.CleanImage(1, 0, 1, 4));
     }
 
     [Fact]
@@ -240,6 +240,6 @@ public class PageSegTests
     {
         Pix pix = Pix.Create(300, 300, 1);
         Assert.Null(pix.FindPageForeground(128, 70, 30, 0, null));
-        Assert.Throws<ArgumentException>(() => Pix.Create(50, 50, 1).FindPageForeground(128, 70, 30, 0, null));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(50, 50, 1).FindPageForeground(128, 70, 30, 0, null));
     }
 }

@@ -135,14 +135,14 @@ public class PixTilingTests
     public void InvalidArguments()
     {
         Pix pixs = MakeRgb(100, 70);
-        Assert.Throws<ArgumentException>(() => Leptonica.PixTiling.Create(pixs, 0, 1, 0, 0, 0, 0));
-        Assert.Throws<ArgumentException>(() => Leptonica.PixTiling.Create(pixs, 1, 0, 0, 0, 0, 0));
-        Assert.Throws<ArgumentException>(() => Leptonica.PixTiling.Create(pixs, 4, 2, 0, 0, 26, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Leptonica.PixTiling.Create(pixs, 0, 1, 0, 0, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Leptonica.PixTiling.Create(pixs, 1, 0, 0, 0, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Leptonica.PixTiling.Create(pixs, 4, 2, 0, 0, 26, 0));
         var pt = Leptonica.PixTiling.Create(pixs, 4, 2, 0, 0, 0, 0);
-        Assert.Throws<ArgumentException>(() => pt.GetTile(2, 0));
-        Assert.Throws<ArgumentException>(() => pt.GetTile(0, 4));
-        Assert.Throws<ArgumentException>(() => pt.GetTile(-1, 0));
-        Assert.Throws<ArgumentException>(() => pt.PaintTile(pixs, 0, 4, pixs));
-        Assert.Throws<ArgumentException>(() => pt.PaintTile(pixs, 2, 0, pixs));
+        Assert.ThrowsAny<ArgumentException>(() => pt.GetTile(2, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pt.GetTile(0, 4));
+        Assert.ThrowsAny<ArgumentException>(() => pt.GetTile(-1, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pt.PaintTile(pixs, 0, 4, pixs));
+        Assert.ThrowsAny<ArgumentException>(() => pt.PaintTile(pixs, 2, 0, pixs));
     }
 }

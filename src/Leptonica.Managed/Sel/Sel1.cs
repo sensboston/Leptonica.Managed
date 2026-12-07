@@ -196,7 +196,7 @@ public sealed partial class Sel
         try {
             data = Create2dIntArray(height, width);
         } catch (ArgumentException e) {
-            throw new ArgumentException("Error in selCreate: data not allocated", e);
+            throw new LeptonicaArgumentException("Error in selCreate: data not allocated", e);
         }
 
         Sel sel = new Sel(height, width, data);
@@ -214,7 +214,7 @@ public sealed partial class Sel
         try {
             cdata = Create2dIntArray(sy, sx);
         } catch (ArgumentException e) {
-            throw new ArgumentException("Error in selCopy: sel data not made", e);
+            throw new LeptonicaArgumentException("Error in selCopy: sel data not made", e);
         }
         Sel csel = new Sel(sy, sx, cdata);
         csel.Cy = cy;
@@ -251,7 +251,7 @@ public sealed partial class Sel
         try {
             sel = Create(h, w, null);
         } catch (ArgumentException e) {
-            throw new ArgumentException("Error in selCreateBrick: sel not made", e);
+            throw new LeptonicaArgumentException("Error in selCreateBrick: sel not made", e);
         }
         sel.SetOrigin(cy, cx);
         for (int i = 0; i < h; i++)
@@ -285,14 +285,14 @@ public sealed partial class Sel
             try {
                 sel = Create(1, size, null);
             } catch (ArgumentException e) {
-                throw new ArgumentException("Error in selCreateComb: horiz sel not made", e);
+                throw new LeptonicaArgumentException("Error in selCreateComb: horiz sel not made", e);
             }
             sel.SetOrigin(0, size / 2);
         } else {
             try {
                 sel = Create(size, 1, null);
             } catch (ArgumentException e) {
-                throw new ArgumentException("Error in selCreateComb: vert sel not made", e);
+                throw new LeptonicaArgumentException("Error in selCreateComb: vert sel not made", e);
             }
             sel.SetOrigin(size / 2, 0);
         }
@@ -555,7 +555,7 @@ public sealed partial class Sel
             try {
                 return ReadStream(fp);
             } catch (ArgumentException e) {
-                throw new ArgumentException($"Error in selRead: sela not returned: {fname}", e);
+                throw new LeptonicaArgumentException($"Error in selRead: sela not returned: {fname}", e);
             }
         }
     }
@@ -606,7 +606,7 @@ public sealed partial class Sel
         try {
             sel = Create(sy, sx, selname);
         } catch (ArgumentException e) {
-            throw new ArgumentException("Error in selReadStream: sel not made", e);
+            throw new LeptonicaArgumentException("Error in selReadStream: sel not made", e);
         }
         sel.SetOrigin(cy, cx);
 
@@ -840,7 +840,7 @@ public sealed partial class Sel
         try {
             sel = Create(h, w, name);
         } catch (ArgumentException e) {
-            throw new ArgumentException("Error in selCreateFromSArray: sel not made", e);
+            throw new LeptonicaArgumentException("Error in selCreateFromSArray: sel not made", e);
         }
         for (int i = first + 1; i <= last; i++) {
             line = sa.GetString(i, L.L_NOCOPY);
@@ -986,7 +986,7 @@ public sealed partial class Sel
         try {
             pix = Pix.Read(pathname);
         } catch (ArgumentException e) {
-            throw new ArgumentException("Error in selReadFromColorImage: pix not returned", e);
+            throw new LeptonicaArgumentException("Error in selReadFromColorImage: pix not returned", e);
         }
         try {
             return CreateFromColorPix(pix, selname);
@@ -1029,7 +1029,7 @@ public sealed partial class Sel
         try {
             sel = Create(h, w, null);
         } catch (ArgumentException e) {
-            throw new ArgumentException("Error in selCreateFromColorPix: sel not made", e);
+            throw new LeptonicaArgumentException("Error in selCreateFromColorPix: sel not made", e);
         }
         sel.SetOrigin(h / 2, w / 2);  /* default */
         sel.Name = selname;
@@ -1234,7 +1234,7 @@ public sealed partial class Sela
             try {
                 csel = sel.Copy();
             } catch (ArgumentException e) {
-                throw new ArgumentException("Error in selaAddSel: csel not made", e);
+                throw new LeptonicaArgumentException("Error in selaAddSel: csel not made", e);
             }
         } else {  /* copyflag == L_INSERT */
             csel = sel;
@@ -1399,7 +1399,7 @@ public sealed partial class Sela
             try {
                 return ReadStream(fp);
             } catch (ArgumentException e) {
-                throw new ArgumentException($"Error in selaRead: sela not returned: {fname}", e);
+                throw new LeptonicaArgumentException($"Error in selaRead: sela not returned: {fname}", e);
             }
         }
     }
@@ -1443,7 +1443,7 @@ public sealed partial class Sela
             try {
                 sel = Sel.ReadStream(sc);
             } catch (ArgumentException e) {
-                throw new ArgumentException("Error in selaReadStream: sel not read", e);
+                throw new LeptonicaArgumentException("Error in selaReadStream: sel not read", e);
             }
             sela.AddSel(sel, null, L.L_INSERT);
         }
@@ -1556,7 +1556,7 @@ public sealed partial class Sela
                 sel = Sel.CreateFromSArray(sa, first, last);
             } catch (ArgumentException e) {
                 CStdio.Stderr($"Error reading sel from {first} to {last}\n");
-                throw new ArgumentException("Error in selaCreateFromFile: bad sela file", e);
+                throw new LeptonicaArgumentException("Error in selaCreateFromFile: bad sela file", e);
             }
             sela.AddSel(sel, null, L.L_INSERT);
         }

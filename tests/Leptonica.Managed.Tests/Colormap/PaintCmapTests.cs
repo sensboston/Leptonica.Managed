@@ -74,9 +74,9 @@ public class PaintCmapTests
     public void SetSelectCmap_InvalidArguments()
     {
         Pix pix = Cmapped(4, 4, 8, 0, (0, 0, 0), (255, 255, 255));
-        Assert.Throws<ArgumentException>(() => pix.SetSelectCmap(null, 2, 1, 1, 1));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).SetSelectCmap(null, 0, 1, 1, 1));
-        Assert.Throws<ArgumentException>(() => Cmapped(4, 4, 16, 0).SetSelectCmap(null, 0, 1, 1, 1));
+        Assert.ThrowsAny<ArgumentException>(() => pix.SetSelectCmap(null, 2, 1, 1, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).SetSelectCmap(null, 0, 1, 1, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Cmapped(4, 4, 16, 0).SetSelectCmap(null, 0, 1, 1, 1));
     }
 
     private static Pix GrayRow()
@@ -160,9 +160,9 @@ public class PaintCmapTests
     public void ColorGrayCmap_InvalidArguments()
     {
         Pix pix = GrayRow();
-        Assert.Throws<ArgumentException>(() => pix.ColorGrayCmap(null, 7, 1, 2, 3));
-        Assert.Throws<ArgumentException>(() => Pix.Create(3, 3, 8).ColorGrayCmap(null, L.L_PAINT_DARK, 1, 2, 3));
-        Assert.Throws<ArgumentException>(() => Cmapped(3, 3, 1, 0, (0, 0, 0), (255, 255, 255))
+        Assert.ThrowsAny<ArgumentException>(() => pix.ColorGrayCmap(null, 7, 1, 2, 3));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(3, 3, 8).ColorGrayCmap(null, L.L_PAINT_DARK, 1, 2, 3));
+        Assert.ThrowsAny<ArgumentException>(() => Cmapped(3, 3, 1, 0, (0, 0, 0), (255, 255, 255))
                                                    .ColorGrayCmap(null, L.L_PAINT_DARK, 1, 2, 3));
     }
 
@@ -175,7 +175,7 @@ public class PaintCmapTests
         pix.ColorGrayMaskedCmap(mask, L.L_PAINT_LIGHT, 255, 0, 0);
         Assert.Equal(1u, Get(pix, 1, 0));    /* not under the mask */
         Assert.Equal(5u, Get(pix, 2, 0));
-        Assert.Throws<ArgumentException>(() => pix.ColorGrayMaskedCmap(Pix.Create(3, 1, 8), L.L_PAINT_LIGHT, 1, 2, 3));
+        Assert.ThrowsAny<ArgumentException>(() => pix.ColorGrayMaskedCmap(Pix.Create(3, 1, 8), L.L_PAINT_LIGHT, 1, 2, 3));
     }
 
     [Fact]
@@ -192,7 +192,7 @@ public class PaintCmapTests
         Assert.Equal(256, na.GetIValue(2));     /* not gray */
         /* 255 * 100 / 255 = 100 */
         Assert.Equal(new[] { 100, 100, 0 }, Rgb(cmap, 3));
-        Assert.Throws<ArgumentException>(() => cmap.AddColorizedGrayToCmap(0, 1, 1, 1, out _));
+        Assert.ThrowsAny<ArgumentException>(() => cmap.AddColorizedGrayToCmap(0, 1, 1, 1, out _));
     }
 
     [Fact]
@@ -235,9 +235,9 @@ public class PaintCmapTests
         Pix pix = Cmapped(4, 4, 8, 0, (0, 0, 0), (255, 255, 255));
         pix.SetMaskedCmap(null, 0, 0, 1, 2, 3);
         Assert.Equal(2, pix.Colormap!.Count);
-        Assert.Throws<ArgumentException>(() => pix.SetMaskedCmap(Pix.Create(2, 2, 8), 0, 0, 1, 2, 3));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).SetMaskedCmap(Pix.Create(2, 2, 1), 0, 0, 1, 2, 3));
-        Assert.Throws<ArgumentException>(() => Cmapped(4, 4, 1, 0, (0, 0, 0), (255, 255, 255))
+        Assert.ThrowsAny<ArgumentException>(() => pix.SetMaskedCmap(Pix.Create(2, 2, 8), 0, 0, 1, 2, 3));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).SetMaskedCmap(Pix.Create(2, 2, 1), 0, 0, 1, 2, 3));
+        Assert.ThrowsAny<ArgumentException>(() => Cmapped(4, 4, 1, 0, (0, 0, 0), (255, 255, 255))
                                                    .SetMaskedCmap(Pix.Create(2, 2, 1), 0, 0, 1, 2, 3));
     }
 
@@ -256,8 +256,8 @@ public class PaintCmapTests
         Assert.Equal(2u, Get(pix, 1, 0));
         Assert.Equal(2u, Get(pix, 2, 0));
         pix.SetSelectMaskedCmap(null, 0, 0, 1, 9, 9, 9);   /* no-op */
-        Assert.Throws<ArgumentException>(() => pix.SetSelectMaskedCmap(mask, 0, 0, 5, 9, 9, 9));
-        Assert.Throws<ArgumentException>(() => Cmapped(4, 4, 1, 0, (0, 0, 0), (255, 255, 255))
+        Assert.ThrowsAny<ArgumentException>(() => pix.SetSelectMaskedCmap(mask, 0, 0, 5, 9, 9, 9));
+        Assert.ThrowsAny<ArgumentException>(() => Cmapped(4, 4, 1, 0, (0, 0, 0), (255, 255, 255))
                                                    .SetSelectMaskedCmap(mask, 0, 0, 1, 9, 9, 9));
     }
 }

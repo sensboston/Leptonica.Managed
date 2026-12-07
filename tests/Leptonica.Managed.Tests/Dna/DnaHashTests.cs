@@ -19,8 +19,8 @@ public class DnaHashTests
     [Fact]
     public void Create_RejectsNonPositiveSizes()
     {
-        Assert.Throws<ArgumentException>(() => L_DnaHash.Create(0, 0));
-        Assert.Throws<ArgumentException>(() => L_DnaHash.Create(-3, 0));
+        Assert.ThrowsAny<ArgumentException>(() => L_DnaHash.Create(0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => L_DnaHash.Create(-3, 0));
     }
 
     [Fact]

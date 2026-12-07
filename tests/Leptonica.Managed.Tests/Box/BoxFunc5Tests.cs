@@ -53,7 +53,7 @@ public class BoxFunc5Tests
         Boxa copy = boxa.FillSequence(L.L_USE_ALL_BOXES, 0);
         Assert.NotSame(boxa, copy);
         Assert.Equal(GA(boxa), GA(copy));
-        Assert.Throws<ArgumentException>(() => boxa.FillSequence(9, 0));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.FillSequence(9, 0));
     }
 
     [Theory]
@@ -196,11 +196,11 @@ public class BoxFunc5Tests
     public void SizeConsistency_Validates()
     {
         Boxa few = MakeBoxa((0, 0, 1, 1), (0, 0, 1, 1));
-        Assert.Throws<ArgumentException>(() => few.SizeConsistency(L.L_CHECK_WIDTH, 0, 0, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => few.SizeConsistency(L.L_CHECK_WIDTH, 0, 0, out _, out _, out _));
         Boxa ten = MakeBoxa(Enumerable.Repeat((0, 0, 100, 200), 10).ToArray());
-        Assert.Throws<ArgumentException>(() => ten.SizeConsistency(9, 0, 0, out _, out _, out _));
-        Assert.Throws<ArgumentException>(() => ten.SizeConsistency(L.L_CHECK_WIDTH, 0.6f, 0, out _, out _, out _));
-        Assert.Throws<ArgumentException>(() => ten.SizeConsistency(L.L_CHECK_WIDTH, 0, -0.1f, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => ten.SizeConsistency(9, 0, 0, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => ten.SizeConsistency(L.L_CHECK_WIDTH, 0.6f, 0, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => ten.SizeConsistency(L.L_CHECK_WIDTH, 0, -0.1f, out _, out _, out _));
     }
 
     [Fact]
@@ -282,7 +282,7 @@ public class BoxFunc5Tests
         Assert.Equal(new[] { 0, 0, 0, 0, 0, 0, 0, 50 },
                      Enumerable.Range(0, 8).Select(i => nadelw!.GetIValue(i)).ToArray());
         Assert.All(Enumerable.Range(0, 8), i => Assert.Equal(0, nadelh!.GetIValue(i)));
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             MakeBoxa((0, 0, 1, 1), (0, 0, 1, 1)).MedianDimensions(out _, out _, out _, out _, out _, out _, out _, out _));
     }
 
@@ -366,16 +366,16 @@ public class BoxFunc5Tests
     public void SizeVariation_Validates()
     {
         Boxa boxa = MakeBoxa((0, 0, 1, 1), (0, 0, 1, 1), (0, 0, 1, 1));
-        Assert.Throws<ArgumentException>(() => boxa.SizeVariation(L.L_SELECT_WIDTH, out _, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.SizeVariation(L.L_SELECT_WIDTH, out _, out _, out _, out _));
         Boxa four = MakeBoxa((0, 0, 1, 1), (0, 0, 1, 1), (0, 0, 1, 1), (0, 0, 1, 1));
-        Assert.Throws<ArgumentException>(() => four.SizeVariation(9, out _, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => four.SizeVariation(9, out _, out _, out _, out _));
     }
 
     [Fact]
     public void PlotSides_Validates()
     {
         Boxa one = MakeBoxa((0, 0, 1, 1));
-        Assert.Throws<ArgumentException>(() => one.PlotSides(null, out _, out _, out _, out _, out _));
-        Assert.Throws<ArgumentException>(() => one.PlotSizes(null, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => one.PlotSides(null, out _, out _, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => one.PlotSizes(null, out _, out _, out _));
     }
 }

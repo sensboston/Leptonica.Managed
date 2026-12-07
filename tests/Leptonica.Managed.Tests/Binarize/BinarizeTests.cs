@@ -159,9 +159,9 @@ public class BinarizeTests
     {
         Pix pixm = MakeConst(4, 4, 8, 10);
         Pix pixms = MakeConst(4, 4, 32, 100);
-        Assert.Throws<ArgumentException>(() => Pix.SauvolaGetThreshold(MakeConst(4, 4, 1, 0), pixms, 0.3f, false, out _));
-        Assert.Throws<ArgumentException>(() => Pix.SauvolaGetThreshold(pixm, MakeConst(4, 4, 8, 0), 0.3f, false, out _));
-        Assert.Throws<ArgumentException>(() => Pix.SauvolaGetThreshold(pixm, pixms, -0.1f, false, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.SauvolaGetThreshold(MakeConst(4, 4, 1, 0), pixms, 0.3f, false, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.SauvolaGetThreshold(pixm, MakeConst(4, 4, 8, 0), 0.3f, false, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.SauvolaGetThreshold(pixm, pixms, -0.1f, false, out _));
     }
 
     [Fact]
@@ -183,8 +183,8 @@ public class BinarizeTests
     public void ApplyLocalThreshold_RejectsBadInput()
     {
         Pix pix8 = MakeConst(4, 4, 8, 0);
-        Assert.Throws<ArgumentException>(() => Pix.ApplyLocalThreshold(MakeConst(4, 4, 1, 0), pix8));
-        Assert.Throws<ArgumentException>(() => Pix.ApplyLocalThreshold(pix8, MakeConst(4, 4, 1, 0)));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.ApplyLocalThreshold(MakeConst(4, 4, 1, 0), pix8));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.ApplyLocalThreshold(pix8, MakeConst(4, 4, 1, 0)));
     }
 
     [Fact]
@@ -222,70 +222,70 @@ public class BinarizeTests
     [Fact]
     public void ThresholdByHisto_RejectsBadInput()
     {
-        Assert.Throws<ArgumentException>(() => MakeConst(8, 8, 1, 0).ThresholdByHisto(1, 0, 0, out _, out _, out _, false, out _));
-        Assert.Throws<ArgumentException>(() => MakeConst(8, 8, 8, 0).ThresholdByHisto(0, 0, 0, out _, out _, out _, false, out _));
+        Assert.ThrowsAny<ArgumentException>(() => MakeConst(8, 8, 1, 0).ThresholdByHisto(1, 0, 0, out _, out _, out _, false, out _));
+        Assert.ThrowsAny<ArgumentException>(() => MakeConst(8, 8, 8, 0).ThresholdByHisto(0, 0, 0, out _, out _, out _, false, out _));
         Pix cmapped = MakeConst(8, 8, 8, 0);
         cmapped.SetColormap(PixColormap.CreateLinear(8, 256));
-        Assert.Throws<ArgumentException>(() => cmapped.ThresholdByHisto(1, 0, 0, out _, out _, out _, false, out _));
+        Assert.ThrowsAny<ArgumentException>(() => cmapped.ThresholdByHisto(1, 0, 0, out _, out _, out _, false, out _));
     }
 
     [Fact]
     public void OtsuAdaptiveThreshold_RejectsBadInput()
     {
-        Assert.Throws<ArgumentException>(() => MakeConst(64, 64, 1, 0).OtsuAdaptiveThreshold(32, 32, 0, 0, 0.1f, out _, out _));
-        Assert.Throws<ArgumentException>(() => MakeConst(64, 64, 8, 0).OtsuAdaptiveThreshold(15, 32, 0, 0, 0.1f, out _, out _));
-        Assert.Throws<ArgumentException>(() => MakeConst(64, 64, 8, 0).OtsuAdaptiveThreshold(32, 15, 0, 0, 0.1f, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => MakeConst(64, 64, 1, 0).OtsuAdaptiveThreshold(32, 32, 0, 0, 0.1f, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => MakeConst(64, 64, 8, 0).OtsuAdaptiveThreshold(15, 32, 0, 0, 0.1f, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => MakeConst(64, 64, 8, 0).OtsuAdaptiveThreshold(32, 15, 0, 0, 0.1f, out _, out _));
     }
 
     [Fact]
     public void OtsuThreshOnBackgroundNorm_RejectsBadInput()
     {
-        Assert.Throws<ArgumentException>(() => MakeConst(64, 64, 32, 0).OtsuThreshOnBackgroundNorm(null, 10, 15, 100, 50, 255, 2, 2, 0.1f, out _));
-        Assert.Throws<ArgumentException>(() => MakeConst(64, 64, 8, 0).OtsuThreshOnBackgroundNorm(null, 3, 15, 100, 50, 255, 2, 2, 0.1f, out _));
-        Assert.Throws<ArgumentException>(() => MakeConst(64, 64, 8, 0).OtsuThreshOnBackgroundNorm(null, 10, 3, 100, 50, 255, 2, 2, 0.1f, out _));
+        Assert.ThrowsAny<ArgumentException>(() => MakeConst(64, 64, 32, 0).OtsuThreshOnBackgroundNorm(null, 10, 15, 100, 50, 255, 2, 2, 0.1f, out _));
+        Assert.ThrowsAny<ArgumentException>(() => MakeConst(64, 64, 8, 0).OtsuThreshOnBackgroundNorm(null, 3, 15, 100, 50, 255, 2, 2, 0.1f, out _));
+        Assert.ThrowsAny<ArgumentException>(() => MakeConst(64, 64, 8, 0).OtsuThreshOnBackgroundNorm(null, 10, 3, 100, 50, 255, 2, 2, 0.1f, out _));
     }
 
     [Fact]
     public void MaskedThreshOnBackgroundNorm_RejectsBadInput()
     {
-        Assert.Throws<ArgumentException>(() => MakeConst(64, 64, 32, 0).MaskedThreshOnBackgroundNorm(null, 10, 15, 100, 50, 2, 2, 0.1f, out _));
-        Assert.Throws<ArgumentException>(() => MakeConst(64, 64, 8, 0).MaskedThreshOnBackgroundNorm(null, 3, 15, 100, 50, 2, 2, 0.1f, out _));
+        Assert.ThrowsAny<ArgumentException>(() => MakeConst(64, 64, 32, 0).MaskedThreshOnBackgroundNorm(null, 10, 15, 100, 50, 2, 2, 0.1f, out _));
+        Assert.ThrowsAny<ArgumentException>(() => MakeConst(64, 64, 8, 0).MaskedThreshOnBackgroundNorm(null, 3, 15, 100, 50, 2, 2, 0.1f, out _));
     }
 
     [Fact]
     public void SauvolaBinarize_RejectsBadInput()
     {
         Pix pix = MakeConst(40, 40, 8, 128);
-        Assert.Throws<ArgumentException>(() => MakeConst(40, 40, 1, 0).SauvolaBinarize(7, 0.35f, 1, out _, out _, out _, out _));
-        Assert.Throws<ArgumentException>(() => pix.SauvolaBinarize(1, 0.35f, 1, out _, out _, out _, out _));
-        Assert.Throws<ArgumentException>(() => pix.SauvolaBinarize(19, 0.35f, 1, out _, out _, out _, out _));  // 40 < 2 * 19 + 3
-        Assert.Throws<ArgumentException>(() => pix.SauvolaBinarize(7, -0.5f, 1, out _, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => MakeConst(40, 40, 1, 0).SauvolaBinarize(7, 0.35f, 1, out _, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.SauvolaBinarize(1, 0.35f, 1, out _, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.SauvolaBinarize(19, 0.35f, 1, out _, out _, out _, out _));  // 40 < 2 * 19 + 3
+        Assert.ThrowsAny<ArgumentException>(() => pix.SauvolaBinarize(7, -0.5f, 1, out _, out _, out _, out _));
     }
 
     [Fact]
     public void SauvolaBinarizeTiled_RejectsBadInput()
     {
         Pix pix = MakeConst(40, 40, 8, 128);
-        Assert.Throws<ArgumentException>(() => MakeConst(40, 40, 1, 0).SauvolaBinarizeTiled(7, 0.35f, 2, 2, out _, out _));
-        Assert.Throws<ArgumentException>(() => pix.SauvolaBinarizeTiled(1, 0.35f, 2, 2, out _, out _));
-        Assert.Throws<ArgumentException>(() => pix.SauvolaBinarizeTiled(19, 0.35f, 2, 2, out _, out _));
-        Assert.Throws<ArgumentException>(() => pix.SauvolaBinarizeTiled(7, -0.5f, 2, 2, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => MakeConst(40, 40, 1, 0).SauvolaBinarizeTiled(7, 0.35f, 2, 2, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.SauvolaBinarizeTiled(1, 0.35f, 2, 2, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.SauvolaBinarizeTiled(19, 0.35f, 2, 2, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.SauvolaBinarizeTiled(7, -0.5f, 2, 2, out _, out _));
     }
 
     [Fact]
     public void SauvolaOnContrastNormAndThreshOnDoubleNorm_RejectLowDepth()
     {
         Pix pix1 = MakeConst(40, 40, 1, 0);
-        Assert.Throws<ArgumentException>(() => pix1.SauvolaOnContrastNorm(130, out _, out _));
-        Assert.Throws<ArgumentException>(() => pix1.ThreshOnDoubleNorm(130));
+        Assert.ThrowsAny<ArgumentException>(() => pix1.SauvolaOnContrastNorm(130, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix1.ThreshOnDoubleNorm(130));
     }
 
     [Fact]
     public void ThresholdByConnComp_RejectsBadInput()
     {
         Pix pix8 = MakeConst(40, 40, 8, 128);
-        Assert.Throws<ArgumentException>(() => MakeConst(40, 40, 1, 0).ThresholdByConnComp(null, 0, 0, 0, 0f, 0f, out _, out _, 0));
-        Assert.Throws<ArgumentException>(() => pix8.ThresholdByConnComp(MakeConst(40, 40, 8, 0), 0, 0, 0, 0f, 0f, out _, out _, 0));
-        Assert.Throws<ArgumentException>(() => pix8.ThresholdByConnComp(null, 150, 100, 10, 0f, 0f, out _, out _, 0));
+        Assert.ThrowsAny<ArgumentException>(() => MakeConst(40, 40, 1, 0).ThresholdByConnComp(null, 0, 0, 0, 0f, 0f, out _, out _, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix8.ThresholdByConnComp(MakeConst(40, 40, 8, 0), 0, 0, 0, 0f, 0f, out _, out _, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix8.ThresholdByConnComp(null, 150, 100, 10, 0f, 0f, out _, out _, 0));
     }
 }

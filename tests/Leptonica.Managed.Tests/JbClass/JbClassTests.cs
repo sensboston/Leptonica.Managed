@@ -219,7 +219,7 @@ public class JbClassTests
         pix.WordBoxesByDilation(5, 5, 20, 100, out boxa, out _, null);
         Assert.Equal(0, boxa.Count);
 
-        Assert.Throws<ArgumentException>(() => Pix.Create(10, 10, 8).WordMaskByDilation(out _, out _, null));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(10, 10, 8).WordMaskByDilation(out _, out _, null));
     }
 
     [Fact]
@@ -245,14 +245,14 @@ public class JbClassTests
     [Fact]
     public void ArgumentChecks()
     {
-        Assert.Throws<ArgumentException>(() => JbClasser.CorrelationInit(7, 0, 0, 0.8f, 0.6f));
-        Assert.Throws<ArgumentException>(() => JbClasser.CorrelationInit(L.JB_CONN_COMPS, 0, 0, 0.2f, 0.6f));
-        Assert.Throws<ArgumentException>(() => JbClasser.CorrelationInit(L.JB_CONN_COMPS, 0, 0, 0.8f, 1.5f));
-        Assert.Throws<ArgumentException>(() => JbClasser.RankHausInit(L.JB_CONN_COMPS, 0, 0, 0, 0.97f));
-        Assert.Throws<ArgumentException>(() => JbClasser.RankHausInit(L.JB_CONN_COMPS, 0, 0, 2, 0.3f));
-        Assert.Throws<ArgumentException>(() => JbClasser.Create(5, L.JB_CONN_COMPS));
+        Assert.ThrowsAny<ArgumentException>(() => JbClasser.CorrelationInit(7, 0, 0, 0.8f, 0.6f));
+        Assert.ThrowsAny<ArgumentException>(() => JbClasser.CorrelationInit(L.JB_CONN_COMPS, 0, 0, 0.2f, 0.6f));
+        Assert.ThrowsAny<ArgumentException>(() => JbClasser.CorrelationInit(L.JB_CONN_COMPS, 0, 0, 0.8f, 1.5f));
+        Assert.ThrowsAny<ArgumentException>(() => JbClasser.RankHausInit(L.JB_CONN_COMPS, 0, 0, 0, 0.97f));
+        Assert.ThrowsAny<ArgumentException>(() => JbClasser.RankHausInit(L.JB_CONN_COMPS, 0, 0, 2, 0.3f));
+        Assert.ThrowsAny<ArgumentException>(() => JbClasser.Create(5, L.JB_CONN_COMPS));
         JbClasser classer = JbClasser.CorrelationInit(L.JB_CONN_COMPS, 0, 0, 0.8f, 0.6f);
-        Assert.Throws<ArgumentException>(() => classer.AddPage(Pix.Create(10, 10, 8)));
-        Assert.Throws<ArgumentException>(() => JbClasser.GetComponents(Pix.Create(10, 10, 1), 9, 10, 10, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => classer.AddPage(Pix.Create(10, 10, 8)));
+        Assert.ThrowsAny<ArgumentException>(() => JbClasser.GetComponents(Pix.Create(10, 10, 1), 9, 10, 10, out _, out _));
     }
 }

@@ -129,10 +129,10 @@ public class Utils1Tests
     [Fact]
     public void CorruptByDeletionValidatesArguments()
     {
-        Assert.Throws<ArgumentException>(() => Leptonica.Utils.FileCorruptByDeletion("a", -0.1f, 0.1f, "b"));
-        Assert.Throws<ArgumentException>(() => Leptonica.Utils.FileCorruptByDeletion("a", 1.0f, 0.1f, "b"));
-        Assert.Throws<ArgumentException>(() => Leptonica.Utils.FileCorruptByDeletion("a", 0.5f, 0.0f, "b"));
-        Assert.Throws<ArgumentException>(() => Leptonica.Utils.FileCorruptByMutation("a", 0.5f, 0.0f, "b"));
+        Assert.ThrowsAny<ArgumentException>(() => Leptonica.Utils.FileCorruptByDeletion("a", -0.1f, 0.1f, "b"));
+        Assert.ThrowsAny<ArgumentException>(() => Leptonica.Utils.FileCorruptByDeletion("a", 1.0f, 0.1f, "b"));
+        Assert.ThrowsAny<ArgumentException>(() => Leptonica.Utils.FileCorruptByDeletion("a", 0.5f, 0.0f, "b"));
+        Assert.ThrowsAny<ArgumentException>(() => Leptonica.Utils.FileCorruptByMutation("a", 0.5f, 0.0f, "b"));
     }
 
     [Fact]
@@ -185,7 +185,7 @@ public class Utils1Tests
         Assert.Equal(1, Leptonica.Utils.GenRandomIntOnInterval(0, 999, 1));
         Assert.Equal(-10 + (int)(21.0 * (41.0 / 32767.0)), Leptonica.Utils.GenRandomIntOnInterval(-10, 10, 1));
         Assert.Equal(5, Leptonica.Utils.GenRandomIntOnInterval(5, 5, 0));
-        Assert.Throws<ArgumentException>(() => Leptonica.Utils.GenRandomIntOnInterval(3, 2, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Leptonica.Utils.GenRandomIntOnInterval(3, 2, 0));
     }
 
     [Fact]
@@ -265,7 +265,7 @@ public class Utils1Tests
         Assert.Equal(9u, Leptonica.Utils.FindNextLargerPrime(8));  /* upstream: 9 passes as prime */
         Assert.Equal(11u, Leptonica.Utils.FindNextLargerPrime(10));
         Assert.Equal(7919u, Leptonica.Utils.FindNextLargerPrime(7908));
-        Assert.Throws<ArgumentException>(() => Leptonica.Utils.FindNextLargerPrime(0));
+        Assert.ThrowsAny<ArgumentException>(() => Leptonica.Utils.FindNextLargerPrime(0));
 
         Leptonica.Utils.LeptIsPrime(91, out bool isPrime, out uint factor);
         Assert.False(isPrime);
@@ -276,7 +276,7 @@ public class Utils1Tests
         Leptonica.Utils.LeptIsPrime(7919, out isPrime, out factor);
         Assert.True(isPrime);
         Assert.Equal(0u, factor);
-        Assert.Throws<ArgumentException>(() => Leptonica.Utils.LeptIsPrime(0, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Leptonica.Utils.LeptIsPrime(0, out _, out _));
 
             /* Upstream behavior: the divisor equal to the square root is not tried */
         Leptonica.Utils.LeptIsPrime(25, out isPrime, out _);
@@ -334,7 +334,7 @@ public class Utils1Tests
         float elapsed = Leptonica.Utils.StopWallTimer(ref timer);
         Assert.InRange(elapsed, 0.03f, 5f);
         Assert.Null(timer);
-        Assert.Throws<ArgumentException>(() => Leptonica.Utils.StopWallTimer(ref timer));
+        Assert.ThrowsAny<ArgumentException>(() => Leptonica.Utils.StopWallTimer(ref timer));
     }
 
     [Fact]

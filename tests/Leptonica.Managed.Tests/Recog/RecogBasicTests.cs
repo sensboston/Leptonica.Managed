@@ -42,7 +42,7 @@ public class RecogBasicTests
         Assert.False(recog.StringToIndex("z", out int missingIdx));
         Assert.Equal(-1, missingIdx);
 
-        Assert.Throws<ArgumentException>(() => Recog.ConvertCharstrToInt(""));
-        Assert.Throws<ArgumentException>(() => Recog.ConvertCharstrToInt("abcde"));
+        Assert.ThrowsAny<ArgumentException>(() => Recog.ConvertCharstrToInt(""));
+        Assert.ThrowsAny<ArgumentException>(() => Recog.ConvertCharstrToInt("abcde"));
     }
 }

@@ -91,13 +91,13 @@ public class PixaFunc2Tests
     [Fact]
     public void Display_EmptyAndErrors()
     {
-        Assert.Throws<ArgumentException>(() => Pixa.Create(0).Display(0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pixa.Create(0).Display(0, 0));
         Pix pix = Pixa.Create(0).Display(7, 9);
         pix.GetDimensions(out int w, out int h, out int d);
         Assert.Equal((7, 9, 1), (w, h, d));
 
         // no boxes and no size
-        Assert.Throws<ArgumentException>(() => MakePixa(2, 4, 4, 8, 1).Display(0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => MakePixa(2, 4, 4, 8, 1).Display(0, 0));
     }
 
     [Fact]
@@ -135,8 +135,8 @@ public class PixaFunc2Tests
     [Fact]
     public void DisplayRandomCmap_Errors()
     {
-        Assert.Throws<ArgumentException>(() => Pixa.Create(0).DisplayRandomCmap(0, 0));
-        Assert.Throws<ArgumentException>(() => MakePixa(2, 4, 4, 8, 1).DisplayRandomCmap(10, 10));
+        Assert.ThrowsAny<ArgumentException>(() => Pixa.Create(0).DisplayRandomCmap(0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => MakePixa(2, 4, 4, 8, 1).DisplayRandomCmap(10, 10));
     }
 
     /*------------------------------ DisplayUnsplit --------------------------*/
@@ -175,9 +175,9 @@ public class PixaFunc2Tests
     public void DisplayUnsplit_Errors()
     {
         Pixa pixa = MakePixa(6, 4, 4, 8, 1);
-        Assert.Throws<ArgumentException>(() => pixa.DisplayUnsplit(0, 2, 0, 0));
-        Assert.Throws<ArgumentException>(() => pixa.DisplayUnsplit(2, 2, 0, 0));
-        Assert.Throws<ArgumentException>(() => Pixa.Create(0).DisplayUnsplit(1, 1, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.DisplayUnsplit(0, 2, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.DisplayUnsplit(2, 2, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pixa.Create(0).DisplayUnsplit(1, 1, 0, 0));
     }
 
     /*----------------------------- DisplayTiledInRows -----------------------*/
@@ -291,8 +291,8 @@ public class PixaFunc2Tests
     public void DisplayTiledInRows_Errors()
     {
         Pixa pixa = MakePixa(1, 4, 4, 8, 1);
-        Assert.Throws<ArgumentException>(() => pixa.DisplayTiledInRows(16, 100, 1.0f, 0, 1, 0));
-        Assert.Throws<ArgumentException>(() => Pixa.Create(0).DisplayTiledInRows(8, 100, 1.0f, 0, 1, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.DisplayTiledInRows(16, 100, 1.0f, 0, 1, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pixa.Create(0).DisplayTiledInRows(8, 100, 1.0f, 0, 1, 0));
     }
 
     /*--------------------------- DisplayTiledAndScaled ----------------------*/
@@ -354,9 +354,9 @@ public class PixaFunc2Tests
     public void DisplayTiledAndScaled_Errors()
     {
         Pixa pixa = MakePixa(1, 20, 10, 8, 100);
-        Assert.Throws<ArgumentException>(() => pixa.DisplayTiledAndScaled(4, 20, 1, 0, 0, 0));
-        Assert.Throws<ArgumentException>(() => pixa.DisplayTiledAndScaled(8, 20, 0, 0, 0, 0));
-        Assert.Throws<ArgumentException>(() => Pixa.Create(0).DisplayTiledAndScaled(8, 20, 1, 0, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.DisplayTiledAndScaled(4, 20, 1, 0, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.DisplayTiledAndScaled(8, 20, 0, 0, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pixa.Create(0).DisplayTiledAndScaled(8, 20, 1, 0, 0, 0));
     }
 
     /*------------------------------- Pixaa display --------------------------*/
@@ -410,7 +410,7 @@ public class PixaFunc2Tests
         pixd = MakePixaaForDisplay(false).Display(8, 9);
         pixd.GetDimensions(out w, out h, out _);
         Assert.Equal((8, 9), (w, h));
-        Assert.Throws<ArgumentException>(() => Pixaa.Create(0).Display(0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pixaa.Create(0).Display(0, 0));
     }
 
     [Fact]
@@ -425,9 +425,9 @@ public class PixaFunc2Tests
         Assert.Equal((52, 4 * 3 + 10 + 10), (w, h));
         pixa.GetPixDimensions(1, out w, out h, out _);
         Assert.Equal((52, 4 * 2 + 10), (w, h));
-        Assert.Throws<ArgumentException>(() => paa.DisplayTiledAndScaled(2, 20, 2, 0, 4, 0));
-        Assert.Throws<ArgumentException>(() => paa.DisplayTiledAndScaled(8, 20, 0, 0, 4, 0));
-        Assert.Throws<ArgumentException>(() => Pixaa.Create(0).DisplayTiledAndScaled(8, 20, 2, 0, 4, 0));
+        Assert.ThrowsAny<ArgumentException>(() => paa.DisplayTiledAndScaled(2, 20, 2, 0, 4, 0));
+        Assert.ThrowsAny<ArgumentException>(() => paa.DisplayTiledAndScaled(8, 20, 0, 0, 4, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pixaa.Create(0).DisplayTiledAndScaled(8, 20, 2, 0, 4, 0));
     }
 
     /*------------------------------- conversions ----------------------------*/
@@ -497,8 +497,8 @@ public class PixaFunc2Tests
     public void ConstrainedSelect_Errors()
     {
         Pixa pixas = MakePixa(5, 4, 4, 8, 1);
-        Assert.Throws<ArgumentException>(() => pixas.ConstrainedSelect(3, 2, 2, 0, L.L_CLONE));
-        Assert.Throws<ArgumentException>(() => pixas.ConstrainedSelect(0, -1, 0, 0, L.L_CLONE));
+        Assert.ThrowsAny<ArgumentException>(() => pixas.ConstrainedSelect(3, 2, 2, 0, L.L_CLONE));
+        Assert.ThrowsAny<ArgumentException>(() => pixas.ConstrainedSelect(0, -1, 0, 0, L.L_CLONE));
     }
 
     /*------------------------------ tile helpers ----------------------------*/
@@ -576,9 +576,9 @@ public class PixaFunc2Tests
         Assert.Equal((7, 8), (w, h));
         Assert.Equal(2, pixa.BoxaCount);
 
-        Assert.Throws<ArgumentException>(() => Pixa.MakeFromTiledPix(pixs, 0, 10, 0, 0, null));
-        Assert.Throws<ArgumentException>(() => Pixa.MakeFromTiledPix(pixs, 31, 10, 0, 0, null));
-        Assert.Throws<ArgumentException>(() => Pixa.MakeFromTiledPix(pixs, 10, 21, 0, 0, null));
+        Assert.ThrowsAny<ArgumentException>(() => Pixa.MakeFromTiledPix(pixs, 0, 10, 0, 0, null));
+        Assert.ThrowsAny<ArgumentException>(() => Pixa.MakeFromTiledPix(pixs, 31, 10, 0, 0, null));
+        Assert.ThrowsAny<ArgumentException>(() => Pixa.MakeFromTiledPix(pixs, 10, 21, 0, 0, null));
     }
 
     [Fact]
@@ -613,8 +613,8 @@ public class PixaFunc2Tests
         pixad.GetPixDimensions(0, out int w, out int h, out int d);
         Assert.Equal((10, 10, 1), (w, h, d));
 
-        Assert.Throws<ArgumentException>(() => pixas.MakeFromTiledPixa(10, 10, 1001));
-        Assert.Throws<ArgumentException>(() => Pixa.Create(0).MakeFromTiledPixa(10, 10, 3));
+        Assert.ThrowsAny<ArgumentException>(() => pixas.MakeFromTiledPixa(10, 10, 1001));
+        Assert.ThrowsAny<ArgumentException>(() => Pixa.Create(0).MakeFromTiledPixa(10, 10, 3));
     }
 
     /*-------------------- tests that use pixafunc1.c callees ----------------*/
@@ -672,7 +672,7 @@ public class PixaFunc2Tests
         pixd = pixa.DisplayLinearly(L.L_VERT, 1.0f, 0, 3, 1, out boxa);
         pixd.GetDimensions(out w, out h, out _);
         Assert.Equal((12, 3 * 10 + 2 * 3), (w, h));
-        Assert.Throws<ArgumentException>(() => pixa.DisplayLinearly(0, 1.0f, 0, 3, 0, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.DisplayLinearly(0, 1.0f, 0, 3, 0, out _));
     }
 
     [Fact]
@@ -722,7 +722,7 @@ public class PixaFunc2Tests
         Pixa mixed = Pixa.Create(0);
         mixed.AddPix(MakePix(4, 4, 1, 0), L.L_INSERT);
         mixed.AddPix(MakePix(4, 4, 8, 3), L.L_INSERT);
-        Assert.Throws<ArgumentException>(() => mixed.DisplayTiled(50, 0, 2));
+        Assert.ThrowsAny<ArgumentException>(() => mixed.DisplayTiled(50, 0, 2));
     }
 
     [Fact]
@@ -733,8 +733,8 @@ public class PixaFunc2Tests
         Assert.Equal(2, pages.Count);
         pages.GetPixDimensions(0, out int w, out int h, out _);
         Assert.Equal((3 + 10 + 3 + 10 + 3, 3 + 10 + 3 + 10 + 3), (w, h));
-        Assert.Throws<ArgumentException>(() => pixa.DisplayMultiTiled(0, 2, 0, 0, 1.0f, 3, 0));
-        Assert.Throws<ArgumentException>(() => pixa.DisplayMultiTiled(2, 51, 0, 0, 1.0f, 3, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.DisplayMultiTiled(0, 2, 0, 0, 1.0f, 3, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.DisplayMultiTiled(2, 51, 0, 0, 1.0f, 3, 0));
     }
 
     [Fact]
@@ -745,7 +745,7 @@ public class PixaFunc2Tests
         paa.AddPixa(MakePixa(2, 10, 10, 8, 77), L.L_INSERT);
         Pix pixd = paa.DisplayByPixa(3, 1.0f, 2, 6, 0);
         Assert.Equal(8, pixd.Depth);
-        Assert.Throws<ArgumentException>(() => Pixaa.Create(0).DisplayByPixa(3, 1.0f, 2, 6, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pixaa.Create(0).DisplayByPixa(3, 1.0f, 2, 6, 0));
     }
 
     [Fact]
@@ -755,7 +755,7 @@ public class PixaFunc2Tests
         Pixa pixa2 = MakePixa(2, 10, 10, 8, 30);
         Pix pixd = pixa1.DisplayPairTiledInColumns(pixa2, 2, 1.0f, 0, 4, 0, 0, 0, 0, null);
         Assert.Equal(8, pixd.Depth);
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             pixa1.DisplayPairTiledInColumns(MakePixa(3, 10, 10, 8, 30), 2, 1.0f, 0, 4, 0, 0, 0, 0, null));
     }
 
@@ -765,7 +765,7 @@ public class PixaFunc2Tests
         Pixa pixa = MakePixa(5, 40, 20, 8, 80);
         Pixa pages = pixa.ConvertToNUpPixa(null, 2, 2, 20, 4, 0, 0);
         Assert.Equal(2, pages.Count);
-        Assert.Throws<ArgumentException>(() => pixa.ConvertToNUpPixa(null, 2, 2, 19, 4, 0, 0));
-        Assert.Throws<ArgumentException>(() => pixa.ConvertToNUpPixa(null, 2, 2, 20, 4, 0, 2));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.ConvertToNUpPixa(null, 2, 2, 19, 4, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pixa.ConvertToNUpPixa(null, 2, 2, 20, 4, 0, 2));
     }
 }

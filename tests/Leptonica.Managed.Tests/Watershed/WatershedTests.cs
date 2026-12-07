@@ -29,9 +29,9 @@ public class WatershedTests
     public void CreateValidatesArguments()
     {
         Pix pixs = TwoBasins();
-        Assert.Throws<System.ArgumentException>(() => L_WShed.Create(Pix.Create(41, 15, 32), Seeds(), 5, 0));
-        Assert.Throws<System.ArgumentException>(() => L_WShed.Create(pixs, Pix.Create(41, 15, 8), 5, 0));
-        Assert.Throws<System.ArgumentException>(() => L_WShed.Create(pixs, Pix.Create(40, 15, 1), 5, 0));
+        Assert.ThrowsAny<System.ArgumentException>(() => L_WShed.Create(Pix.Create(41, 15, 32), Seeds(), 5, 0));
+        Assert.ThrowsAny<System.ArgumentException>(() => L_WShed.Create(pixs, Pix.Create(41, 15, 8), 5, 0));
+        Assert.ThrowsAny<System.ArgumentException>(() => L_WShed.Create(pixs, Pix.Create(40, 15, 1), 5, 0));
         L_WShed w = L_WShed.Create(pixs, Seeds(), -3, 0);
         Assert.Equal(1, w.MinDepth);
     }

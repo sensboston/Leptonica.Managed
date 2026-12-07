@@ -54,7 +54,7 @@ public class ColormapTests
     {
         Assert.Equal(4, PixColormap.CreateRandom(2, false, false).Count);
         Assert.Equal(256, PixColormap.CreateRandom(8, true, false).Count);
-        Assert.Throws<ArgumentException>(() => PixColormap.CreateRandom(1, true, true));
+        Assert.ThrowsAny<ArgumentException>(() => PixColormap.CreateRandom(1, true, true));
     }
 
     [Fact]
@@ -67,9 +67,9 @@ public class ColormapTests
             cmap.GetColor(i, out int r, out int g, out int b);
             Assert.Equal((expected[i], expected[i], expected[i]), (r, g, b));
         }
-        Assert.Throws<ArgumentException>(() => PixColormap.CreateLinear(2, 5));
-        Assert.Throws<ArgumentException>(() => PixColormap.CreateLinear(2, 1));
-        Assert.Throws<ArgumentException>(() => PixColormap.CreateLinear(3, 4));
+        Assert.ThrowsAny<ArgumentException>(() => PixColormap.CreateLinear(2, 5));
+        Assert.ThrowsAny<ArgumentException>(() => PixColormap.CreateLinear(2, 1));
+        Assert.ThrowsAny<ArgumentException>(() => PixColormap.CreateLinear(3, 4));
     }
 
     /*------------------------------ adding colors ---------------------------*/
@@ -250,7 +250,7 @@ public class ColormapTests
         Assert.Equal(3, cmap.GetRankIntensity(0.4f));
         Assert.Equal(0, cmap.GetRankIntensity(0.5f));
         Assert.Equal(2, cmap.GetRankIntensity(1.0f));
-        Assert.Throws<ArgumentException>(() => cmap.GetRankIntensity(1.5f));
+        Assert.ThrowsAny<ArgumentException>(() => cmap.GetRankIntensity(1.5f));
         Assert.Equal(0, PixColormap.Create(2).GetRankIntensity(0.0f));
     }
 
@@ -276,7 +276,7 @@ public class ColormapTests
         Assert.Equal(1, index);
         cmap.GetNearestGrayIndex(255, out index);
         Assert.Equal(3, index);
-        Assert.Throws<ArgumentException>(() => cmap.GetNearestGrayIndex(256, out _));
+        Assert.ThrowsAny<ArgumentException>(() => cmap.GetNearestGrayIndex(256, out _));
     }
 
     [Fact]
@@ -284,7 +284,7 @@ public class ColormapTests
     {
         PixColormap cmap = Make(2, (10, 20, 30));
         Assert.Equal(1 + 4 + 9, cmap.GetDistanceToColor(0, 11, 22, 33));
-        Assert.Throws<ArgumentException>(() => cmap.GetDistanceToColor(1, 0, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => cmap.GetDistanceToColor(1, 0, 0, 0));
     }
 
     [Fact]
@@ -299,7 +299,7 @@ public class ColormapTests
         Assert.Equal((30, 90, 0, 1), (minval, maxval, imin, imax));
         cmap.GetRangeValues(L.L_SELECT_AVERAGE, out minval, out maxval, out imin, out imax);
         Assert.Equal((53, 80, 1, 0), (minval, maxval, imin, imax));
-        Assert.Throws<ArgumentException>(() => cmap.GetRangeValues(99, out _, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => cmap.GetRangeValues(99, out _, out _, out _, out _));
         PixColormap.Create(2).GetRangeValues(L.L_SELECT_RED, out minval, out maxval, out imin, out imax);
         Assert.Equal((100000, -1, L.UNDEF, L.UNDEF), (minval, maxval, imin, imax));
     }
@@ -357,7 +357,7 @@ public class ColormapTests
         gray2.GetColor(0, out int rr, out _, out _);
         Assert.Equal(128, rr);
 
-        Assert.Throws<ArgumentException>(() => cmap.ColorToGray(-1f, 1f, 1f));
+        Assert.ThrowsAny<ArgumentException>(() => cmap.ColorToGray(-1f, 1f, 1f));
         PixColormap gray3 = cmap.ColorToGray(0f, 0f, 0f);   /* equal weights 0.33333 */
         gray3.GetColor(0, out rr, out _, out _);
         Assert.Equal((int)(0.33333f * 255 + 0.5), rr);
@@ -383,8 +383,8 @@ public class ColormapTests
         Assert.NotSame(c8, copy);
         Assert.Equal(2, copy.Count);
 
-        Assert.Throws<ArgumentException>(() => c4.ConvertTo4());
-        Assert.Throws<ArgumentException>(() => Make(1, (0, 0, 0)).ConvertTo8());
+        Assert.ThrowsAny<ArgumentException>(() => c4.ConvertTo4());
+        Assert.ThrowsAny<ArgumentException>(() => Make(1, (0, 0, 0)).ConvertTo8());
     }
 
     /*------------------------------ I/O -------------------------------------*/
@@ -462,15 +462,15 @@ public class ColormapTests
     [Fact]
     public void ReadMem_Invalid()
     {
-        Assert.Throws<ArgumentException>(() => PixColormap.ReadMem(Encoding.ASCII.GetBytes("garbage")));
+        Assert.ThrowsAny<ArgumentException>(() => PixColormap.ReadMem(Encoding.ASCII.GetBytes("garbage")));
         /* depth 3 is invalid */
-        Assert.Throws<ArgumentException>(() => PixColormap.ReadMem(
+        Assert.ThrowsAny<ArgumentException>(() => PixColormap.ReadMem(
             Encoding.ASCII.GetBytes("\nPixcmap: depth = 3 bpp; 2 colors\n")));
         /* fewer than 2 colors is invalid */
-        Assert.Throws<ArgumentException>(() => PixColormap.ReadMem(
+        Assert.ThrowsAny<ArgumentException>(() => PixColormap.ReadMem(
             Encoding.ASCII.GetBytes("\nPixcmap: depth = 2 bpp; 1 colors\n")));
         /* a missing entry */
-        Assert.Throws<ArgumentException>(() => PixColormap.ReadMem(Encoding.ASCII.GetBytes(
+        Assert.ThrowsAny<ArgumentException>(() => PixColormap.ReadMem(Encoding.ASCII.GetBytes(
             "\nPixcmap: depth = 2 bpp; 2 colors\n" +
             "Color    R-val    G-val    B-val   Alpha\n" +
             "----------------------------------------\n" +
@@ -516,10 +516,10 @@ public class ColormapTests
 
         Assert.Equal(1, PixColormap.DeserializeFromMemory(rgb, 3, 2).Depth);
         Assert.Equal(2, PixColormap.DeserializeFromMemory(rgb, 3, 3).Depth);
-        Assert.Throws<ArgumentException>(() => cmap.SerializeToMemory(5, out _));
-        Assert.Throws<ArgumentException>(() => PixColormap.DeserializeFromMemory(rgb, 5, 1));
-        Assert.Throws<ArgumentException>(() => PixColormap.DeserializeFromMemory(rgb, 3, 0));
-        Assert.Throws<ArgumentException>(() => PixColormap.DeserializeFromMemory(rgb, 3, 257));
+        Assert.ThrowsAny<ArgumentException>(() => cmap.SerializeToMemory(5, out _));
+        Assert.ThrowsAny<ArgumentException>(() => PixColormap.DeserializeFromMemory(rgb, 5, 1));
+        Assert.ThrowsAny<ArgumentException>(() => PixColormap.DeserializeFromMemory(rgb, 3, 0));
+        Assert.ThrowsAny<ArgumentException>(() => PixColormap.DeserializeFromMemory(rgb, 3, 257));
     }
 
     [Fact]
@@ -528,7 +528,7 @@ public class ColormapTests
         byte[] data = { 0x00, 0x0f, 0xff, 0xab, 0xcd, 0x01 };
         Assert.Equal("< 000fff abcd01 >", PixColormap.ConvertToHex(data, 2));
         Assert.Equal("< 000fff >", PixColormap.ConvertToHex(data, 1));
-        Assert.Throws<ArgumentException>(() => PixColormap.ConvertToHex(data, 0));
+        Assert.ThrowsAny<ArgumentException>(() => PixColormap.ConvertToHex(data, 0));
     }
 
     /*------------------------------ transforms ------------------------------*/
@@ -547,7 +547,7 @@ public class ColormapTests
         cmap.GetColor(0, out r, out g, out b);
         Assert.Equal((50 + (int)(0.5f * 205), 100 + (int)(0.5f * 155), 0 + (int)(0.5f * 255)), (r, g, b));
 
-        Assert.Throws<ArgumentException>(() => cmap.ShiftIntensity(1.5f));
+        Assert.ThrowsAny<ArgumentException>(() => cmap.ShiftIntensity(1.5f));
     }
 
     [Fact]
@@ -557,6 +557,6 @@ public class ColormapTests
         cmap.GammaTRC(1.0f, 0, 255);   /* no-op: numaGammaTRC is not needed */
         cmap.GetColor(0, out int r, out int g, out int b);
         Assert.Equal((1, 2, 3), (r, g, b));
-        Assert.Throws<ArgumentException>(() => cmap.GammaTRC(2.0f, 100, 100));
+        Assert.ThrowsAny<ArgumentException>(() => cmap.GammaTRC(2.0f, 100, 100));
     }
 }

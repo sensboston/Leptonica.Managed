@@ -114,8 +114,8 @@ public class EdgeTests
     [Fact]
     public void SobelEdgeFilter_InvalidArguments()
     {
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 1).SobelEdgeFilter(L.L_ALL_EDGES));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).SobelEdgeFilter(7));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 1).SobelEdgeFilter(L.L_ALL_EDGES));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).SobelEdgeFilter(7));
     }
 
     [Fact]
@@ -151,8 +151,8 @@ public class EdgeTests
     [Fact]
     public void TwoSidedEdgeFilter_InvalidArguments()
     {
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).TwoSidedEdgeFilter(L.L_ALL_EDGES));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 1).TwoSidedEdgeFilter(L.L_VERTICAL_EDGES));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).TwoSidedEdgeFilter(L.L_ALL_EDGES));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 1).TwoSidedEdgeFilter(L.L_VERTICAL_EDGES));
     }
 
     [Fact]
@@ -168,8 +168,8 @@ public class EdgeTests
     [Fact]
     public void GetEdgeProfile_InvalidArguments()
     {
-        Assert.Throws<ArgumentException>(() => Blob().GetEdgeProfile(9));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).GetEdgeProfile(L.L_FROM_LEFT));
+        Assert.ThrowsAny<ArgumentException>(() => Blob().GetEdgeProfile(9));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).GetEdgeProfile(L.L_FROM_LEFT));
     }
 
     [Fact]
@@ -188,8 +188,8 @@ public class EdgeTests
         // Column 0 is OFF everywhere.
         Assert.Equal(3, pix.GetLastOffPixelInRun(0, 0, L.L_FROM_TOP));
         Assert.Equal(0, pix.GetLastOffPixelInRun(0, 3, L.L_FROM_BOT));
-        Assert.Throws<ArgumentException>(() => pix.GetLastOffPixelInRun(0, 0, 5));
-        Assert.Throws<ArgumentException>(() => pix.GetLastOnPixelInRun(0, 0, -1));
+        Assert.ThrowsAny<ArgumentException>(() => pix.GetLastOffPixelInRun(0, 0, 5));
+        Assert.ThrowsAny<ArgumentException>(() => pix.GetLastOnPixelInRun(0, 0, -1));
     }
 
     [Fact]
@@ -235,9 +235,9 @@ public class EdgeTests
     public void MeasureEdgeSmoothness_InvalidArguments()
     {
         Pix pix = Blob();
-        Assert.Throws<ArgumentException>(() => pix.MeasureEdgeSmoothness(9, 1, 1, out _, out _, out _));
-        Assert.Throws<ArgumentException>(() => pix.MeasureEdgeSmoothness(L.L_FROM_LEFT, 0, 1, out _, out _, out _));
-        Assert.Throws<ArgumentException>(() => pix.MeasureEdgeSmoothness(L.L_FROM_LEFT, 1, 0, out _, out _, out _));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).MeasureEdgeSmoothness(L.L_FROM_LEFT, 1, 1, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.MeasureEdgeSmoothness(9, 1, 1, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.MeasureEdgeSmoothness(L.L_FROM_LEFT, 0, 1, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.MeasureEdgeSmoothness(L.L_FROM_LEFT, 1, 0, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).MeasureEdgeSmoothness(L.L_FROM_LEFT, 1, 1, out _, out _, out _));
     }
 }

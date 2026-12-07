@@ -310,7 +310,7 @@ public class PixConvTests
         Pix copy = pix.RemoveColormapGeneral(L.REMOVE_CMAP_TO_GRAYSCALE, L.L_COPY);
         Assert.NotSame(pix, copy);
         Assert.Equal(pix.Data, copy.Data);
-        Assert.Throws<ArgumentException>(() => pix.RemoveColormapGeneral(L.REMOVE_CMAP_TO_GRAYSCALE, 7));
+        Assert.ThrowsAny<ArgumentException>(() => pix.RemoveColormapGeneral(L.REMOVE_CMAP_TO_GRAYSCALE, 7));
 
         Pix cm = MakeCmapPix(4, 4, 8, 4, new Random(1), color: false);
         Assert.Null(cm.RemoveColormapGeneral(L.REMOVE_CMAP_TO_GRAYSCALE, L.L_CLONE).Colormap);
@@ -336,7 +336,7 @@ public class PixConvTests
         pix.AddGrayColormap8();
         Assert.Same(same, pix.Colormap);
 
-        Assert.Throws<ArgumentException>(() => Pix.Create(3, 1, 4).AddGrayColormap8());
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(3, 1, 4).AddGrayColormap8());
     }
 
     /*------------------------------------------------------------*
@@ -410,8 +410,8 @@ public class PixConvTests
         Pix pix = MakeRgb((100, 200, 40));
         // weights (1, 1, 2) are scaled to (0.25, 0.25, 0.5): 25 + 50 + 20 + 0.5
         Assert.Equal(95u, Px(pix.ConvertRGBToGray(1.0f, 1.0f, 2.0f), 0, 0));
-        Assert.Throws<ArgumentException>(() => pix.ConvertRGBToGray(-0.1f, 0.5f, 0.6f));
-        Assert.Throws<ArgumentException>(() => Pix.Create(2, 2, 8).ConvertRGBToGray(0.3f, 0.5f, 0.2f));
+        Assert.ThrowsAny<ArgumentException>(() => pix.ConvertRGBToGray(-0.1f, 0.5f, 0.6f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(2, 2, 8).ConvertRGBToGray(0.3f, 0.5f, 0.2f));
     }
 
     [Fact]
@@ -433,7 +433,7 @@ public class PixConvTests
         Assert.Equal(0u, Px(pix.ConvertRGBToGrayMinMax(L.L_CHOOSE_MIN_BOOST), 0, 0));   // 10 * 10 / 180
         Assert.Equal(222u, Px(pix.ConvertRGBToGrayMinMax(L.L_CHOOSE_MAX_BOOST), 0, 0)); // 200 * 200 / 180
         Assert.Equal(255u, Px(pix.ConvertRGBToGrayMinMax(L.L_CHOOSE_MAX_BOOST), 1, 0)); // clipped
-        Assert.Throws<ArgumentException>(() => pix.ConvertRGBToGrayMinMax(99));
+        Assert.ThrowsAny<ArgumentException>(() => pix.ConvertRGBToGrayMinMax(99));
     }
 
     [Fact]
@@ -449,9 +449,9 @@ public class PixConvTests
         Assert.Equal(89u, Px(pix.ConvertRGBToGrayGeneral(L.L_SELECT_AVERAGE, 0, 0, 0), 0, 0));
         // 0.5 * 10 + 0.25 * 200 + 0.25 * 60 + 0.5 = 70.5 --> 70
         Assert.Equal(70u, Px(pix.ConvertRGBToGrayGeneral(L.L_SELECT_WEIGHTED, 0.5f, 0.25f, 0.25f), 0, 0));
-        Assert.Throws<ArgumentException>(() => pix.ConvertRGBToGrayGeneral(L.L_SELECT_WEIGHTED, 0.5f, 0.5f, 0.5f));
-        Assert.Throws<ArgumentException>(() => pix.ConvertRGBToGrayGeneral(L.L_SELECT_WEIGHTED, -0.5f, 1.0f, 0.5f));
-        Assert.Throws<ArgumentException>(() => pix.ConvertRGBToGrayGeneral(77, 0, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.ConvertRGBToGrayGeneral(L.L_SELECT_WEIGHTED, 0.5f, 0.5f, 0.5f));
+        Assert.ThrowsAny<ArgumentException>(() => pix.ConvertRGBToGrayGeneral(L.L_SELECT_WEIGHTED, -0.5f, 1.0f, 0.5f));
+        Assert.ThrowsAny<ArgumentException>(() => pix.ConvertRGBToGrayGeneral(77, 0, 0, 0));
     }
 
     [Fact]
@@ -464,9 +464,9 @@ public class PixConvTests
         // sval = 127, fullsat = 127: (127 * 127 + 128 * 50) / 255 = 88
         Assert.Equal(88u, Px(pixd, 2, 0));
         Assert.Equal(0u, Px(pixd, 3, 0));
-        Assert.Throws<ArgumentException>(() => pix.ConvertRGBToGraySatBoost(0));
-        Assert.Throws<ArgumentException>(() => pix.ConvertRGBToGraySatBoost(256));
-        Assert.Throws<ArgumentException>(() => Pix.Create(2, 2, 8).ConvertRGBToGraySatBoost(100));
+        Assert.ThrowsAny<ArgumentException>(() => pix.ConvertRGBToGraySatBoost(0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.ConvertRGBToGraySatBoost(256));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(2, 2, 8).ConvertRGBToGraySatBoost(100));
     }
 
     [Fact]
@@ -478,16 +478,16 @@ public class PixConvTests
         Assert.Equal(0u, Px(pixd, 1, 0));     // 10 - 100 clipped to 0
         Assert.Equal(127u, Px(pixd, 2, 0));   // 255 - 255 + 127.5 truncated
         Assert.Equal(255u, Px(pix.ConvertRGBToGrayArb(2.0f, 2.0f, 2.0f), 2, 0));
-        Assert.Throws<ArgumentException>(() => pix.ConvertRGBToGrayArb(0.0f, -1.0f, 0.0f));
+        Assert.ThrowsAny<ArgumentException>(() => pix.ConvertRGBToGrayArb(0.0f, -1.0f, 0.0f));
     }
 
     [Fact]
     public void ConvertRGBToBinaryArbRejectsBadArguments()
     {
         Pix pix = MakeRgb((1, 2, 3));
-        Assert.Throws<ArgumentException>(() => pix.ConvertRGBToBinaryArb(0.0f, 0.0f, 0.0f, 100, L.L_SELECT_IF_LT));
-        Assert.Throws<ArgumentException>(() => pix.ConvertRGBToBinaryArb(0.3f, 0.5f, 0.2f, 100, 99));
-        Assert.Throws<ArgumentException>(() => Pix.Create(2, 2, 8).ConvertRGBToBinaryArb(0.3f, 0.5f, 0.2f, 100, L.L_SELECT_IF_LT));
+        Assert.ThrowsAny<ArgumentException>(() => pix.ConvertRGBToBinaryArb(0.0f, 0.0f, 0.0f, 100, L.L_SELECT_IF_LT));
+        Assert.ThrowsAny<ArgumentException>(() => pix.ConvertRGBToBinaryArb(0.3f, 0.5f, 0.2f, 100, 99));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(2, 2, 8).ConvertRGBToBinaryArb(0.3f, 0.5f, 0.2f, 100, L.L_SELECT_IF_LT));
     }
 
     /*------------------------------------------------------------*
@@ -553,8 +553,8 @@ public class PixConvTests
         Assert.Equal(20, manyd.Colormap!.Count);
         Assert.Equal(19u, Px(manyd, 19, 0));
 
-        Assert.Throws<ArgumentException>(() => Pix.Create(2, 2, 1).ConvertGrayToColormap());
-        Assert.Throws<ArgumentException>(() => Pix.Create(2, 2, 4).ConvertGrayToColormap8(2));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(2, 2, 1).ConvertGrayToColormap());
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(2, 2, 4).ConvertGrayToColormap8(2));
     }
 
     [Fact]
@@ -581,7 +581,7 @@ public class PixConvTests
         // a colormapped source is first converted to gray
         Pix cm = pix.ConvertGrayToColormap();
         Assert.Equal(Px(pixc, 1, 0), Px(cm.ColorizeGray(color, 0), 1, 0));
-        Assert.Throws<ArgumentException>(() => Pix.Create(2, 2, 4).ColorizeGray(color, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(2, 2, 4).ColorizeGray(color, 0));
     }
 
     /*------------------------------------------------------------*
@@ -614,8 +614,8 @@ public class PixConvTests
             Assert.Equal(expMs[x], Px(auto, x, 0));   // max > 255: uses the MSB
         }
         Assert.Equal(8, ls.Depth);
-        Assert.Throws<ArgumentException>(() => pix.Convert16To8(99));
-        Assert.Throws<ArgumentException>(() => Pix.Create(2, 2, 8).Convert16To8(L.L_LS_BYTE));
+        Assert.ThrowsAny<ArgumentException>(() => pix.Convert16To8(99));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(2, 2, 8).Convert16To8(L.L_LS_BYTE));
     }
 
     [Fact]
@@ -656,7 +656,7 @@ public class PixConvTests
         Assert.Equal(0x12u, Px(pixd16, 0, 0));
         Assert.Equal(0xffu, Px(pixd16, 1, 0));
         Assert.NotNull(pixd16.Colormap);
-        Assert.Throws<ArgumentException>(() => Pix.Create(2, 2, 4).ConvertGrayToFalseColor(1.0f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(2, 2, 4).ConvertGrayToFalseColor(1.0f));
     }
 
     [Fact]
@@ -664,7 +664,7 @@ public class PixConvTests
     {
         Pix cm = MakeCmapPix(4, 4, 8, 4, new Random(2), color: false);
         Assert.Same(cm, cm.QuantizeIfFewColors(0, 0, 4));
-        Assert.Throws<ArgumentException>(() => Pix.Create(2, 2, 4).QuantizeIfFewColors(0, 0, 4));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(2, 2, 4).QuantizeIfFewColors(0, 0, 4));
     }
 
     /*------------------------------------------------------------*
@@ -735,18 +735,18 @@ public class PixConvTests
         Assert.Same(pixd, Pix.Convert1To8(pixd, pix, 1, 2));
         AssertUnpacked(pix, pixd, 8, 1, 2);
 
-        Assert.Throws<ArgumentException>(() => Pix.Convert1To8(Pix.Create(19, 4, 8), pix, 0, 255));
-        Assert.Throws<ArgumentException>(() => Pix.Convert1To8(Pix.Create(20, 4, 4), pix, 0, 255));
-        Assert.Throws<ArgumentException>(() => Pix.Convert1To2(Pix.Create(20, 4, 4), pix, 0, 3));
-        Assert.Throws<ArgumentException>(() => Pix.Convert1To4(Pix.Create(20, 4, 8), pix, 0, 15));
-        Assert.Throws<ArgumentException>(() => Pix.Convert1To16(Pix.Create(20, 4, 8), pix, 0, 1));
-        Assert.Throws<ArgumentException>(() => Pix.Convert1To32(Pix.Create(20, 4, 8), pix, 0, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Convert1To8(Pix.Create(19, 4, 8), pix, 0, 255));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Convert1To8(Pix.Create(20, 4, 4), pix, 0, 255));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Convert1To2(Pix.Create(20, 4, 4), pix, 0, 3));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Convert1To4(Pix.Create(20, 4, 8), pix, 0, 15));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Convert1To16(Pix.Create(20, 4, 8), pix, 0, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Convert1To32(Pix.Create(20, 4, 8), pix, 0, 1));
         Pix gray = Pix.Create(20, 4, 8);
-        Assert.Throws<ArgumentException>(() => Pix.Convert1To8(null, gray, 0, 255));
-        Assert.Throws<ArgumentException>(() => Pix.Convert1To2(null, gray, 0, 3));
-        Assert.Throws<ArgumentException>(() => Pix.Convert1To4(null, gray, 0, 15));
-        Assert.Throws<ArgumentException>(() => Pix.Convert1To16(null, gray, 0, 1));
-        Assert.Throws<ArgumentException>(() => Pix.Convert1To32(null, gray, 0, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Convert1To8(null, gray, 0, 255));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Convert1To2(null, gray, 0, 3));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Convert1To4(null, gray, 0, 15));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Convert1To16(null, gray, 0, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Convert1To32(null, gray, 0, 1));
     }
 
     [Theory]
@@ -767,9 +767,9 @@ public class PixConvTests
     public void UnpackBinaryInvalidArguments()
     {
         Pix pix = Pix.Create(5, 5, 1);
-        Assert.Throws<ArgumentException>(() => pix.UnpackBinary(1, 0));
-        Assert.Throws<ArgumentException>(() => pix.UnpackBinary(24, 0));
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 8).UnpackBinary(8, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.UnpackBinary(1, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.UnpackBinary(24, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 8).UnpackBinary(8, 0));
     }
 
     [Fact]
@@ -787,7 +787,7 @@ public class PixConvTests
             Assert.Equal((0, 0, 0), (r1, g1, b1));
             AssertUnpacked(pix, pixd, d, 0, 1);
         }
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 8).Convert1To8Cmap());
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 8).Convert1To8Cmap());
     }
 
     /*------------------------------------------------------------*
@@ -861,7 +861,7 @@ public class PixConvTests
         Assert.Equal(8, pixg.Depth);
         // 0.3 * 40 + 0.5 * 50 + 0.2 * 60 + 0.5 = 49.5 --> 49
         Assert.Equal(49u, Px(pixg, 1, 0));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 1, 4).Convert2To8(0, 1, 2, 3, false));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 1, 4).Convert2To8(0, 1, 2, 3, false));
     }
 
     [Fact]
@@ -914,7 +914,7 @@ public class PixConvTests
         Assert.Null(gray.Colormap);
         // index 10: 0.3 * 10 + 0.5 * 20 + 0.2 * 30 + 0.5 = 19.5 --> 19
         Assert.Equal(19u, Px(gray, 2, 0));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 1, 2).Convert4To8(false));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 1, 2).Convert4To8(false));
     }
 
     [Fact]
@@ -945,9 +945,9 @@ public class PixConvTests
         pix.SetPixel(2, 0, 1);
         Assert.Equal(140u, Px(pix.Convert8To16(0), 1, 0));
 
-        Assert.Throws<ArgumentException>(() => pix.Convert8To16(-1));
-        Assert.Throws<ArgumentException>(() => pix.Convert8To16(9));
-        Assert.Throws<ArgumentException>(() => Pix.Create(3, 1, 4).Convert8To16(0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.Convert8To16(-1));
+        Assert.ThrowsAny<ArgumentException>(() => pix.Convert8To16(9));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(3, 1, 4).Convert8To16(0));
     }
 
     /*------------------------------------------------------------*
@@ -974,7 +974,7 @@ public class PixConvTests
                 for (int x = 0; x < w; x++)
                     Assert.Equal(Px(p, x, y) >> 6, Px(q, x, y));
         }
-        Assert.Throws<ArgumentException>(() => Pix.Create(3, 1, 4).Convert8To2());
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(3, 1, 4).Convert8To2());
     }
 
     [Fact]
@@ -989,7 +989,7 @@ public class PixConvTests
                 for (int x = 0; x < w; x++)
                     Assert.Equal(Px(p, x, y) >> 4, Px(q, x, y));
         }
-        Assert.Throws<ArgumentException>(() => Pix.Create(3, 1, 2).Convert8To4());
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(3, 1, 2).Convert8To4());
     }
 
     [Fact]
@@ -1037,7 +1037,7 @@ public class PixConvTests
         // colormap: removed to gray
         Pix pc = MakeCmapPix(5, 1, 2, 4, new Random(3), color: false);
         Assert.Null(pc.ConvertTo2().Colormap);
-        Assert.Throws<ArgumentException>(() => Pix.Create(3, 1, 16).ConvertTo2());
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(3, 1, 16).ConvertTo2());
     }
 
     [Fact]
@@ -1070,7 +1070,7 @@ public class PixConvTests
         Assert.Equal(7u, Px(q8, 0, 0));
         Assert.Equal(15u, Px(q8, 1, 0));
         Assert.Equal(8u, Px(MakeRgb((100, 200, 50)).ConvertTo4(), 0, 0));   // gray 140 = 0x8c
-        Assert.Throws<ArgumentException>(() => Pix.Create(3, 1, 16).ConvertTo4());
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(3, 1, 16).ConvertTo4());
     }
 
     /*------------------------------------------------------------*
@@ -1110,7 +1110,7 @@ public class PixConvTests
         Assert.Null(out3.Colormap);
         Assert.Equal(pix.Data, out3.Data);
 
-        Assert.Throws<ArgumentException>(() => pix.ConvertTo1BySampling(0, 128));
+        Assert.ThrowsAny<ArgumentException>(() => pix.ConvertTo1BySampling(0, 128));
     }
 
     /*------------------------------------------------------------*
@@ -1168,7 +1168,7 @@ public class PixConvTests
         Pix q24 = p32.Convert32To24().ConvertTo8(false);
         Assert.Equal(140u, Px(q24, 0, 0));
 
-        Assert.Throws<ArgumentException>(() => Pix.Create(3, 1, 8).ConvertTo8BySampling(0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(3, 1, 8).ConvertTo8BySampling(0, 0));
     }
 
     [Fact]
@@ -1200,7 +1200,7 @@ public class PixConvTests
     {
         Pix p4 = RandomPix(new Random(7), 5, 2, 4);
         Assert.NotNull(p4.ConvertTo8Colormap(0).Colormap);
-        Assert.Throws<ArgumentException>(() => Pix.Create(3, 1, 24).ConvertTo8Colormap(0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(3, 1, 24).ConvertTo8Colormap(0));
     }
 
     [Fact]
@@ -1219,7 +1219,7 @@ public class PixConvTests
         Pix q8 = p8.ConvertTo16();
         Assert.Equal(0x1212u, Px(q8, 0, 0));
         Assert.Equal(0xffffu, Px(q8, 1, 0));
-        Assert.Throws<ArgumentException>(() => Pix.Create(3, 1, 4).ConvertTo16());
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(3, 1, 4).ConvertTo16());
     }
 
     /*------------------------------------------------------------*
@@ -1247,7 +1247,7 @@ public class PixConvTests
         Pix pixc = pix.Convert8To32();
         Assert.Equal(Rgb(10, 20, 30), Px(pixc, 0, 0));
         Assert.Equal(Rgb(1, 2, 3), Px(pixc, 1, 0));
-        Assert.Throws<ArgumentException>(() => Pix.Create(3, 1, 4).Convert8To32());
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(3, 1, 4).Convert8To32());
     }
 
     [Fact]
@@ -1287,7 +1287,7 @@ public class PixConvTests
 
         Pix q24 = p32.Convert32To24().ConvertTo32();
         Assert.Equal(Rgb(1, 2, 3), Px(q24, 0, 0));
-        Assert.Throws<ArgumentException>(() => Pix.Create(3, 1, 32).ConvertTo32BySampling(0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(3, 1, 32).ConvertTo32BySampling(0));
     }
 
     [Fact]
@@ -1315,8 +1315,8 @@ public class PixConvTests
         Pix p24 = p32.Convert32To24();
         byte[] bytes = System.Runtime.InteropServices.MemoryMarshal.AsBytes(p24.Data.AsSpan()).ToArray();
         Assert.Equal(new byte[] { 0x11, 0x22, 0x33, 0x44, 0x55, 0x66 }, bytes[..6]);
-        Assert.Throws<ArgumentException>(() => Pix.Create(3, 1, 8).Convert24To32());
-        Assert.Throws<ArgumentException>(() => Pix.Create(3, 1, 8).Convert32To24());
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(3, 1, 8).Convert24To32());
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(3, 1, 8).Convert32To24());
     }
 
     [Fact]
@@ -1343,7 +1343,7 @@ public class PixConvTests
         Pix col = MakeCmapPix(5, 1, 4, 5, new Random(9), color: true);
         Assert.Equal(32, col.ConvertTo8Or32(L.L_CLONE, 0).Depth);
 
-        Assert.Throws<ArgumentException>(() => p8.ConvertTo8Or32(7, 0));
+        Assert.ThrowsAny<ArgumentException>(() => p8.ConvertTo8Or32(7, 0));
     }
 
     /*------------------------------------------------------------*
@@ -1373,8 +1373,8 @@ public class PixConvTests
         Assert.Equal(0xabcdu, Px(clip, 1, 0));
         Assert.Equal(0xffffu, Px(clip, 2, 0));
 
-        Assert.Throws<ArgumentException>(() => pix.Convert32To16(L.L_LS_BYTE));
-        Assert.Throws<ArgumentException>(() => Pix.Create(3, 1, 8).Convert32To16(L.L_LS_TWO_BYTES));
+        Assert.ThrowsAny<ArgumentException>(() => pix.Convert32To16(L.L_LS_BYTE));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(3, 1, 8).Convert32To16(L.L_LS_TWO_BYTES));
     }
 
     [Fact]
@@ -1395,8 +1395,8 @@ public class PixConvTests
         Assert.Equal(0xffu, Px(c, 0, 0));
         Assert.Equal(0xffu, Px(c, 1, 0));
 
-        Assert.Throws<ArgumentException>(() => pix.Convert32To8(99, L.L_LS_BYTE));
-        Assert.Throws<ArgumentException>(() => pix.Convert32To8(L.L_LS_TWO_BYTES, L.L_AUTO_BYTE));
+        Assert.ThrowsAny<ArgumentException>(() => pix.Convert32To8(99, L.L_LS_BYTE));
+        Assert.ThrowsAny<ArgumentException>(() => pix.Convert32To8(L.L_LS_TWO_BYTES, L.L_AUTO_BYTE));
     }
 
     /*------------------------------------------------------------*
@@ -1432,8 +1432,8 @@ public class PixConvTests
         Assert.Same(pix, same);
         Assert.NotNull(pix.Colormap);
 
-        Assert.Throws<ArgumentException>(() => Pix.AddAlphaTo1bpp(Pix.Create(5, 2, 1), Pix.Create(5, 2, 1)));
-        Assert.Throws<ArgumentException>(() => Pix.AddAlphaTo1bpp(null, Pix.Create(5, 2, 8)));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.AddAlphaTo1bpp(Pix.Create(5, 2, 1), Pix.Create(5, 2, 1)));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.AddAlphaTo1bpp(null, Pix.Create(5, 2, 8)));
     }
 
     [Fact]
@@ -1464,11 +1464,11 @@ public class PixConvTests
         Assert.NotSame(p8, c);
         Assert.Equal(p8.Data, c.Data);
 
-        Assert.Throws<ArgumentException>(() => p8.ConvertLossless(4));
-        Assert.Throws<ArgumentException>(() => p8.ConvertLossless(16));
-        Assert.Throws<ArgumentException>(() => Pix.Create(3, 1, 16).ConvertLossless(8));
+        Assert.ThrowsAny<ArgumentException>(() => p8.ConvertLossless(4));
+        Assert.ThrowsAny<ArgumentException>(() => p8.ConvertLossless(16));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(3, 1, 16).ConvertLossless(8));
         Pix cm = MakeCmapPix(3, 1, 4, 4, rng, color: false);
-        Assert.Throws<ArgumentException>(() => cm.ConvertLossless(8));
+        Assert.ThrowsAny<ArgumentException>(() => cm.ConvertLossless(8));
     }
 
     [Fact]
@@ -1517,7 +1517,7 @@ public class PixConvTests
         Assert.Equal(8, c2.ConvertForPSWrap().Depth);
 
         Assert.Equal(0x12u, Px(Make16(0x1234).ConvertForPSWrap(), 0, 0));
-        Assert.Throws<ArgumentException>(() => Pix.Create(3, 1, 24).ConvertForPSWrap());
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(3, 1, 24).ConvertForPSWrap());
     }
 
     [Fact]
@@ -1543,7 +1543,7 @@ public class PixConvTests
                 Assert.Equal(dark ? 0u : 1u, Px(pixe, x, y));
             }
         }
-        Assert.Throws<ArgumentException>(() => Pix.Create(3, 3, 8).ConvertCmapTo1());
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(3, 3, 8).ConvertCmapTo1());
     }
 
     // 8 bpp, 4 colors: two dark (indices 0, 1) and two light (2, 3). Row 0 uses a dark index
@@ -1592,11 +1592,11 @@ public class PixConvTests
     public void ConvertToSubpixelRGBRejectsBadArguments()
     {
         Pix gray = Pix.Create(6, 6, 8);
-        Assert.Throws<ArgumentException>(() => gray.ConvertToSubpixelRGB(0.0f, 1.0f, L.L_SUBPIXEL_ORDER_RGB));
-        Assert.Throws<ArgumentException>(() => gray.ConvertToSubpixelRGB(1.0f, 1.0f, 9));
-        Assert.Throws<ArgumentException>(() => Pix.Create(6, 6, 4).ConvertToSubpixelRGB(1.0f, 1.0f, L.L_SUBPIXEL_ORDER_RGB));
-        Assert.Throws<ArgumentException>(() => Pix.Create(6, 6, 4).ConvertGrayToSubpixelRGB(1.0f, 1.0f, L.L_SUBPIXEL_ORDER_RGB));
-        Assert.Throws<ArgumentException>(() => gray.ConvertColorToSubpixelRGB(1.0f, 1.0f, L.L_SUBPIXEL_ORDER_RGB));
-        Assert.Throws<ArgumentException>(() => gray.ConvertGrayToSubpixelRGB(1.0f, -1.0f, L.L_SUBPIXEL_ORDER_RGB));
+        Assert.ThrowsAny<ArgumentException>(() => gray.ConvertToSubpixelRGB(0.0f, 1.0f, L.L_SUBPIXEL_ORDER_RGB));
+        Assert.ThrowsAny<ArgumentException>(() => gray.ConvertToSubpixelRGB(1.0f, 1.0f, 9));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(6, 6, 4).ConvertToSubpixelRGB(1.0f, 1.0f, L.L_SUBPIXEL_ORDER_RGB));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(6, 6, 4).ConvertGrayToSubpixelRGB(1.0f, 1.0f, L.L_SUBPIXEL_ORDER_RGB));
+        Assert.ThrowsAny<ArgumentException>(() => gray.ConvertColorToSubpixelRGB(1.0f, 1.0f, L.L_SUBPIXEL_ORDER_RGB));
+        Assert.ThrowsAny<ArgumentException>(() => gray.ConvertGrayToSubpixelRGB(1.0f, -1.0f, L.L_SUBPIXEL_ORDER_RGB));
     }
 }

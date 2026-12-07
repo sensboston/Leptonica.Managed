@@ -71,7 +71,7 @@ public class Pix5Tests
         Pix pix = Rects(8, 5, (1, 1, 3, 2), (6, 4, 1, 1));  /* 6 + 1 = 7 fg of 40 */
         Assert.Equal(7f / 40f, pix.FindAreaFraction(null));
         Assert.Equal(0f, Pix.Create(8, 5, 1).FindAreaFraction(null));
-        Assert.Throws<ArgumentException>(() => Make(3, 3, 8).FindAreaFraction(null));
+        Assert.ThrowsAny<ArgumentException>(() => Make(3, 3, 8).FindAreaFraction(null));
     }
 
     [Fact]
@@ -322,7 +322,7 @@ public class Pix5Tests
         Assert.NotSame(pix, same);
         Assert.Equal(pix.Data, same.Data);
 
-        Assert.Throws<ArgumentException>(() => pix.ResizeToMatch(null, 0, 4));
+        Assert.ThrowsAny<ArgumentException>(() => pix.ResizeToMatch(null, 0, 4));
     }
 
     [Fact]
@@ -380,10 +380,10 @@ public class Pix5Tests
     [Fact]
     public void MakeFrameMask_InvalidArguments()
     {
-        Assert.Throws<ArgumentException>(() => Pix.MakeFrameMask(0, 5, 0f, 1f, 0f, 1f));
-        Assert.Throws<ArgumentException>(() => Pix.MakeFrameMask(5, 5, -0.1f, 1f, 0f, 1f));
-        Assert.Throws<ArgumentException>(() => Pix.MakeFrameMask(5, 5, 0f, 1.5f, 0f, 1f));
-        Assert.Throws<ArgumentException>(() => Pix.MakeFrameMask(5, 5, 0.6f, 0.4f, 0f, 1f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.MakeFrameMask(0, 5, 0f, 1f, 0f, 1f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.MakeFrameMask(5, 5, -0.1f, 1f, 0f, 1f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.MakeFrameMask(5, 5, 0f, 1.5f, 0f, 1f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.MakeFrameMask(5, 5, 0.6f, 0.4f, 0f, 1f));
     }
 
     [Fact]
@@ -404,9 +404,9 @@ public class Pix5Tests
         /* hf == vf == 0: inner covers everything */
         Assert.Equal(16 * 8, CountOn(Pix.MakeSymmetricMask(16, 8, 0f, 0f, L.L_USE_INNER)));
 
-        Assert.Throws<ArgumentException>(() => Pix.MakeSymmetricMask(16, 8, 0.5f, 0.5f, 7));
-        Assert.Throws<ArgumentException>(() => Pix.MakeSymmetricMask(16, 8, 1.5f, 0.5f, L.L_USE_INNER));
-        Assert.Throws<ArgumentException>(() => Pix.MakeSymmetricMask(0, 8, 0.5f, 0.5f, L.L_USE_INNER));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.MakeSymmetricMask(16, 8, 0.5f, 0.5f, 7));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.MakeSymmetricMask(16, 8, 1.5f, 0.5f, L.L_USE_INNER));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.MakeSymmetricMask(0, 8, 0.5f, 0.5f, L.L_USE_INNER));
     }
 
     [Fact]
@@ -524,10 +524,10 @@ public class Pix5Tests
         Assert.False(pix.ScanForForeground(Box.Create(0, 0, 4, 4), L.L_FROM_LEFT, out loc));
         Assert.Equal(0, loc);
 
-        Assert.Throws<ArgumentException>(() => pix.ScanForForeground(null, 17, out _));
-        Assert.Throws<ArgumentException>(() => pix.ScanForForeground(Box.Create(30, 30, 2, 2),
+        Assert.ThrowsAny<ArgumentException>(() => pix.ScanForForeground(null, 17, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.ScanForForeground(Box.Create(30, 30, 2, 2),
                                                                       L.L_FROM_LEFT, out _));
-        Assert.Throws<ArgumentException>(() => Make(4, 4, 8).ScanForForeground(null, L.L_FROM_LEFT, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Make(4, 4, 8).ScanForForeground(null, L.L_FROM_LEFT, out _));
     }
 
     [Fact]
@@ -554,7 +554,7 @@ public class Pix5Tests
         Assert.Null(clip);
         Assert.Null(boxd);
 
-        Assert.Throws<ArgumentException>(
+        Assert.ThrowsAny<ArgumentException>(
             () => pix.ClipBoxToForeground(Box.Create(25, 0, 4, 4), out _, out _));
     }
 
@@ -585,10 +585,10 @@ public class Pix5Tests
         /* no column reaches the high threshold */
         Assert.False(pix.ScanForEdge(null, 3, 9, 4, 1, L.L_FROM_LEFT, out _));
 
-        Assert.Throws<ArgumentException>(() => pix.ScanForEdge(null, 0, 6, 2, 1, L.L_FROM_LEFT, out _));
-        Assert.Throws<ArgumentException>(() => pix.ScanForEdge(null, 7, 6, 2, 1, L.L_FROM_LEFT, out _));
-        Assert.Throws<ArgumentException>(() => pix.ScanForEdge(null, 3, 6, 0, 1, L.L_FROM_LEFT, out _));
-        Assert.Throws<ArgumentException>(() => pix.ScanForEdge(null, 3, 6, 2, 1, 42, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.ScanForEdge(null, 0, 6, 2, 1, L.L_FROM_LEFT, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.ScanForEdge(null, 7, 6, 2, 1, L.L_FROM_LEFT, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.ScanForEdge(null, 3, 6, 0, 1, L.L_FROM_LEFT, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.ScanForEdge(null, 3, 6, 2, 1, 42, out _));
     }
 
     [Fact]
@@ -624,9 +624,9 @@ public class Pix5Tests
         Assert.Equal((3, 2, 12, 8), G(boxd!));
         Assert.NotNull(clip);
 
-        Assert.Throws<ArgumentException>(() => pix.ClipBoxToEdges(null, 0, 1, 1, 1, out _, out _));
-        Assert.Throws<ArgumentException>(() => pix.ClipBoxToEdges(null, 5, 4, 1, 1, out _, out _));
-        Assert.Throws<ArgumentException>(() => pix.ClipBoxToEdges(null, 1, 2, 0, 1, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.ClipBoxToEdges(null, 0, 1, 1, 1, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.ClipBoxToEdges(null, 5, 4, 1, 1, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.ClipBoxToEdges(null, 1, 2, 0, 1, out _, out _));
     }
 
     /*---------------- Pixel averages, reversals, variance on lines -----------*/
@@ -682,10 +682,10 @@ public class Pix5Tests
     [Fact]
     public void ExtractOnLine_InvalidArguments()
     {
-        Assert.Throws<ArgumentException>(() => Make(4, 4, 16).ExtractOnLine(0, 0, 3, 0, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Make(4, 4, 16).ExtractOnLine(0, 0, 3, 0, 1));
         Pix cm = Make(4, 4, 8);
         cm.SetColormap(PixColormap.Create(8));
-        Assert.Throws<ArgumentException>(() => cm.ExtractOnLine(0, 0, 3, 0, 1));
+        Assert.ThrowsAny<ArgumentException>(() => cm.ExtractOnLine(0, 0, 3, 0, 1));
     }
 
     [Fact]
@@ -720,10 +720,10 @@ public class Pix5Tests
     public void AverageOnLine_InvalidArguments()
     {
         Pix pix = Lines8();
-        Assert.Throws<ArgumentException>(() => pix.AverageOnLine(3, 1, 1, 1, 1));
-        Assert.Throws<ArgumentException>(() => pix.AverageOnLine(0, 2, 4, 1, 1));
-        Assert.Throws<ArgumentException>(() => pix.AverageOnLine(0, 0, 4, 2, 1));
-        Assert.Throws<ArgumentException>(() => Make(4, 4, 32).AverageOnLine(0, 0, 3, 0, 1));
+        Assert.ThrowsAny<ArgumentException>(() => pix.AverageOnLine(3, 1, 1, 1, 1));
+        Assert.ThrowsAny<ArgumentException>(() => pix.AverageOnLine(0, 2, 4, 1, 1));
+        Assert.ThrowsAny<ArgumentException>(() => pix.AverageOnLine(0, 0, 4, 2, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Make(4, 4, 32).AverageOnLine(0, 0, 3, 0, 1));
     }
 
     private static Pix Profile8()
@@ -794,10 +794,10 @@ public class Pix5Tests
     public void AverageIntensityProfile_InvalidArguments()
     {
         Pix pix = Profile8();
-        Assert.Throws<ArgumentException>(
+        Assert.ThrowsAny<ArgumentException>(
             () => pix.AverageIntensityProfile(1.5f, L.L_HORIZONTAL_LINE, 0, 2, 1, 1));
-        Assert.Throws<ArgumentException>(() => pix.AverageIntensityProfile(1.0f, 3, 0, 2, 1, 1));
-        Assert.Throws<ArgumentException>(
+        Assert.ThrowsAny<ArgumentException>(() => pix.AverageIntensityProfile(1.0f, 3, 0, 2, 1, 1));
+        Assert.ThrowsAny<ArgumentException>(
             () => pix.AverageIntensityProfile(1.0f, L.L_HORIZONTAL_LINE, 2, 1, 1, 1));
     }
 
@@ -880,11 +880,11 @@ public class Pix5Tests
     public void WindowedVarianceOnLine_InvalidArguments()
     {
         Pix pix = Make(6, 2, 8);
-        Assert.Throws<ArgumentException>(() => pix.WindowedVarianceOnLine(L.L_HORIZONTAL_LINE, 0, 0, 5, 1));
-        Assert.Throws<ArgumentException>(() => pix.WindowedVarianceOnLine(L.L_HORIZONTAL_LINE, 2, 0, 5, 2));
-        Assert.Throws<ArgumentException>(() => pix.WindowedVarianceOnLine(L.L_VERTICAL_LINE, 6, 0, 1, 2));
-        Assert.Throws<ArgumentException>(() => pix.WindowedVarianceOnLine(3, 0, 0, 5, 2));
-        Assert.Throws<ArgumentException>(() => Make(6, 2, 1).WindowedVarianceOnLine(L.L_HORIZONTAL_LINE, 0, 0, 5, 2));
+        Assert.ThrowsAny<ArgumentException>(() => pix.WindowedVarianceOnLine(L.L_HORIZONTAL_LINE, 0, 0, 5, 1));
+        Assert.ThrowsAny<ArgumentException>(() => pix.WindowedVarianceOnLine(L.L_HORIZONTAL_LINE, 2, 0, 5, 2));
+        Assert.ThrowsAny<ArgumentException>(() => pix.WindowedVarianceOnLine(L.L_VERTICAL_LINE, 6, 0, 1, 2));
+        Assert.ThrowsAny<ArgumentException>(() => pix.WindowedVarianceOnLine(3, 0, 0, 5, 2));
+        Assert.ThrowsAny<ArgumentException>(() => Make(6, 2, 1).WindowedVarianceOnLine(L.L_HORIZONTAL_LINE, 0, 0, 5, 2));
     }
 
     [Fact]
@@ -943,11 +943,11 @@ public class Pix5Tests
     [Fact]
     public void RankTransforms_InvalidArguments()
     {
-        Assert.Throws<ArgumentException>(() => Make(4, 4, 1).RankRowTransform());
-        Assert.Throws<ArgumentException>(() => Make(4, 4, 32).RankColumnTransform());
+        Assert.ThrowsAny<ArgumentException>(() => Make(4, 4, 1).RankRowTransform());
+        Assert.ThrowsAny<ArgumentException>(() => Make(4, 4, 32).RankColumnTransform());
         Pix cm = Make(4, 4, 8);
         cm.SetColormap(PixColormap.Create(8));
-        Assert.Throws<ArgumentException>(() => cm.RankRowTransform());
-        Assert.Throws<ArgumentException>(() => cm.RankColumnTransform());
+        Assert.ThrowsAny<ArgumentException>(() => cm.RankRowTransform());
+        Assert.ThrowsAny<ArgumentException>(() => cm.RankColumnTransform());
     }
 }

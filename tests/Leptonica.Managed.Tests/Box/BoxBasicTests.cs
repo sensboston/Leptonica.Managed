@@ -31,10 +31,10 @@ public class BoxBasicTests
     [Fact]
     public void BoxCreate_Errors()
     {
-        Assert.Throws<ArgumentException>(() => Box.Create(0, 0, -1, 5));
-        Assert.Throws<ArgumentException>(() => Box.Create(0, 0, 5, -1));
-        Assert.Throws<ArgumentException>(() => Box.Create(-10, 0, 10, 5));
-        Assert.Throws<ArgumentException>(() => Box.Create(0, -10, 5, 10));
+        Assert.ThrowsAny<ArgumentException>(() => Box.Create(0, 0, -1, 5));
+        Assert.ThrowsAny<ArgumentException>(() => Box.Create(0, 0, 5, -1));
+        Assert.ThrowsAny<ArgumentException>(() => Box.Create(-10, 0, 10, 5));
+        Assert.ThrowsAny<ArgumentException>(() => Box.Create(0, -10, 5, 10));
     }
 
     [Fact]
@@ -42,8 +42,8 @@ public class BoxBasicTests
     {
         Box box = Box.Create(1, 2, 0, 0);
         Assert.False(box.IsValid());
-        Assert.Throws<ArgumentException>(() => Box.CreateValid(1, 2, 0, 5));
-        Assert.Throws<ArgumentException>(() => Box.CreateValid(1, 2, 5, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Box.CreateValid(1, 2, 0, 5));
+        Assert.ThrowsAny<ArgumentException>(() => Box.CreateValid(1, 2, 5, 0));
         Assert.True(Box.CreateValid(1, 2, 5, 5).IsValid());
     }
 
@@ -119,7 +119,7 @@ public class BoxBasicTests
         Assert.Same(box, boxa.GetBox(0, L.L_CLONE));
         Assert.NotSame(box, boxa.GetBox(1, L.L_CLONE));
         Assert.Same(box, boxa.GetBox(2, L.L_CLONE));
-        Assert.Throws<ArgumentException>(() => boxa.AddBox(box, 99));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.AddBox(box, 99));
     }
 
     [Fact]
@@ -131,9 +131,9 @@ public class BoxBasicTests
         clone.SetGeometry(77, -1, -1, -1);
         Assert.Equal(77, boxa.GetBox(1, L.L_CLONE).X);
         Assert.Equal(10, copy.X);
-        Assert.Throws<ArgumentException>(() => boxa.GetBox(3, L.L_CLONE));
-        Assert.Throws<ArgumentException>(() => boxa.GetBox(-1, L.L_CLONE));
-        Assert.Throws<ArgumentException>(() => boxa.GetBox(0, 99));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.GetBox(3, L.L_CLONE));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.GetBox(-1, L.L_CLONE));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.GetBox(0, 99));
     }
 
     [Fact]
@@ -152,7 +152,7 @@ public class BoxBasicTests
         Assert.NotSame(boxa, cc);
         Assert.Same(boxa.GetBox(1, L.L_CLONE), cc.GetBox(1, L.L_CLONE));
 
-        Assert.Throws<ArgumentException>(() => boxa.Copy(99));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.Copy(99));
     }
 
     [Fact]
@@ -165,7 +165,7 @@ public class BoxBasicTests
         Assert.Equal(8, boxa.Nalloc);
         boxa.ExtendArrayToSize(100);
         Assert.Equal(100, boxa.Nalloc);
-        Assert.Throws<ArgumentException>(() => boxa.ExtendArrayToSize(10000001));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.ExtendArrayToSize(10000001));
         Assert.Equal(100, boxa.Nalloc);
     }
 
@@ -183,8 +183,8 @@ public class BoxBasicTests
 
         boxa.InsertBox(4, Box.Create(1, 1, 1, 1));   // append position is allowed
         Assert.Equal(5, boxa.Count);
-        Assert.Throws<ArgumentException>(() => boxa.InsertBox(6, box));
-        Assert.Throws<ArgumentException>(() => boxa.InsertBox(-1, box));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.InsertBox(6, box));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.InsertBox(-1, box));
     }
 
     [Fact]
@@ -213,8 +213,8 @@ public class BoxBasicTests
         boxa.RemoveBox(0);
         Assert.Equal(2, boxa.Count);
         Assert.Equal(20, boxa.GetBox(0, L.L_CLONE).X);
-        Assert.Throws<ArgumentException>(() => boxa.RemoveBox(2));
-        Assert.Throws<ArgumentException>(() => boxa.RemoveBox(-1));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.RemoveBox(2));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.RemoveBox(-1));
     }
 
     [Fact]
@@ -225,7 +225,7 @@ public class BoxBasicTests
         boxa.ReplaceBox(1, box);
         Assert.Same(box, boxa.GetBox(1, L.L_CLONE));
         Assert.Equal(3, boxa.Count);
-        Assert.Throws<ArgumentException>(() => boxa.ReplaceBox(3, box));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.ReplaceBox(3, box));
     }
 
     [Fact]
@@ -246,7 +246,7 @@ public class BoxBasicTests
         Boxa valid = boxa.SaveValid(L.L_COPY);
         Assert.Equal(2, valid.Count);
         Assert.Equal(1, valid.GetBox(1, L.L_CLONE).X);
-        Assert.Throws<ArgumentException>(() => boxa.SaveValid(L.L_INSERT));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.SaveValid(L.L_INSERT));
 
         // All boxes valid: no invalid boxes
         Assert.Null(MakeBoxa(3).FindInvalidBoxes());
@@ -258,7 +258,7 @@ public class BoxBasicTests
         Boxa boxa = MakeBoxa(3);
         boxa.GetBoxGeometry(2, out int x, out int y, out int w, out int h);
         Assert.Equal((20, 40, 32, 42), (x, y, w, h));
-        Assert.Throws<ArgumentException>(() => boxa.GetBoxGeometry(3, out _, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.GetBoxGeometry(3, out _, out _, out _, out _));
     }
 
     [Fact]
@@ -353,12 +353,12 @@ public class BoxBasicTests
     public void BoxaReadStream_Errors()
     {
         Func<string, Boxa> read = s => Boxa.ReadMem(Encoding.ASCII.GetBytes(s));
-        Assert.Throws<ArgumentException>(() => read(""));
-        Assert.Throws<ArgumentException>(() => read("\nBoxa Version 1\nNumber of boxes = 0\n"));
-        Assert.Throws<ArgumentException>(() => read("\nBoxa Version 2\nNumber of boxes = -1\n"));
-        Assert.Throws<ArgumentException>(() => read("\nBoxa Version 2\nNumber of boxes = 10000001\n"));
-        Assert.Throws<ArgumentException>(() => read("\nBoxa Version 2\nNumber of boxes = 1\n  Box[0]: x = 1, y = 2\n"));
-        Assert.Throws<ArgumentException>(() => read("\nBoxaa Version 2\nNumber of boxes = 0\n"));
+        Assert.ThrowsAny<ArgumentException>(() => read(""));
+        Assert.ThrowsAny<ArgumentException>(() => read("\nBoxa Version 1\nNumber of boxes = 0\n"));
+        Assert.ThrowsAny<ArgumentException>(() => read("\nBoxa Version 2\nNumber of boxes = -1\n"));
+        Assert.ThrowsAny<ArgumentException>(() => read("\nBoxa Version 2\nNumber of boxes = 10000001\n"));
+        Assert.ThrowsAny<ArgumentException>(() => read("\nBoxa Version 2\nNumber of boxes = 1\n  Box[0]: x = 1, y = 2\n"));
+        Assert.ThrowsAny<ArgumentException>(() => read("\nBoxaa Version 2\nNumber of boxes = 0\n"));
     }
 
     [Fact]
@@ -456,9 +456,9 @@ public class BoxBasicTests
         Assert.NotSame(boxa, baa.GetBoxa(1, L.L_CLONE));
         Assert.Same(boxa, baa.GetBoxa(2, L.L_CLONE));
         Assert.NotSame(boxa, baa.GetBoxa(0, L.L_COPY));
-        Assert.Throws<ArgumentException>(() => baa.AddBoxa(boxa, 99));
-        Assert.Throws<ArgumentException>(() => baa.GetBoxa(3, L.L_CLONE));
-        Assert.Throws<ArgumentException>(() => baa.GetBoxa(0, L.L_INSERT));
+        Assert.ThrowsAny<ArgumentException>(() => baa.AddBoxa(boxa, 99));
+        Assert.ThrowsAny<ArgumentException>(() => baa.GetBoxa(3, L.L_CLONE));
+        Assert.ThrowsAny<ArgumentException>(() => baa.GetBoxa(0, L.L_INSERT));
     }
 
     [Fact]
@@ -469,7 +469,7 @@ public class BoxBasicTests
         Assert.NotNull(box);
         Assert.Equal(20, box!.X);
         Assert.Null(baa.GetBox(0, 5, L.L_CLONE));   // logged, not thrown
-        Assert.Throws<ArgumentException>(() => baa.GetBox(2, 0, L.L_CLONE));
+        Assert.ThrowsAny<ArgumentException>(() => baa.GetBox(2, 0, L.L_CLONE));
     }
 
     [Fact]
@@ -481,7 +481,7 @@ public class BoxBasicTests
         Boxaa clone = baa.Copy(L.L_CLONE);
         Assert.NotSame(baa, clone);
         Assert.Same(baa.GetBoxa(0, L.L_CLONE), clone.GetBoxa(0, L.L_CLONE));
-        Assert.Throws<ArgumentException>(() => baa.Copy(L.L_COPY_CLONE));
+        Assert.ThrowsAny<ArgumentException>(() => baa.Copy(L.L_COPY_CLONE));
     }
 
     [Fact]
@@ -502,9 +502,9 @@ public class BoxBasicTests
         Assert.Equal(2, baa.Count);
         Assert.Same(extra, baa.GetBoxa(0, L.L_CLONE));
 
-        Assert.Throws<ArgumentException>(() => baa.InsertBoxa(3, extra));
-        Assert.Throws<ArgumentException>(() => baa.ReplaceBoxa(2, extra));
-        Assert.Throws<ArgumentException>(() => baa.RemoveBoxa(2));
+        Assert.ThrowsAny<ArgumentException>(() => baa.InsertBoxa(3, extra));
+        Assert.ThrowsAny<ArgumentException>(() => baa.ReplaceBoxa(2, extra));
+        Assert.ThrowsAny<ArgumentException>(() => baa.RemoveBoxa(2));
     }
 
     [Fact]
@@ -513,8 +513,8 @@ public class BoxBasicTests
         Boxaa baa = MakeBoxaa();
         baa.AddBox(1, Box.Create(1, 1, 1, 1), L.L_INSERT);
         Assert.Equal(4, baa.GetBoxa(1, L.L_CLONE).Count);
-        Assert.Throws<ArgumentException>(() => baa.AddBox(2, Box.Create(1, 1, 1, 1), L.L_INSERT));
-        Assert.Throws<ArgumentException>(() => baa.AddBox(0, Box.Create(1, 1, 1, 1), 99));
+        Assert.ThrowsAny<ArgumentException>(() => baa.AddBox(2, Box.Create(1, 1, 1, 1), L.L_INSERT));
+        Assert.ThrowsAny<ArgumentException>(() => baa.AddBox(0, Box.Create(1, 1, 1, 1), 99));
     }
 
     [Fact]
@@ -543,8 +543,8 @@ public class BoxBasicTests
         Assert.Equal(4, baa.Nalloc);
         baa.ExtendArrayToSize(3);
         Assert.Equal(4, baa.Nalloc);
-        Assert.Throws<ArgumentException>(() => baa.ExtendArrayToSize(1000001));
-        Assert.Throws<ArgumentException>(() => baa.ExtendArrayToSize(-1));
+        Assert.ThrowsAny<ArgumentException>(() => baa.ExtendArrayToSize(1000001));
+        Assert.ThrowsAny<ArgumentException>(() => baa.ExtendArrayToSize(-1));
     }
 
     /*---------------------------- Boxaa serialization -------------------*/
@@ -598,12 +598,12 @@ public class BoxBasicTests
     public void BoxaaReadMem_Errors()
     {
         Func<string, Boxaa> read = s => Boxaa.ReadMem(Encoding.ASCII.GetBytes(s));
-        Assert.Throws<ArgumentException>(() => read(""));
-        Assert.Throws<ArgumentException>(() => read("\nBoxaa Version 2\nNumber of boxa = 0\n"));
-        Assert.Throws<ArgumentException>(() => read("\nBoxaa Version 3\nNumber of boxa = -1\n"));
-        Assert.Throws<ArgumentException>(() => read("\nBoxaa Version 3\nNumber of boxa = 1000001\n"));
-        Assert.Throws<ArgumentException>(() => read("\nBoxaa Version 3\nNumber of boxa = 1\n"));
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() => read(""));
+        Assert.ThrowsAny<ArgumentException>(() => read("\nBoxaa Version 2\nNumber of boxa = 0\n"));
+        Assert.ThrowsAny<ArgumentException>(() => read("\nBoxaa Version 3\nNumber of boxa = -1\n"));
+        Assert.ThrowsAny<ArgumentException>(() => read("\nBoxaa Version 3\nNumber of boxa = 1000001\n"));
+        Assert.ThrowsAny<ArgumentException>(() => read("\nBoxaa Version 3\nNumber of boxa = 1\n"));
+        Assert.ThrowsAny<ArgumentException>(() =>
             read("\nBoxaa Version 3\nNumber of boxa = 1\n\nBoxa[0] extent: x = 0, y = 0, w = 0, h = 0\nxx"));
     }
 

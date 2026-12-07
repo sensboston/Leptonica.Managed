@@ -67,8 +67,8 @@ public class PtraTests
         pa.Insert(4, new Item(9), L.L_MIN_DOWNSHIFT);
         Assert.Equal(4, pa.MaxIndex);
         Assert.Equal(9, pa.GetPtrToItem(4)!.Id);
-        Assert.Throws<ArgumentException>(() => pa.Insert(-1, null, L.L_MIN_DOWNSHIFT));
-        Assert.Throws<ArgumentException>(() => pa.Insert(0, null, 7));
+        Assert.ThrowsAny<ArgumentException>(() => pa.Insert(-1, null, L.L_MIN_DOWNSHIFT));
+        Assert.ThrowsAny<ArgumentException>(() => pa.Insert(0, null, 7));
     }
 
     [Fact]
@@ -118,8 +118,8 @@ public class PtraTests
         Assert.Equal(2, pa.MaxIndex);
         Assert.Equal(3, pa.Remove(2, L.L_NO_COMPACTION)!.Id);
         Assert.Equal(0, pa.MaxIndex);
-        Assert.Throws<ArgumentException>(() => pa.Remove(1, L.L_NO_COMPACTION));
-        Assert.Throws<ArgumentException>(() => pa.Remove(-1, L.L_NO_COMPACTION));
+        Assert.ThrowsAny<ArgumentException>(() => pa.Remove(1, L.L_NO_COMPACTION));
+        Assert.ThrowsAny<ArgumentException>(() => pa.Remove(-1, L.L_NO_COMPACTION));
     }
 
     [Fact]
@@ -153,7 +153,7 @@ public class PtraTests
         Assert.Equal(2, pa.ActualCount);
         Assert.Null(pa.Replace(1, new Item(5), false));
         Assert.Equal(3, pa.ActualCount);
-        Assert.Throws<ArgumentException>(() => pa.Replace(3, null, false));
+        Assert.ThrowsAny<ArgumentException>(() => pa.Replace(3, null, false));
     }
 
     [Fact]
@@ -165,7 +165,7 @@ public class PtraTests
         pa.Swap(2, 2);
         Assert.Equal(new int?[] { 4, 2, 3, 1 }, Snapshot(pa, 4));
         Assert.Equal(4, pa.ActualCount);
-        Assert.Throws<ArgumentException>(() => pa.Swap(0, 9));
+        Assert.ThrowsAny<ArgumentException>(() => pa.Swap(0, 9));
     }
 
     [Fact]
@@ -211,17 +211,17 @@ public class PtraTests
         var p3 = Make(3, 4, 5);
         paa.InsertPtra(3, p3);
         paa.InsertPtra(1, p1);
-        Assert.Throws<ArgumentException>(() => paa.InsertPtra(1, Make(9)));
-        Assert.Throws<ArgumentException>(() => paa.InsertPtra(4, Make(9)));
+        Assert.ThrowsAny<ArgumentException>(() => paa.InsertPtra(1, Make(9)));
+        Assert.ThrowsAny<ArgumentException>(() => paa.InsertPtra(4, Make(9)));
         Assert.Same(p1, paa.GetPtra(1, L.L_HANDLE_ONLY));
         Assert.Same(p1, paa.GetPtra(1, L.L_HANDLE_ONLY));
-        Assert.Throws<ArgumentException>(() => paa.GetPtra(1, 5));
+        Assert.ThrowsAny<ArgumentException>(() => paa.GetPtra(1, 5));
 
         L_Ptra<Item> flat = paa.FlattenToPtra();
         Assert.Equal(new int?[] { 1, 2, 3, 4, 5 }, Snapshot(flat, 5));
         Assert.Null(paa.GetPtra(1, L.L_HANDLE_ONLY));
         Assert.Null(paa.GetPtra(3, L.L_HANDLE_ONLY));
-        Assert.Throws<ArgumentException>(() => L_Ptraa<Item>.Create(0));
+        Assert.ThrowsAny<ArgumentException>(() => L_Ptraa<Item>.Create(0));
     }
 
     [Fact]

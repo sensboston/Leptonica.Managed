@@ -69,11 +69,11 @@ public class BmfTests
         Assert.Null(bmf.GetPix('\n'));
         Assert.Equal(-1, bmf.GetWidth('\n'));
         Assert.Equal(0, bmf.GetBaseline('\n'));
-        Assert.Throws<ArgumentException>(() => bmf.GetPix('\t'));
-        Assert.Throws<ArgumentException>(() => bmf.GetWidth((char)127));
-        Assert.Throws<ArgumentException>(() => bmf.GetBaseline((char)31));
-        Assert.Throws<ArgumentException>(() => L_Bmf.Create(null, 7));
-        Assert.Throws<ArgumentException>(() => L_Bmf.Create(null, 22));
+        Assert.ThrowsAny<ArgumentException>(() => bmf.GetPix('\t'));
+        Assert.ThrowsAny<ArgumentException>(() => bmf.GetWidth((char)127));
+        Assert.ThrowsAny<ArgumentException>(() => bmf.GetBaseline((char)31));
+        Assert.ThrowsAny<ArgumentException>(() => L_Bmf.Create(null, 7));
+        Assert.ThrowsAny<ArgumentException>(() => L_Bmf.Create(null, 22));
     }
 
     [Fact]
@@ -113,8 +113,8 @@ public class BmfTests
     {
         Assert.Null(Pixa.GetFont("no-such-dir", 12, out int bl1, out _, out _));
         Assert.Equal(36, bl1);
-        Assert.Throws<ArgumentException>(() => Pixa.GetFont("x", 3, out _, out _, out _));
-        Assert.Throws<ArgumentException>(() => Pixa.GetFont("x", 22, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Pixa.GetFont("x", 3, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Pixa.GetFont("x", 22, out _, out _, out _));
     }
 
     [Fact]
@@ -130,7 +130,7 @@ public class BmfTests
             Assert.Equal(18, bl1);
             L_Bmf bmf = L_Bmf.Create(dir, 6);
             Assert.Equal(L_Bmf.Create(null, 6).GetWidth('W'), bmf.GetWidth('W'));
-            Assert.Throws<ArgumentException>(() => Pixa.SaveFont(null, dir, 5));
+            Assert.ThrowsAny<ArgumentException>(() => Pixa.SaveFont(null, dir, 5));
         } finally {
             Directory.Delete(dir, true);
         }

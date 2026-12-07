@@ -50,9 +50,9 @@ public class FlipDetectTests
     public void ArgumentChecks()
     {
         Pix gray = Pix.Create(50, 50, 8);
-        Assert.Throws<ArgumentException>(() => gray.UpDownDetect(0, 0, 0));
-        Assert.Throws<ArgumentException>(() => gray.MirrorDetect(0, 0));
-        Assert.Throws<ArgumentException>(() => gray.OrientDetect(out _, out _, 0, 0));
-        Assert.Throws<ArgumentException>(() => gray.OrientCorrect(0.0f, 0.0f, out _, out _, out _, 0));
+        Assert.ThrowsAny<ArgumentException>(() => gray.UpDownDetect(0, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => gray.MirrorDetect(0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => gray.OrientDetect(out _, out _, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => gray.OrientCorrect(0.0f, 0.0f, out _, out _, out _, 0));
     }
 }

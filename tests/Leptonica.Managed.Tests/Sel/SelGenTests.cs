@@ -41,9 +41,9 @@ public class SelGenTests
         Assert.Equal(0, na.GetIValue(0));
         Assert.Equal(1, na.GetIValue(1));
 
-        Assert.Throws<ArgumentException>(() => pix.GetRunsOnLine(0, 1, 12, 1));
-        Assert.Throws<ArgumentException>(() => pix.GetRunsOnLine(0, -1, 5, 1));
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 8).GetRunsOnLine(0, 0, 1, 1));
+        Assert.ThrowsAny<ArgumentException>(() => pix.GetRunsOnLine(0, 1, 12, 1));
+        Assert.ThrowsAny<ArgumentException>(() => pix.GetRunsOnLine(0, -1, 5, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 8).GetRunsOnLine(0, 0, 1, 1));
     }
 
     [Fact]
@@ -64,8 +64,8 @@ public class SelGenTests
         Numa nv = pix.GetRunCentersOnLine(3, -1, 1);                 /* column 3: one pixel at y = 3 */
         Assert.Equal(1, nv.Count);
         Assert.Equal(3, nv.GetIValue(0));
-        Assert.Throws<ArgumentException>(() => pix.GetRunCentersOnLine(1, 1, 1));
-        Assert.Throws<ArgumentException>(() => pix.GetRunCentersOnLine(-1, -1, 1));
+        Assert.ThrowsAny<ArgumentException>(() => pix.GetRunCentersOnLine(1, 1, 1));
+        Assert.ThrowsAny<ArgumentException>(() => pix.GetRunCentersOnLine(-1, -1, 1));
     }
 
     [Fact]
@@ -97,7 +97,7 @@ public class SelGenTests
         Assert.Equal(1 + (total - 1) / 4, every4.Count);
         every4.GetIPt(0, out int x, out int y);
         Assert.Equal((2, 2), (x, y));        /* first pixel in raster order */
-        Assert.Throws<ArgumentException>(() => ring.SubsampleBoundaryPixels(-1));
+        Assert.ThrowsAny<ArgumentException>(() => ring.SubsampleBoundaryPixels(-1));
     }
 
     [Fact]
@@ -127,9 +127,9 @@ public class SelGenTests
         Assert.InRange(Count(sparse, L.SEL_HIT), 1, 8);
         Assert.InRange(Count(sparse, L.SEL_MISS), 1, 20);
 
-        Assert.Throws<ArgumentException>(() => pix.GenerateSelBoundary(1, 1, -1, -1, 0, 0, 0, 0, out _));
-        Assert.Throws<ArgumentException>(() => pix.GenerateSelBoundary(5, 1, 0, 0, 0, 0, 0, 0, out _));
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 8).GenerateSelBoundary(1, 1, 0, 0, 0, 0, 0, 0, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.GenerateSelBoundary(1, 1, -1, -1, 0, 0, 0, 0, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.GenerateSelBoundary(5, 1, 0, 0, 0, 0, 0, 0, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 8).GenerateSelBoundary(1, 1, 0, 0, 0, 0, 0, 0, out _));
     }
 
     [Fact]
@@ -149,7 +149,7 @@ public class SelGenTests
                 if (sel.GetElement(i, j) == L.SEL_HIT) Assert.Equal(1u, v);
                 if (sel.GetElement(i, j) == L.SEL_MISS) Assert.Equal(0u, v);
             }
-        Assert.Throws<ArgumentException>(() => pix.GenerateSelWithRuns(0, 0, 1, 3, 0, 0, 0, 0, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.GenerateSelWithRuns(0, 0, 1, 3, 0, 0, 0, 0, out _));
     }
 
     [Fact]
@@ -170,8 +170,8 @@ public class SelGenTests
         Sel all = pix.GenerateSelRandom(1.0f, 0.0f, 1, 0, 0, 0, 0, out _);
         Assert.Equal(121, Count(all, L.SEL_HIT));
         Assert.Equal(0, Count(all, L.SEL_MISS));
-        Assert.Throws<ArgumentException>(() => pix.GenerateSelRandom(0.0f, 0.0f, 1, 0, 0, 0, 0, out _));
-        Assert.Throws<ArgumentException>(() => pix.GenerateSelRandom(1.5f, 0.0f, 1, 0, 0, 0, 0, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.GenerateSelRandom(0.0f, 0.0f, 1, 0, 0, 0, 0, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.GenerateSelRandom(1.5f, 0.0f, 1, 0, 0, 0, 0, out _));
     }
 
     [Fact]

@@ -69,12 +69,12 @@ public class PtaFunc2Tests
     public void GetSortIndex_ArgumentErrors()
     {
         Pta pta = Tied();
-        Assert.Throws<ArgumentException>(() => pta.GetSortIndex(0, L.L_SORT_INCREASING));
-        Assert.Throws<ArgumentException>(() => pta.GetSortIndex(L.L_SORT_BY_RIGHT, L.L_SORT_INCREASING));
-        Assert.Throws<ArgumentException>(() => pta.GetSortIndex(L.L_SORT_BY_X, 0));
-        Assert.Throws<ArgumentException>(() => pta.GetSortIndex(L.L_SORT_BY_X, 3));
-        Assert.Throws<ArgumentException>(() => pta.Sort(7, L.L_SORT_INCREASING, out _));
-        Assert.Throws<ArgumentException>(() => pta.Sort(L.L_SORT_BY_X, 7, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pta.GetSortIndex(0, L.L_SORT_INCREASING));
+        Assert.ThrowsAny<ArgumentException>(() => pta.GetSortIndex(L.L_SORT_BY_RIGHT, L.L_SORT_INCREASING));
+        Assert.ThrowsAny<ArgumentException>(() => pta.GetSortIndex(L.L_SORT_BY_X, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pta.GetSortIndex(L.L_SORT_BY_X, 3));
+        Assert.ThrowsAny<ArgumentException>(() => pta.Sort(7, L.L_SORT_INCREASING, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pta.Sort(L.L_SORT_BY_X, 7, out _));
     }
 
     [Fact]
@@ -169,9 +169,9 @@ public class PtaFunc2Tests
     {
         Pta pta = Pts(10, 11, 20, 21);
         Numa na = Numa.CreateFromIArray(new[] { 0, 2 }, 2);
-        Assert.Throws<ArgumentException>(() => pta.SortByIndex(na));
+        Assert.ThrowsAny<ArgumentException>(() => pta.SortByIndex(na));
         na = Numa.CreateFromIArray(new[] { -1 }, 1);
-        Assert.Throws<ArgumentException>(() => pta.SortByIndex(na));
+        Assert.ThrowsAny<ArgumentException>(() => pta.SortByIndex(na));
     }
 
     [Fact]
@@ -208,10 +208,10 @@ public class PtaFunc2Tests
         ptaas.AddPta(Pts(2, 2), L.L_INSERT);
 
         Numa wrongSize = Numa.CreateFromIArray(new[] { 0 }, 1);
-        Assert.Throws<ArgumentException>(() => ptaas.SortByIndex(wrongSize));
+        Assert.ThrowsAny<ArgumentException>(() => ptaas.SortByIndex(wrongSize));
 
         Numa badIndex = Numa.CreateFromIArray(new[] { 0, 2 }, 2);
-        Assert.Throws<ArgumentException>(() => ptaas.SortByIndex(badIndex));
+        Assert.ThrowsAny<ArgumentException>(() => ptaas.SortByIndex(badIndex));
     }
 
     /*---------------------------- GetRankValue ----------------------------*/
@@ -272,10 +272,10 @@ public class PtaFunc2Tests
     {
         Pta pta = Tied();
         Pta sorted = Pts(1, 5, 1, 20, 2, 20, 3, 10, 3, 5);
-        Assert.Throws<ArgumentException>(() => pta.GetRankValue(0.5f, sorted, 0));
-        Assert.Throws<ArgumentException>(() => pta.GetRankValue(-0.01f, sorted, L.L_SORT_BY_X));
-        Assert.Throws<ArgumentException>(() => pta.GetRankValue(1.01f, sorted, L.L_SORT_BY_X));
-        Assert.Throws<ArgumentException>(() => Pta.Create(0).GetRankValue(0.5f, sorted, L.L_SORT_BY_X));
+        Assert.ThrowsAny<ArgumentException>(() => pta.GetRankValue(0.5f, sorted, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pta.GetRankValue(-0.01f, sorted, L.L_SORT_BY_X));
+        Assert.ThrowsAny<ArgumentException>(() => pta.GetRankValue(1.01f, sorted, L.L_SORT_BY_X));
+        Assert.ThrowsAny<ArgumentException>(() => Pta.Create(0).GetRankValue(0.5f, sorted, L.L_SORT_BY_X));
     }
 
     /*------------------------------- Sort2d -------------------------------*/

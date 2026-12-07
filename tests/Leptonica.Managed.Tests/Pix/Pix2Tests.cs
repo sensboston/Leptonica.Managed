@@ -97,10 +97,10 @@ public class Pix2Tests
     public void PixelAccessRejectsDepth24()
     {
         Pix pix = Pix.Create(5, 4, 24);
-        Assert.Throws<ArgumentException>(() => pix.GetPixel(1, 1, out _));
-        Assert.Throws<ArgumentException>(() => pix.SetPixel(1, 1, 1));
-        Assert.Throws<ArgumentException>(() => pix.ClearPixel(1, 1));
-        Assert.Throws<ArgumentException>(() => pix.FlipPixel(1, 1));
+        Assert.ThrowsAny<ArgumentException>(() => pix.GetPixel(1, 1, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.SetPixel(1, 1, 1));
+        Assert.ThrowsAny<ArgumentException>(() => pix.ClearPixel(1, 1));
+        Assert.ThrowsAny<ArgumentException>(() => pix.FlipPixel(1, 1));
     }
 
     [Theory]
@@ -141,8 +141,8 @@ public class Pix2Tests
         Assert.False(pix.SetRGBPixel(6, 0, 1, 2, 3));
         Assert.False(pix.GetRGBPixel(0, 3, out r, out g, out b));
         Assert.Equal((0, 0, 0), (r, g, b));
-        Assert.Throws<ArgumentException>(() => Pix.Create(3, 3, 8).GetRGBPixel(0, 0, out _, out _, out _));
-        Assert.Throws<ArgumentException>(() => Pix.Create(3, 3, 8).SetRGBPixel(0, 0, 1, 1, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(3, 3, 8).GetRGBPixel(0, 0, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(3, 3, 8).SetRGBPixel(0, 0, 1, 1, 1));
     }
 
     [Fact]
@@ -190,7 +190,7 @@ public class Pix2Tests
         Pix pix = Pix.Create(5, 5, d);
         Assert.Equal(white, pix.GetBlackOrWhiteVal(L.L_GET_WHITE_VAL));
         Assert.Equal(black, pix.GetBlackOrWhiteVal(L.L_GET_BLACK_VAL));
-        Assert.Throws<ArgumentException>(() => pix.GetBlackOrWhiteVal(0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.GetBlackOrWhiteVal(0));
     }
 
     [Theory]
@@ -212,14 +212,14 @@ public class Pix2Tests
         Assert.Equal(d == 1 ? 0u : 0xffffffffu, pix.Data[0]);
         pix.SetBlackOrWhite(L.L_SET_BLACK);
         Assert.Equal(d == 1 ? 0xffffffffu : 0u, pix.Data[0]);
-        Assert.Throws<ArgumentException>(() => pix.SetBlackOrWhite(0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.SetBlackOrWhite(0));
     }
 
     [Fact]
     public void SetAllNeedsFullColormap()
     {
         Pix pix = Pix.CreateWithCmap(4, 4, 2, L.L_SET_WHITE);
-        Assert.Throws<ArgumentException>(() => pix.SetAll());
+        Assert.ThrowsAny<ArgumentException>(() => pix.SetAll());
         pix.Colormap!.AddColor(1, 2, 3);
         pix.Colormap.AddColor(4, 5, 6);
         pix.Colormap.AddColor(7, 8, 9);
@@ -286,9 +286,9 @@ public class Pix2Tests
         pix.SetComponentArbitrary(L.COLOR_BLUE, 1);
         Assert.Equal(0x00ab01ffu, pix.Data[3]);
 
-        Assert.Throws<ArgumentException>(() => pix.SetComponentArbitrary(4, 1));
-        Assert.Throws<ArgumentException>(() => pix.SetComponentArbitrary(0, 256));
-        Assert.Throws<ArgumentException>(() => Pix.Create(3, 3, 8).SetComponentArbitrary(0, 1));
+        Assert.ThrowsAny<ArgumentException>(() => pix.SetComponentArbitrary(4, 1));
+        Assert.ThrowsAny<ArgumentException>(() => pix.SetComponentArbitrary(0, 256));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(3, 3, 8).SetComponentArbitrary(0, 1));
     }
 
     /*------------------------------------------------------------*
@@ -325,7 +325,7 @@ public class Pix2Tests
     public void SetInRectNeedsFullColormap()
     {
         Pix pix = Pix.CreateWithCmap(4, 4, 2, L.L_SET_WHITE);
-        Assert.Throws<ArgumentException>(() => pix.SetInRect(Box.Create(0, 0, 2, 2)));
+        Assert.ThrowsAny<ArgumentException>(() => pix.SetInRect(Box.Create(0, 0, 2, 2)));
     }
 
     [Theory]
@@ -365,8 +365,8 @@ public class Pix2Tests
     public void SetInRectArbitraryOutsideImageThrows()
     {
         Pix pix = Pix.Create(10, 10, 8);
-        Assert.Throws<ArgumentException>(() => pix.SetInRectArbitrary(Box.Create(20, 20, 5, 5), 7));
-        Assert.Throws<ArgumentException>(() => Pix.Create(10, 10, 24).SetInRectArbitrary(Box.Create(0, 0, 5, 5), 7));
+        Assert.ThrowsAny<ArgumentException>(() => pix.SetInRectArbitrary(Box.Create(20, 20, 5, 5), 7));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(10, 10, 24).SetInRectArbitrary(Box.Create(0, 0, 5, 5), 7));
     }
 
     /*------------------------------------------------------------*
@@ -400,7 +400,7 @@ public class Pix2Tests
     public void SetPadBitsBandErrors()
     {
         Pix pix = Pix.Create(5, 4, 8);
-        Assert.Throws<ArgumentException>(() => pix.SetPadBitsBand(4, 1, 1));
+        Assert.ThrowsAny<ArgumentException>(() => pix.SetPadBitsBand(4, 1, 1));
         Assert.False(Pix.Create(5, 4, 24).SetPadBitsBand(0, 1, 1));
     }
 
@@ -427,7 +427,7 @@ public class Pix2Tests
                 Assert.Equal(border ? 0u : orig, Naive.GetPixel(clr, j, i));
             }
         }
-        Assert.Throws<ArgumentException>(() => pix.SetOrClearBorder(1, 1, 1, 1, L.PIX_SRC));
+        Assert.ThrowsAny<ArgumentException>(() => pix.SetOrClearBorder(1, 1, 1, 1, L.PIX_SRC));
     }
 
     [Theory]
@@ -448,7 +448,7 @@ public class Pix2Tests
                 Assert.Equal(border ? val & Mask(d) : orig, Naive.GetPixel(result, j, i));
             }
         }
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 4).SetBorderVal(1, 1, 1, 1, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 4).SetBorderVal(1, 1, 1, 1, 1));
     }
 
     [Theory]
@@ -474,9 +474,9 @@ public class Pix2Tests
     public void SetBorderRingValErrors()
     {
         Pix pix = Pix.Create(11, 9, 8);
-        Assert.Throws<ArgumentException>(() => pix.SetBorderRingVal(0, 1));
-        Assert.Throws<ArgumentException>(() => pix.SetBorderRingVal(5, 1));   // h < 2 * dist + 1
-        Assert.Throws<ArgumentException>(() => pix.SetBorderRingVal(1, 256));
+        Assert.ThrowsAny<ArgumentException>(() => pix.SetBorderRingVal(0, 1));
+        Assert.ThrowsAny<ArgumentException>(() => pix.SetBorderRingVal(5, 1));   // h < 2 * dist + 1
+        Assert.ThrowsAny<ArgumentException>(() => pix.SetBorderRingVal(1, 256));
     }
 
     [Theory]
@@ -528,7 +528,7 @@ public class Pix2Tests
         Assert.Same(other, Pix.CopyBorder(other, pixs, 4, 3, 5, 2));
         AssertPixEqual(pixd, other);
         Assert.Same(pixs, Pix.CopyBorder(pixs, pixs, 4, 3, 5, 2));
-        Assert.Throws<ArgumentException>(() => Pix.CopyBorder(Pix.Create(5, 5, d), pixs, 1, 1, 1, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.CopyBorder(Pix.Create(5, 5, d), pixs, 1, 1, 1, 1));
     }
 
     [Fact]
@@ -546,7 +546,7 @@ public class Pix2Tests
         }
         pix.BlendInRect(null, 0, 1.0f);
         Assert.All(pix.Data, word => Assert.Equal(0u, word));
-        Assert.Throws<ArgumentException>(() => Pix.Create(3, 3, 8).BlendInRect(null, 0, 0.5f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(3, 3, 8).BlendInRect(null, 0, 0.5f));
     }
 
     [Fact]
@@ -583,7 +583,7 @@ public class Pix2Tests
         p4spp.SetAllGray(0x44);
         Assert.Equal(0x444444abu, Naive.GetPixel(p4spp, 5, 1));
 
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 24).SetAllGray(1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 24).SetAllGray(1));
     }
 
     /*------------------------------------------------------------*
@@ -655,14 +655,14 @@ public class Pix2Tests
     public void BorderErrors()
     {
         Pix pix = Pix.Create(10, 8, 8);
-        Assert.Throws<ArgumentException>(() => pix.AddBorderGeneral(-1, 0, 0, 0, 0));
-        Assert.Throws<ArgumentException>(() => pix.RemoveBorderGeneral(-1, 0, 0, 0));
-        Assert.Throws<ArgumentException>(() => pix.RemoveBorderGeneral(5, 5, 0, 0));   // width 0
-        Assert.Throws<ArgumentException>(() => pix.RemoveBorderGeneral(0, 0, 4, 5));   // height < 0
-        Assert.Throws<ArgumentException>(() => pix.AddBlackOrWhiteBorder(1, 1, 1, 1, 0));
-        Assert.Throws<ArgumentException>(() => pix.AddMirroredBorder(11, 0, 0, 0));
-        Assert.Throws<ArgumentException>(() => pix.AddRepeatedBorder(0, 0, 9, 0));
-        Assert.Throws<ArgumentException>(() => pix.AddMixedBorder(0, 11, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.AddBorderGeneral(-1, 0, 0, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.RemoveBorderGeneral(-1, 0, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.RemoveBorderGeneral(5, 5, 0, 0));   // width 0
+        Assert.ThrowsAny<ArgumentException>(() => pix.RemoveBorderGeneral(0, 0, 4, 5));   // height < 0
+        Assert.ThrowsAny<ArgumentException>(() => pix.AddBlackOrWhiteBorder(1, 1, 1, 1, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.AddMirroredBorder(11, 0, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.AddRepeatedBorder(0, 0, 9, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.AddMixedBorder(0, 11, 0, 0));
     }
 
     [Fact]
@@ -858,12 +858,12 @@ public class Pix2Tests
     {
         Pix rgb = Pix.Create(4, 4, 32);
         Pix gray = Pix.Create(4, 4, 8);
-        Assert.Throws<ArgumentException>(() => gray.GetRGBComponent(0));
-        Assert.Throws<ArgumentException>(() => rgb.GetRGBComponent(4));
-        Assert.Throws<ArgumentException>(() => gray.SetRGBComponent(gray, 0));
-        Assert.Throws<ArgumentException>(() => rgb.SetRGBComponent(rgb, 0));
-        Assert.Throws<ArgumentException>(() => rgb.SetRGBComponent(gray, 4));
-        Assert.Throws<ArgumentException>(() => rgb.CopyRGBComponent(rgb, 4));
+        Assert.ThrowsAny<ArgumentException>(() => gray.GetRGBComponent(0));
+        Assert.ThrowsAny<ArgumentException>(() => rgb.GetRGBComponent(4));
+        Assert.ThrowsAny<ArgumentException>(() => gray.SetRGBComponent(gray, 0));
+        Assert.ThrowsAny<ArgumentException>(() => rgb.SetRGBComponent(rgb, 0));
+        Assert.ThrowsAny<ArgumentException>(() => rgb.SetRGBComponent(gray, 4));
+        Assert.ThrowsAny<ArgumentException>(() => rgb.CopyRGBComponent(rgb, 4));
     }
 
     [Fact]
@@ -886,9 +886,9 @@ public class Pix2Tests
         AssertPixEqual(g, rgb.GetRGBComponent(L.COLOR_GREEN));
         AssertPixEqual(b, rgb.GetRGBComponent(L.COLOR_BLUE));
 
-        Assert.Throws<ArgumentException>(() => Pix.CreateRGBImage(r, g, Pix.Create(7, 4, 16)));
-        Assert.Throws<ArgumentException>(() => Pix.CreateRGBImage(r, g, Pix.Create(6, 4, 8)));
-        Assert.Throws<ArgumentException>(() => Pix.CreateRGBImage(r, g, Pix.Create(7, 5, 8)));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.CreateRGBImage(r, g, Pix.Create(7, 4, 16)));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.CreateRGBImage(r, g, Pix.Create(6, 4, 8)));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.CreateRGBImage(r, g, Pix.Create(7, 5, 8)));
     }
 
     [Fact]
@@ -932,8 +932,8 @@ public class Pix2Tests
                 Assert.Equal(expected, Naive.GetPixel(shifted, j, i));
             }
         }
-        Assert.Throws<ArgumentException>(() => dst.ShiftAndTransferAlpha(Pix.Create(10, 6, 32), 1, 1));   // spp 3
-        Assert.Throws<ArgumentException>(() => Pix.Create(10, 6, 8).ShiftAndTransferAlpha(src, 1, 1));
+        Assert.ThrowsAny<ArgumentException>(() => dst.ShiftAndTransferAlpha(Pix.Create(10, 6, 32), 1, 1));   // spp 3
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(10, 6, 8).ShiftAndTransferAlpha(src, 1, 1));
     }
 
     [Fact]
@@ -979,9 +979,9 @@ public class Pix2Tests
             Assert.Equal((px >> 16) & 0xff, g[j]);
             Assert.Equal((px >> 8) & 0xff, b[j]);
         }
-        Assert.Throws<ArgumentException>(() => pix.GetRGBLine(4, r, g, b));
-        Assert.Throws<ArgumentException>(() => pix.GetRGBLine(-1, r, g, b));
-        Assert.Throws<ArgumentException>(() => Pix.Create(9, 4, 8).GetRGBLine(0, r, g, b));
+        Assert.ThrowsAny<ArgumentException>(() => pix.GetRGBLine(4, r, g, b));
+        Assert.ThrowsAny<ArgumentException>(() => pix.GetRGBLine(-1, r, g, b));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(9, 4, 8).GetRGBLine(0, r, g, b));
     }
 
     [Fact]
@@ -998,8 +998,8 @@ public class Pix2Tests
             AssertPixEqual(expected, pix);
         }
         Span<uint> line = new uint[2];
-        Assert.Throws<ArgumentException>(() => Pix.SetLineDataVal(new uint[2], -1, 8, 1));
-        Assert.Throws<ArgumentException>(() => Pix.SetLineDataVal(new uint[2], 0, 24, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.SetLineDataVal(new uint[2], -1, 8, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.SetLineDataVal(new uint[2], 0, 24, 1));
     }
 
     [Fact]
@@ -1013,12 +1013,12 @@ public class Pix2Tests
         Pix blue = pix.GetRGBComponent(L.COLOR_BLUE);
         Assert.Equal((200u, 100u, 50u), (Naive.GetPixel(red, 1, 2), Naive.GetPixel(green, 1, 2), Naive.GetPixel(blue, 1, 2)));
         Assert.Equal(0u, Naive.GetPixel(red, 0, 0));
-        Assert.Throws<ArgumentException>(() => pix.GetRGBComponent(L.L_ALPHA_CHANNEL));
+        Assert.ThrowsAny<ArgumentException>(() => pix.GetRGBComponent(L.L_ALPHA_CHANNEL));
 
         // NOTE(upstream): a 2 or 4 bpp pix is first converted to a cmapped 8 bpp pix, but the validity test
         // is then made with the original (2 or 4 bpp) colormap against the 8 bpp pix, which fails.
         Pix pix4 = Pix.CreateWithCmap(4, 4, 4, L.L_SET_BLACK);
-        Assert.Throws<ArgumentException>(() => pix4.GetRGBComponent(L.COLOR_RED));
+        Assert.ThrowsAny<ArgumentException>(() => pix4.GetRGBComponent(L.COLOR_RED));
     }
 
     /*------------------------------------------------------------*
@@ -1114,8 +1114,8 @@ public class Pix2Tests
         pix.CleanupByteProcessing(lineptrs);
         Assert.Equal(before.Data, pix.Data);
 
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 16).SetupByteProcessing(out _, out _));
-        Assert.Throws<ArgumentException>(() => Pix.CreateWithCmap(4, 4, 8, L.L_SET_WHITE).SetupByteProcessing(out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 16).SetupByteProcessing(out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.CreateWithCmap(4, 4, 8, L.L_SET_WHITE).SetupByteProcessing(out _, out _));
     }
 
     /*------------------------------------------------------------*
@@ -1163,7 +1163,7 @@ public class Pix2Tests
         Naive.SetPixel(pix, 1, 0, 0xabcd);
         Naive.SetPixel(pix, 2, 0, 0x0007);
         Assert.Equal(new byte[] { 0x34, 0, 0xcd, 0, 0x07, 0 }, pix.GetRasterData());
-        Assert.Throws<ArgumentException>(() => Pix.Create(3, 1, 24).GetRasterData());
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(3, 1, 24).GetRasterData());
     }
 
     [Theory]
@@ -1183,8 +1183,8 @@ public class Pix2Tests
     public void InferResolutionErrors()
     {
         Pix pix = Pix.Create(10, 10, 1);
-        Assert.Throws<ArgumentException>(() => pix.InferResolution(0f));
-        Assert.Throws<ArgumentException>(() => pix.InferResolution(-1f));
+        Assert.ThrowsAny<ArgumentException>(() => pix.InferResolution(0f));
+        Assert.ThrowsAny<ArgumentException>(() => pix.InferResolution(-1f));
     }
 
     [Fact]
@@ -1196,8 +1196,8 @@ public class Pix2Tests
         Assert.True(pix.AlphaIsOpaque());
         Naive.SetPixel(pix, 4, 3, 0x112233fe);
         Assert.False(pix.AlphaIsOpaque());
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 4, 32).AlphaIsOpaque());   // spp 3
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 4, 8).AlphaIsOpaque());
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 4, 32).AlphaIsOpaque());   // spp 3
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 4, 8).AlphaIsOpaque());
     }
 
     [Fact]
@@ -1218,6 +1218,6 @@ public class Pix2Tests
     [Fact]
     public void DisplayLayersRGBAValidates()
     {
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 8).DisplayLayersRGBA(0xffffff00, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 8).DisplayLayersRGBA(0xffffff00, 0));
     }
 }

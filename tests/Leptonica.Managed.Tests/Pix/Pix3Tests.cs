@@ -189,13 +189,13 @@ public class Pix3Tests
         Pix a = Pix.Create(10, 10, 8);
         Pix b = Pix.Create(10, 10, 8);
         Pix c = Pix.Create(10, 10, 1);
-        Assert.Throws<ArgumentException>(() => Pix.Or(null, a, c));
-        Assert.Throws<ArgumentException>(() => Pix.And(null, a, c));
-        Assert.Throws<ArgumentException>(() => Pix.Xor(null, a, c));
-        Assert.Throws<ArgumentException>(() => Pix.Subtract(null, a, c));
-        Assert.Throws<ArgumentException>(() => Pix.Or(b, a, b));
-        Assert.Throws<ArgumentException>(() => Pix.And(b, a, b));
-        Assert.Throws<ArgumentException>(() => Pix.Xor(b, a, b));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Or(null, a, c));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.And(null, a, c));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Xor(null, a, c));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Subtract(null, a, c));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Or(b, a, b));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.And(b, a, b));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Xor(b, a, b));
     }
 
     /*------------------------------------------------------------*
@@ -235,7 +235,7 @@ public class Pix3Tests
         uint[,] sd = Snapshot(pixd);
         pixd.SetMasked(null, 0x55);
         AssertPixels(pixd, (x, y) => sd[y, x]);
-        Assert.Throws<ArgumentException>(() => pixd.SetMasked(Pix.Create(20, 5, 8), 0x55));
+        Assert.ThrowsAny<ArgumentException>(() => pixd.SetMasked(Pix.Create(20, 5, 8), 0x55));
     }
 
     [Theory]
@@ -274,9 +274,9 @@ public class Pix3Tests
     {
         Pix pixd = Pix.Create(10, 10, 8);
         pixd.PaintThroughMask(null, 0, 0, 1);   // no-op
-        Assert.Throws<ArgumentException>(() => pixd.PaintThroughMask(Pix.Create(5, 5, 8), 0, 0, 1));
-        Assert.Throws<ArgumentException>(() => Pix.Create(10, 10, 1).SetMasked(Pix.Create(5, 5, 4), 1));
-        Assert.Throws<ArgumentException>(() => Pix.Create(10, 10, 1).SetMasked(Pix.Create(5, 5, 2), 1));
+        Assert.ThrowsAny<ArgumentException>(() => pixd.PaintThroughMask(Pix.Create(5, 5, 8), 0, 0, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(10, 10, 1).SetMasked(Pix.Create(5, 5, 4), 1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(10, 10, 1).SetMasked(Pix.Create(5, 5, 2), 1));
     }
 
     [Theory]
@@ -344,11 +344,11 @@ public class Pix3Tests
         Pix mask = Pix.Create(10, 10, 1);
         pixd.CombineMasked(pixs, null);             // no-op
         pixd.CombineMaskedGeneral(pixs, null, 1, 1);  // no-op
-        Assert.Throws<ArgumentException>(() => pixd.CombineMasked(Pix.Create(10, 10, 32), mask));
-        Assert.Throws<ArgumentException>(() => pixd.CombineMasked(pixs, Pix.Create(10, 10, 8)));
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() => pixd.CombineMasked(Pix.Create(10, 10, 32), mask));
+        Assert.ThrowsAny<ArgumentException>(() => pixd.CombineMasked(pixs, Pix.Create(10, 10, 8)));
+        Assert.ThrowsAny<ArgumentException>(() =>
             Pix.Create(10, 10, 16).CombineMasked(Pix.Create(10, 10, 16), mask));
-        Assert.Throws<ArgumentException>(() => pixd.CombineMaskedGeneral(Pix.Create(10, 10, 32), mask, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pixd.CombineMaskedGeneral(Pix.Create(10, 10, 32), mask, 0, 0));
     }
 
     [Theory]
@@ -381,7 +381,7 @@ public class Pix3Tests
                 return inside ? ss[y, x] : bgval;
             }, "CopyWithBoxa");
         }
-        Assert.Throws<ArgumentException>(() => pixs.CopyWithBoxa(boxa, 7));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.CopyWithBoxa(boxa, 7));
     }
 
     [Theory]
@@ -405,8 +405,8 @@ public class Pix3Tests
                 AssertPixels(pixm, (x, y) => Naive.GetPixel(pixs, x, y) == (uint)val ? 1u : 0u, "MakeMaskFromVal");
             }
         }
-        Assert.Throws<ArgumentException>(() => Random(rng, 5, 5, 1).MakeMaskFromVal(1));
-        Assert.Throws<ArgumentException>(() => Random(rng, 5, 5, 16).MakeMaskFromVal(1));
+        Assert.ThrowsAny<ArgumentException>(() => Random(rng, 5, 5, 1).MakeMaskFromVal(1));
+        Assert.ThrowsAny<ArgumentException>(() => Random(rng, 5, 5, 16).MakeMaskFromVal(1));
     }
 
     [Theory]
@@ -425,7 +425,7 @@ public class Pix3Tests
             Assert.Equal(1, pixm.Depth);
             AssertPixels(pixm, (x, y) => (uint)tab[Naive.GetPixel(pixs, x, y)], "MakeMaskFromLUT");
         }
-        Assert.Throws<ArgumentException>(() => Random(rng, 5, 5, 32).MakeMaskFromLUT(tab));
+        Assert.ThrowsAny<ArgumentException>(() => Random(rng, 5, 5, 32).MakeMaskFromLUT(tab));
     }
 
     /*------------------------------------------------------------*
@@ -497,8 +497,8 @@ public class Pix3Tests
                 Assert.Equal((float)expected / (float)(w * h), pix.ForegroundFraction());
             }
         }
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 8).CountPixels(null));
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 8).ForegroundFraction());
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 8).CountPixels(null));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 8).ForegroundFraction());
     }
 
     [Fact]
@@ -513,7 +513,7 @@ public class Pix3Tests
             int x1 = Math.Min(x + w, 83), y1 = Math.Min(y + h, 29);
             Assert.Equal(CountOn(pix, x, y, x1, y1), pix.CountPixelsInRect(Box.Create(x, y, w, h), null));
         }
-        Assert.Throws<ArgumentException>(() => pix.CountPixelsInRect(Box.Create(200, 200, 5, 5), null));
+        Assert.ThrowsAny<ArgumentException>(() => pix.CountPixelsInRect(Box.Create(200, 200, 5, 5), null));
     }
 
     [Fact]
@@ -563,10 +563,10 @@ public class Pix3Tests
                 Assert.Equal(CountOn(pix, j, ys, j + 1, ye), cb.GetFValue(j - xs));
         }
         Pix p = Pix.Create(10, 10, 1);
-        Assert.Throws<ArgumentException>(() => p.CountPixelsInRow(-1, null));
-        Assert.Throws<ArgumentException>(() => p.CountPixelsInRow(10, null));
-        Assert.Throws<ArgumentException>(() => Pix.Create(10, 10, 8).CountByRow(null));
-        Assert.Throws<ArgumentException>(() => Pix.Create(10, 10, 8).CountByColumn(null));
+        Assert.ThrowsAny<ArgumentException>(() => p.CountPixelsInRow(-1, null));
+        Assert.ThrowsAny<ArgumentException>(() => p.CountPixelsInRow(10, null));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(10, 10, 8).CountByRow(null));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(10, 10, 8).CountByColumn(null));
     }
 
     [Fact]
@@ -591,8 +591,8 @@ public class Pix3Tests
                 Assert.Equal((float)e2, m2.GetFValue(j));
             }
         }
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 1).GetMomentByColumn(3));
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 8).GetMomentByColumn(1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 1).GetMomentByColumn(3));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 8).GetMomentByColumn(1));
     }
 
     [Fact]
@@ -666,10 +666,10 @@ public class Pix3Tests
                 }
             }
         }
-        Assert.Throws<ArgumentException>(() => pix.AverageByRow(null, 0));
-        Assert.Throws<ArgumentException>(() => pix.AverageByColumn(null, 3));
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 4).AverageByRow(null, L.L_WHITE_IS_MAX));
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 32).AverageByColumn(null, L.L_WHITE_IS_MAX));
+        Assert.ThrowsAny<ArgumentException>(() => pix.AverageByRow(null, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.AverageByColumn(null, 3));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 4).AverageByRow(null, L.L_WHITE_IS_MAX));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 32).AverageByColumn(null, L.L_WHITE_IS_MAX));
     }
 
     [Theory]
@@ -717,9 +717,9 @@ public class Pix3Tests
                 }
             }
         }
-        Assert.Throws<ArgumentException>(() => pix.AverageInRect(null, null, 0, 255, 0, out _));
-        Assert.Throws<ArgumentException>(() => pix.AverageInRect(Pix.Create(5, 5, 8), null, 0, 255, 1, out _));
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 16).AverageInRect(null, null, 0, 255, 1, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.AverageInRect(null, null, 0, 255, 0, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.AverageInRect(Pix.Create(5, 5, 8), null, 0, 255, 1, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 16).AverageInRect(null, null, 0, 255, 1, out _));
     }
 
     [Fact]
@@ -757,8 +757,8 @@ public class Pix3Tests
                 }
             }
         }
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 8).AverageInRectRGB(null, null, 1, out _));
-        Assert.Throws<ArgumentException>(() => pix.AverageInRectRGB(null, null, 0, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 8).AverageInRectRGB(null, null, 1, out _));
+        Assert.ThrowsAny<ArgumentException>(() => pix.AverageInRectRGB(null, null, 0, out _));
     }
 
     private static double RootVar(Func<int, uint> values, int n)
@@ -798,8 +798,8 @@ public class Pix3Tests
                 AssertClose(RootVar(k => Naive.GetPixel(pix, col, ys + k), ye - ys), cols.GetFValue(j - xs));
             }
         }
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 4).VarianceByRow(null));
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 32).VarianceByColumn(null));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 4).VarianceByRow(null));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 32).VarianceByColumn(null));
     }
 
     [Theory]
@@ -817,7 +817,7 @@ public class Pix3Tests
             AssertClose(RootVar(k => Naive.GetPixel(pix, xs + k % bw, ys + k / bw), bw * (ye - ys)),
                         pix.VarianceInRect(box));
         }
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 16).VarianceInRect(null));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 16).VarianceInRect(null));
     }
 
     [Fact]
@@ -841,7 +841,7 @@ public class Pix3Tests
                     AssertClose(sum / (bw - 1), rows.GetFValue(i - ys));
                 }
             } else {
-                Assert.Throws<ArgumentException>(() => pix.AbsDiffByRow(box));
+                Assert.ThrowsAny<ArgumentException>(() => pix.AbsDiffByRow(box));
             }
 
             if (bh >= 2) {
@@ -856,7 +856,7 @@ public class Pix3Tests
                     AssertClose(sum / (bh - 1), cols.GetFValue(j - xs));
                 }
             } else {
-                Assert.Throws<ArgumentException>(() => pix.AbsDiffByColumn(box));
+                Assert.ThrowsAny<ArgumentException>(() => pix.AbsDiffByColumn(box));
             }
 
             if (bw >= 2 && bh >= 2) {
@@ -871,8 +871,8 @@ public class Pix3Tests
                 AssertClose(vsum / (bw * (bh - 1)), pix.AbsDiffInRect(box, L.L_VERTICAL_LINE));
             }
         }
-        Assert.Throws<ArgumentException>(() => pix.AbsDiffInRect(null, L.L_OBLIQUE_LINE));
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 1).AbsDiffByRow(null));
+        Assert.ThrowsAny<ArgumentException>(() => pix.AbsDiffInRect(null, L.L_OBLIQUE_LINE));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 1).AbsDiffByRow(null));
     }
 
     [Fact]
@@ -897,9 +897,9 @@ public class Pix3Tests
             csum += Math.Abs((int)Naive.GetPixel(pix, j, 0) - (int)Naive.GetPixel(pix, j - 1, 0));
         AssertClose(csum / 29, pix.AbsDiffOnLine(-10, 0, 100, 0));
 
-        Assert.Throws<ArgumentException>(() => pix.AbsDiffOnLine(0, 0, 5, 5));
-        Assert.Throws<ArgumentException>(() => pix.AbsDiffOnLine(5, 3, 5, 3));
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 1).AbsDiffOnLine(0, 0, 3, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.AbsDiffOnLine(0, 0, 5, 5));
+        Assert.ThrowsAny<ArgumentException>(() => pix.AbsDiffOnLine(5, 3, 5, 3));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 1).AbsDiffOnLine(0, 0, 3, 0));
     }
 
     [Theory]
@@ -929,20 +929,20 @@ public class Pix3Tests
                 }
             }
         }
-        Assert.Throws<ArgumentException>(() => pix.CountArbInRect(null, -1, 1));
-        Assert.Throws<ArgumentException>(() => pix.CountArbInRect(null, (int)Mask(d) + 1, 1));
-        Assert.Throws<ArgumentException>(() => pix.CountArbInRect(null, 0, 0));
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 16).CountArbInRect(null, 0, 1));
+        Assert.ThrowsAny<ArgumentException>(() => pix.CountArbInRect(null, -1, 1));
+        Assert.ThrowsAny<ArgumentException>(() => pix.CountArbInRect(null, (int)Mask(d) + 1, 1));
+        Assert.ThrowsAny<ArgumentException>(() => pix.CountArbInRect(null, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 16).CountArbInRect(null, 0, 1));
     }
 
     [Fact]
     public void MakeArbMaskAndUnderTransparencyCheckArguments()
     {
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 8).MakeArbMaskFromRGB(0.3f, 0.5f, 0.2f, 100f));
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 8).SetUnderTransparency(0xffffff00, 0));
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 8).MakeAlphaFromMask(5));
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 1).MakeAlphaFromMask(-1));
-        Assert.Throws<ArgumentException>(() => Pix.Create(5, 5, 4).MirroredTiling(10, 10));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 8).MakeArbMaskFromRGB(0.3f, 0.5f, 0.2f, 100f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 8).SetUnderTransparency(0xffffff00, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 8).MakeAlphaFromMask(5));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 1).MakeAlphaFromMask(-1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(5, 5, 4).MirroredTiling(10, 10));
     }
 
     [Fact]

@@ -87,10 +87,10 @@ public class BaselineTests
     public void ArgumentChecks()
     {
         Pix gray = Pix.Create(100, 100, 8);
-        Assert.Throws<ArgumentException>(() => gray.FindBaselines(out _, null));
-        Assert.Throws<ArgumentException>(() => gray.DeskewLocal(0, 0, 0, 0.0f, 0.0f, 0.0f));
-        Assert.Throws<ArgumentException>(() => gray.GetLocalSkewAngles(0, 0, 0, 0.0f, 0.0f, 0.0f, out _, out _, 0));
-        Assert.Throws<ArgumentException>(() => gray.GetLocalSkewTransform(0, 0, 0, 0.0f, 0.0f, 0.0f, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => gray.FindBaselines(out _, null));
+        Assert.ThrowsAny<ArgumentException>(() => gray.DeskewLocal(0, 0, 0, 0.0f, 0.0f, 0.0f));
+        Assert.ThrowsAny<ArgumentException>(() => gray.GetLocalSkewAngles(0, 0, 0, 0.0f, 0.0f, 0.0f, out _, out _, 0));
+        Assert.ThrowsAny<ArgumentException>(() => gray.GetLocalSkewTransform(0, 0, 0, 0.0f, 0.0f, 0.0f, out _, out _));
         /* no text lines: the skew can't be fitted */
         Pix blank = Pix.Create(200, 200, 1);
         Assert.Throws<LeptonicaException>(() => blank.GetLocalSkewAngles(0, 0, 0, 0.0f, 0.0f, 0.0f, out _, out _, 0));

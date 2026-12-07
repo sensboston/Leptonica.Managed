@@ -64,7 +64,7 @@ public class StackTests
     public void Add_NullItemThrows()
     {
         var s = L_Stack.Create(0);
-        Assert.Throws<ArgumentException>(() => s.Add(null!));
+        Assert.ThrowsAny<ArgumentException>(() => s.Add(null!));
     }
 
     [Fact]

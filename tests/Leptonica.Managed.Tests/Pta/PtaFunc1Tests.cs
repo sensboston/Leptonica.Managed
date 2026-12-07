@@ -45,7 +45,7 @@ public class PtaFunc1Tests
         AssertPts(pta.Subsample(3), (0, 0), (3, 6), (6, 12));
         AssertPts(pta.Subsample(1), (0, 0), (1, 2), (2, 4), (3, 6), (4, 8), (5, 10), (6, 12));
         AssertPts(pta.Subsample(100), (0, 0));
-        Assert.Throws<ArgumentException>(() => pta.Subsample(0));
+        Assert.ThrowsAny<ArgumentException>(() => pta.Subsample(0));
         Assert.Equal(0, Pta.Create(0).Subsample(2).Count);
     }
 
@@ -74,8 +74,8 @@ public class PtaFunc1Tests
         ptad.Join(null, 0, -1);
         AssertPts(ptad, (1, 1));
         Pta ptas = P((0f, 0f), (1f, 1f), (2f, 2f));
-        Assert.Throws<ArgumentException>(() => ptad.Join(ptas, 2, 1));
-        Assert.Throws<ArgumentException>(() => ptad.Join(P(), 0, -1));
+        Assert.ThrowsAny<ArgumentException>(() => ptad.Join(ptas, 2, 1));
+        Assert.ThrowsAny<ArgumentException>(() => ptad.Join(P(), 0, -1));
         Assert.Equal(1, ptad.Count);
     }
 
@@ -102,8 +102,8 @@ public class PtaFunc1Tests
 
         ptaad.Join(null, 0, -1);
         Assert.Equal(4, ptaad.Count);
-        Assert.Throws<ArgumentException>(() => ptaad.Join(ptaas, 2, 1));
-        Assert.Throws<ArgumentException>(() => ptaad.Join(Ptaa.Create(0), 0, -1));
+        Assert.ThrowsAny<ArgumentException>(() => ptaad.Join(ptaas, 2, 1));
+        Assert.ThrowsAny<ArgumentException>(() => ptaad.Join(Ptaa.Create(0), 0, -1));
     }
 
     [Fact]
@@ -135,10 +135,10 @@ public class PtaFunc1Tests
     public void CyclicPerm_Errors()
     {
         Pta open = P((0f, 0f), (1f, 0f), (1f, 1f));
-        Assert.Throws<ArgumentException>(() => open.CyclicPerm(0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => open.CyclicPerm(0, 0));
         Pta closed = P((0f, 0f), (1f, 0f), (1f, 1f), (0f, 0f));
-        Assert.Throws<ArgumentException>(() => closed.CyclicPerm(5, 5));
-        Assert.Throws<ArgumentException>(() => P().CyclicPerm(0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => closed.CyclicPerm(5, 5));
+        Assert.ThrowsAny<ArgumentException>(() => P().CyclicPerm(0, 0));
     }
 
     [Fact]
@@ -149,8 +149,8 @@ public class PtaFunc1Tests
         AssertPts(pta.SelectRange(3, -1), (3, 30), (4, 40));
         AssertPts(pta.SelectRange(-2, 1), (0, 0), (1, 10));
         AssertPts(pta.SelectRange(4, 99), (4, 40));
-        Assert.Throws<ArgumentException>(() => pta.SelectRange(5, -1));
-        Assert.Throws<ArgumentException>(() => pta.SelectRange(3, 2));
+        Assert.ThrowsAny<ArgumentException>(() => pta.SelectRange(5, -1));
+        Assert.ThrowsAny<ArgumentException>(() => pta.SelectRange(3, 2));
         /* an empty pta gives an empty copy */
         Pta empty = P();
         Pta copy = empty.SelectRange(0, -1);
@@ -174,7 +174,7 @@ public class PtaFunc1Tests
     [Fact]
     public void GetBoundingRegion_EmptyThrows()
     {
-        Assert.Throws<ArgumentException>(() => P().GetBoundingRegion());
+        Assert.ThrowsAny<ArgumentException>(() => P().GetBoundingRegion());
     }
 
     [Fact]
@@ -186,7 +186,7 @@ public class PtaFunc1Tests
 
         P((2f, 3f)).GetRange(out minx, out maxx, out miny, out maxy);
         Assert.Equal((2f, 2f, 3f, 3f), (minx, maxx, miny, maxy));
-        Assert.Throws<ArgumentException>(() => P().GetRange(out _, out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => P().GetRange(out _, out _, out _, out _));
     }
 
     [Fact]
@@ -223,7 +223,7 @@ public class PtaFunc1Tests
         /* a single pixel in the middle of a 5 x 5 image is found from all 4 corners */
         Pix pix = MakeBitPix(5, 5, (2, 2));
         AssertPts(pix.FindCornerPixels(), (2, 2), (2, 2), (2, 2), (2, 2));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).FindCornerPixels());
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).FindCornerPixels());
     }
 
     [Fact]
@@ -309,7 +309,7 @@ public class PtaFunc1Tests
         /* collinear points pass: cprod is 0 */
         Pta line = P((0f, 0f), (1f, 1f), (2f, 2f));
         Assert.True(line.PolygonIsConvex());
-        Assert.Throws<ArgumentException>(() => P((0f, 0f), (1f, 1f)).PolygonIsConvex());
+        Assert.ThrowsAny<ArgumentException>(() => P((0f, 0f), (1f, 1f)).PolygonIsConvex());
     }
 
     /*-------------------------- Min/max and filtering -------------------*/
@@ -353,8 +353,8 @@ public class PtaFunc1Tests
     public void SelectByValue_ErrorsAndEmpty()
     {
         Pta pta = P((1f, 10f));
-        Assert.Throws<ArgumentException>(() => pta.SelectByValue(0f, 0f, 99, L.L_SELECT_IF_LT));
-        Assert.Throws<ArgumentException>(() => pta.SelectByValue(0f, 0f, L.L_SELECT_XVAL, 99));
+        Assert.ThrowsAny<ArgumentException>(() => pta.SelectByValue(0f, 0f, 99, L.L_SELECT_IF_LT));
+        Assert.ThrowsAny<ArgumentException>(() => pta.SelectByValue(0f, 0f, L.L_SELECT_XVAL, 99));
         /* an empty pta is copied before the arguments are checked */
         Pta empty = P();
         Pta copy = empty.SelectByValue(0f, 0f, 99, 99);
@@ -370,7 +370,7 @@ public class PtaFunc1Tests
         Pta copy = empty.CropToMask(mask);
         Assert.Equal(0, copy.Count);
         Assert.NotSame(empty, copy);
-        Assert.Throws<ArgumentException>(() => P((1f, 1f)).CropToMask(Pix.Create(4, 4, 8)));
+        Assert.ThrowsAny<ArgumentException>(() => P((1f, 1f)).CropToMask(Pix.Create(4, 4, 8)));
     }
 
     /*--------------------------- Least squares fit ----------------------*/
@@ -432,8 +432,8 @@ public class PtaFunc1Tests
     [Fact]
     public void GetLinearLSF_Errors()
     {
-        Assert.Throws<ArgumentException>(() => P((1f, 1f)).GetLinearLSF(out _, out _, out _));
-        Assert.Throws<ArgumentException>(() => P((1f, 1f)).GetLinearLSFHorizontal(out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => P((1f, 1f)).GetLinearLSF(out _, out _, out _));
+        Assert.ThrowsAny<ArgumentException>(() => P((1f, 1f)).GetLinearLSFHorizontal(out _, out _));
         /* all x equal: factor = 2*2 - 2*2 = 0 */
         Assert.Throws<LeptonicaException>(
             () => P((1f, 1f), (1f, 2f)).GetLinearLSF(out _, out _, out _));
@@ -442,11 +442,11 @@ public class PtaFunc1Tests
     [Fact]
     public void HigherOrderLSF_NeedEnoughPoints()
     {
-        Assert.Throws<ArgumentException>(
+        Assert.ThrowsAny<ArgumentException>(
             () => P((0f, 0f), (1f, 1f)).GetQuadraticLSF(out _, out _, out _, out _));
-        Assert.Throws<ArgumentException>(
+        Assert.ThrowsAny<ArgumentException>(
             () => P((0f, 0f), (1f, 1f), (2f, 4f)).GetCubicLSF(out _, out _, out _, out _, out _));
-        Assert.Throws<ArgumentException>(
+        Assert.ThrowsAny<ArgumentException>(
             () => P((0f, 0f), (1f, 1f), (2f, 4f), (3f, 9f))
                 .GetQuarticLSF(out _, out _, out _, out _, out _, out _));
     }
@@ -455,15 +455,15 @@ public class PtaFunc1Tests
     public void NoisyLSF_ArgumentChecks()
     {
         Pta pta = P((0f, 0f), (1f, 1f), (2f, 2f));
-        Assert.Throws<ArgumentException>(
+        Assert.ThrowsAny<ArgumentException>(
             () => pta.NoisyLinearLSF(0f, out _, out _, out _, out _, out _));
-        Assert.Throws<ArgumentException>(
+        Assert.ThrowsAny<ArgumentException>(
             () => pta.NoisyLinearLSFThroughOrigin(-1f, out _, out _, out _, out _));
-        Assert.Throws<ArgumentException>(
+        Assert.ThrowsAny<ArgumentException>(
             () => P((0f, 0f), (1f, 1f)).NoisyLinearLSF(3f, out _, out _, out _, out _, out _));
-        Assert.Throws<ArgumentException>(
+        Assert.ThrowsAny<ArgumentException>(
             () => pta.NoisyQuadraticLSF(0f, out _, out _, out _, out _, out _, out _));
-        Assert.Throws<ArgumentException>(
+        Assert.ThrowsAny<ArgumentException>(
             () => P((0f, 0f), (1f, 1f)).NoisyQuadraticLSF(3f, out _, out _, out _, out _, out _, out _));
     }
 
@@ -488,7 +488,7 @@ public class PtaFunc1Tests
         AssertPts(Pta.GetPixelsFromPix(pix, Box.Create(0, 1, 3, 3)), (0, 2));
         AssertPts(Pta.GetPixelsFromPix(pix, Box.Create(30, 0, 10, 4)), (33, 1), (39, 3));
         Assert.Equal(0, Pta.GetPixelsFromPix(MakeBitPix(5, 5), null).Count);
-        Assert.Throws<ArgumentException>(() => Pta.GetPixelsFromPix(Pix.Create(4, 4, 8), null));
+        Assert.ThrowsAny<ArgumentException>(() => Pta.GetPixelsFromPix(Pix.Create(4, 4, 8), null));
     }
 
     [Fact]
@@ -507,9 +507,9 @@ public class PtaFunc1Tests
         AssertPts(Pta.GetNeighborPixLocs(pix, 2, 2, 4), (1, 2), (3, 2), (2, 1), (2, 3));
         AssertPts(Pta.GetNeighborPixLocs(pix, 2, 2, 8),
                   (1, 2), (3, 2), (2, 1), (2, 3), (1, 1), (1, 3), (3, 1), (3, 3));
-        Assert.Throws<ArgumentException>(() => Pta.GetNeighborPixLocs(pix, 5, 0, 4));
-        Assert.Throws<ArgumentException>(() => Pta.GetNeighborPixLocs(pix, 0, -1, 4));
-        Assert.Throws<ArgumentException>(() => Pta.GetNeighborPixLocs(pix, 2, 2, 6));
+        Assert.ThrowsAny<ArgumentException>(() => Pta.GetNeighborPixLocs(pix, 5, 0, 4));
+        Assert.ThrowsAny<ArgumentException>(() => Pta.GetNeighborPixLocs(pix, 0, -1, 4));
+        Assert.ThrowsAny<ArgumentException>(() => Pta.GetNeighborPixLocs(pix, 2, 2, 6));
     }
 
     [Fact]
@@ -517,15 +517,15 @@ public class PtaFunc1Tests
     {
         Pix gray = Pix.Create(4, 4, 8);
         Pix bin = Pix.Create(4, 4, 1);
-        Assert.Throws<ArgumentException>(() => Pta.GetBoundaryPixels(gray, L.L_BOUNDARY_FG));
-        Assert.Throws<ArgumentException>(() => Pta.GetBoundaryPixels(bin, 7));
-        Assert.Throws<ArgumentException>(
+        Assert.ThrowsAny<ArgumentException>(() => Pta.GetBoundaryPixels(gray, L.L_BOUNDARY_FG));
+        Assert.ThrowsAny<ArgumentException>(() => Pta.GetBoundaryPixels(bin, 7));
+        Assert.ThrowsAny<ArgumentException>(
             () => Ptaa.GetBoundaryPixels(gray, L.L_BOUNDARY_FG, 8, out _, out _));
-        Assert.Throws<ArgumentException>(
+        Assert.ThrowsAny<ArgumentException>(
             () => Ptaa.GetBoundaryPixels(bin, 7, 8, out _, out _));
-        Assert.Throws<ArgumentException>(
+        Assert.ThrowsAny<ArgumentException>(
             () => Ptaa.GetBoundaryPixels(bin, L.L_BOUNDARY_FG, 6, out _, out _));
-        Assert.Throws<ArgumentException>(() => Ptaa.IndexLabeledPixels(bin, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Ptaa.IndexLabeledPixels(bin, out _));
     }
 
     /*------------------------ Interconversions with Numa ----------------*/
@@ -592,7 +592,7 @@ public class PtaFunc1Tests
         /* ptap wins over pixp when both are given */
         Pta ptap = P((0f, 0f));
         AssertPts(ptas.ReplicatePattern(pixp, ptap, 0, 0, 10, 10), (5, 5), (0, 0));
-        Assert.Throws<ArgumentException>(() => ptas.ReplicatePattern(null, null, 0, 0, 10, 10));
+        Assert.ThrowsAny<ArgumentException>(() => ptas.ReplicatePattern(null, null, 0, 0, 10, 10));
         Assert.Equal(0, P().ReplicatePattern(null, ptap, 0, 0, 10, 10).Count);
     }
 
@@ -608,13 +608,13 @@ public class PtaFunc1Tests
         ptaa.AddPta(pta, L.L_INSERT);
 
         /* pixd must be pixs, and 32 bpp */
-        Assert.Throws<ArgumentException>(() => Pix.DisplayPta(rgb, other, pta));
-        Assert.Throws<ArgumentException>(() => Pix.DisplayPta(gray, gray, pta));
-        Assert.Throws<ArgumentException>(() => Pix.DisplayPtaPattern(rgb, other, pta, pat, 0, 0, 0xff000000));
-        Assert.Throws<ArgumentException>(() => Pix.DisplayPtaPattern(gray, gray, pta, pat, 0, 0, 0xff000000));
-        Assert.Throws<ArgumentException>(() => Pix.DisplayPtaaPattern(rgb, other, ptaa, pat, 0, 0));
-        Assert.Throws<ArgumentException>(() => Pix.DisplayPtaaPattern(gray, gray, ptaa, pat, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.DisplayPta(rgb, other, pta));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.DisplayPta(gray, gray, pta));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.DisplayPtaPattern(rgb, other, pta, pat, 0, 0, 0xff000000));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.DisplayPtaPattern(gray, gray, pta, pat, 0, 0, 0xff000000));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.DisplayPtaaPattern(rgb, other, ptaa, pat, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.DisplayPtaaPattern(gray, gray, ptaa, pat, 0, 0));
         /* no paths */
-        Assert.Throws<ArgumentException>(() => rgb.DisplayPtaa(Ptaa.Create(0)));
+        Assert.ThrowsAny<ArgumentException>(() => rgb.DisplayPtaa(Ptaa.Create(0)));
     }
 }

@@ -99,10 +99,10 @@ public class BoxFunc3Tests
     [Fact]
     public void MakeMosaicStrips_InvalidArguments_Throw()
     {
-        Assert.Throws<ArgumentException>(() => Boxa.MakeMosaicStrips(0, 5, L.L_SCAN_HORIZONTAL, 2));
-        Assert.Throws<ArgumentException>(() => Boxa.MakeMosaicStrips(5, 0, L.L_SCAN_HORIZONTAL, 2));
-        Assert.Throws<ArgumentException>(() => Boxa.MakeMosaicStrips(5, 5, L.L_FROM_LEFT, 2));
-        Assert.Throws<ArgumentException>(() => Boxa.MakeMosaicStrips(5, 5, L.L_SCAN_VERTICAL, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Boxa.MakeMosaicStrips(0, 5, L.L_SCAN_HORIZONTAL, 2));
+        Assert.ThrowsAny<ArgumentException>(() => Boxa.MakeMosaicStrips(5, 0, L.L_SCAN_HORIZONTAL, 2));
+        Assert.ThrowsAny<ArgumentException>(() => Boxa.MakeMosaicStrips(5, 5, L.L_FROM_LEFT, 2));
+        Assert.ThrowsAny<ArgumentException>(() => Boxa.MakeMosaicStrips(5, 5, L.L_SCAN_VERTICAL, 0));
     }
 
     /*------------------------------- MaskBoxa -------------------------------*/
@@ -181,9 +181,9 @@ public class BoxFunc3Tests
         Pix pix = Pix.Create(8, 8, 1);
         Pix other = Pix.Create(8, 8, 1);
         Boxa boxa = MakeBoxa((0, 0, 1, 1));
-        Assert.Throws<ArgumentException>(() => Pix.MaskBoxa(other, pix, boxa, L.L_SET_PIXELS));
-        Assert.Throws<ArgumentException>(() => Pix.MaskBoxa(null, pix, boxa, 0));
-        Assert.Throws<ArgumentException>(() => Pix.MaskBoxa(null, pix, boxa, 4));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.MaskBoxa(other, pix, boxa, L.L_SET_PIXELS));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.MaskBoxa(null, pix, boxa, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.MaskBoxa(null, pix, boxa, 4));
     }
 
     /*--------------------- empty-boxa shortcuts and checks --------------------*/
@@ -214,8 +214,8 @@ public class BoxFunc3Tests
     {
         Pix pix = Pix.Create(8, 8, 1);
         Boxa boxa = MakeBoxa((0, 0, 4, 4));
-        Assert.Throws<ArgumentException>(() => pix.DrawBoxa(boxa, 0, 0));
-        Assert.Throws<ArgumentException>(() => pix.DrawBoxaRandom(boxa, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.DrawBoxa(boxa, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.DrawBoxaRandom(boxa, 0));
     }
 
     [Fact]
@@ -233,16 +233,16 @@ public class BoxFunc3Tests
     [Fact]
     public void MaskConnComp_InvalidArguments_Throw()
     {
-        Assert.Throws<ArgumentException>(() => Pix.Create(8, 8, 8).MaskConnComp(4, out _));
-        Assert.Throws<ArgumentException>(() => Pix.Create(8, 8, 1).MaskConnComp(6, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(8, 8, 8).MaskConnComp(4, out _));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(8, 8, 1).MaskConnComp(6, out _));
     }
 
     [Fact]
     public void SplitIntoBoxa_NotOneBpp_Throws()
     {
         Pix pix = Pix.Create(8, 8, 8);
-        Assert.Throws<ArgumentException>(() => pix.SplitIntoBoxa(5, 0, 3, 2, 0, 0));
-        Assert.Throws<ArgumentException>(() => pix.SplitComponentIntoBoxa(null, 5, 0, 3, 2, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.SplitIntoBoxa(5, 0, 3, 2, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.SplitComponentIntoBoxa(null, 5, 0, 3, 2, 0, 0));
     }
 
     [Fact]
@@ -250,8 +250,8 @@ public class BoxFunc3Tests
     {
         Pixa pixas = Pixa.Create(0);
         Boxaa empty = Boxaa.Create(0);
-        Assert.Throws<ArgumentException>(() => pixas.DisplayBoxaa(empty, L.L_DRAW_RED, 0));
-        Assert.Throws<ArgumentException>(() => pixas.DisplayBoxaa(empty, L.L_DRAW_RED, 1));
+        Assert.ThrowsAny<ArgumentException>(() => pixas.DisplayBoxaa(empty, L.L_DRAW_RED, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pixas.DisplayBoxaa(empty, L.L_DRAW_RED, 1));
     }
 
     [Fact]
@@ -277,18 +277,18 @@ public class BoxFunc3Tests
     [Fact]
     public void SelectLargeULBox_InvalidArguments_Throw()
     {
-        Assert.Throws<ArgumentException>(() => Boxa.Create(0).SelectLargeULBox(0.9f, 5));
+        Assert.ThrowsAny<ArgumentException>(() => Boxa.Create(0).SelectLargeULBox(0.9f, 5));
         Boxa boxa = MakeBoxa((0, 0, 4, 4));
-        Assert.Throws<ArgumentException>(() => boxa.SelectLargeULBox(-0.1f, 5));
-        Assert.Throws<ArgumentException>(() => boxa.SelectLargeULBox(1.1f, 5));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.SelectLargeULBox(-0.1f, 5));
+        Assert.ThrowsAny<ArgumentException>(() => boxa.SelectLargeULBox(1.1f, 5));
     }
 
     [Fact]
     public void SelectLargeULComp_InvalidAreaslop_Throws()
     {
         Pix pix = Pix.Create(8, 8, 1);
-        Assert.Throws<ArgumentException>(() => pix.SelectLargeULComp(1.5f, 5, 8));
-        Assert.Throws<ArgumentException>(() => pix.SelectLargeULComp(-0.5f, 5, 8));
+        Assert.ThrowsAny<ArgumentException>(() => pix.SelectLargeULComp(1.5f, 5, 8));
+        Assert.ThrowsAny<ArgumentException>(() => pix.SelectLargeULComp(-0.5f, 5, 8));
     }
 
     /*------------------------- SearchForRectangle -------------------------*/
@@ -411,7 +411,7 @@ public class BoxFunc3Tests
     public void SearchForRectangle_NotOneBpp_Throws()
     {
         Pix pix = Pix.Create(8, 8, 8);
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             Pix.SearchForRectangle(pix, Box.Create(0, 0, 8, 8), 1, 0, 1, 0,
                                    L.L_FROM_LEFT, Boxa.Create(1), Numa.Create(1)));
     }

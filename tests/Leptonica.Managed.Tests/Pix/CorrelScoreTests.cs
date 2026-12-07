@@ -110,8 +110,8 @@ public class CorrelScoreTests
         Assert.Equal(0.0f, pix1.CorrelationScore(pix2, 10, 10, 0.0f, 0.0f, 2, 2, tab));
         Assert.Equal(0.0f, pix1.CorrelationScoreSimple(pix2, 10, 10, 0.0f, 0.0f, 2, 2, tab));
         Assert.False(pix1.CorrelationScoreThresholded(pix2, 10, 10, 0.0f, 0.0f, 2, 2, tab, new int[20], 0.5f));
-        Assert.Throws<ArgumentException>(() => pix1.CorrelationScore(pix2, 0, 10, 0.0f, 0.0f, 20, 20, tab));
-        Assert.Throws<ArgumentException>(() => Pix.Create(10, 10, 8).CorrelationScore(pix2, 1, 1, 0.0f, 0.0f, 20, 20, tab));
-        Assert.Throws<ArgumentException>(() => pix1.CorrelationScoreShifted(pix2, 0, 10, 0, 0, tab));
+        Assert.ThrowsAny<ArgumentException>(() => pix1.CorrelationScore(pix2, 0, 10, 0.0f, 0.0f, 20, 20, tab));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(10, 10, 8).CorrelationScore(pix2, 1, 1, 0.0f, 0.0f, 20, 20, tab));
+        Assert.ThrowsAny<ArgumentException>(() => pix1.CorrelationScoreShifted(pix2, 0, 10, 0, 0, tab));
     }
 }

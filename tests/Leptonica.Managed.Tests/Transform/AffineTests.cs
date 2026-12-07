@@ -358,12 +358,12 @@ public class AffineTests
         Pta bad = Pta.Create(2);
         bad.AddPt(0, 0);
         bad.AddPt(1, 1);
-        Assert.Throws<ArgumentException>(() => pix.AffineSampledPta(good, good, 0));
-        Assert.Throws<ArgumentException>(() => pix.AffineSampledPta(bad, good, L.L_BRING_IN_WHITE));
-        Assert.Throws<ArgumentException>(() => pix.AffinePta(good, bad, L.L_BRING_IN_WHITE));
-        Assert.Throws<ArgumentException>(() => pix.AffinePtaColor(good, good, 0));
-        Assert.Throws<ArgumentException>(() => MakePix(10, 10, 32).AffinePtaGray(good, good, 0));
-        Assert.Throws<ArgumentException>(() => MakePix(10, 10, 16).AffineSampled(
+        Assert.ThrowsAny<ArgumentException>(() => pix.AffineSampledPta(good, good, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pix.AffineSampledPta(bad, good, L.L_BRING_IN_WHITE));
+        Assert.ThrowsAny<ArgumentException>(() => pix.AffinePta(good, bad, L.L_BRING_IN_WHITE));
+        Assert.ThrowsAny<ArgumentException>(() => pix.AffinePtaColor(good, good, 0));
+        Assert.ThrowsAny<ArgumentException>(() => MakePix(10, 10, 32).AffinePtaGray(good, good, 0));
+        Assert.ThrowsAny<ArgumentException>(() => MakePix(10, 10, 16).AffineSampled(
             new[] { 1f, 0f, 0f, 0f, 1f, 0f }, L.L_BRING_IN_WHITE));
     }
 }

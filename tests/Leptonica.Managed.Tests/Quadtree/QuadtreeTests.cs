@@ -72,9 +72,9 @@ public class QuadtreeTests
         }
         Box level0 = baa.GetBoxa(0, L.L_CLONE).GetBox(0, L.L_CLONE);
         Assert.Equal((0, 0, w, h), (level0.X, level0.Y, level0.Width, level0.Height));
-        Assert.Throws<ArgumentException>(() => Boxaa.QuadtreeRegions(8, 8, 0));
-        Assert.Throws<ArgumentException>(() => Boxaa.QuadtreeRegions(3, 8, 4));
-        Assert.Throws<ArgumentException>(() => Boxaa.QuadtreeRegions(8, 3, 4));
+        Assert.ThrowsAny<ArgumentException>(() => Boxaa.QuadtreeRegions(8, 8, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Boxaa.QuadtreeRegions(3, 8, 4));
+        Assert.ThrowsAny<ArgumentException>(() => Boxaa.QuadtreeRegions(8, 3, 4));
     }
 
     [Fact]
@@ -88,8 +88,8 @@ public class QuadtreeTests
             double expected = Stats(pix, clipped).mean;
             Assert.Equal(expected, pix.MeanInRectangle(box, acc), 2);
         }
-        Assert.Throws<ArgumentException>(() => pix.MeanInRectangle(Box.Create(100, 100, 5, 5), acc));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 1).MeanInRectangle(Box.Create(0, 0, 2, 2), acc));
+        Assert.ThrowsAny<ArgumentException>(() => pix.MeanInRectangle(Box.Create(100, 100, 5, 5), acc));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 1).MeanInRectangle(Box.Create(0, 0, 2, 2), acc));
     }
 
     [Fact]
@@ -135,8 +135,8 @@ public class QuadtreeTests
         FPixa again = pix.QuadtreeMean(nlevels, pix.BlockconvAccum());
         Assert.Equal(means.GetFPix(2, L.L_CLONE).Data, again.GetFPix(2, L.L_CLONE).Data);
 
-        Assert.Throws<ArgumentException>(() => pix.QuadtreeMean(20, null));
-        Assert.Throws<ArgumentException>(() => Pix.Create(10, 10, 1).QuadtreeMean(2, null));
+        Assert.ThrowsAny<ArgumentException>(() => pix.QuadtreeMean(20, null));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(10, 10, 1).QuadtreeMean(2, null));
     }
 
     [Fact]

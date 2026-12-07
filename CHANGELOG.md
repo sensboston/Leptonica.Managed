@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.3
+
+- C error semantics for code that ports C programs using Leptonica. Where the C library prints
+  "Error in {func}: ..." and returns NULL or an error code, Leptonica.Managed throws: a
+  `LeptonicaException`, or for invalid input the new `LeptonicaArgumentException`. The new
+  `LeptCompat.CallOrNull(...)` returns null and `LeptCompat.CallOrError(...)` returns 1 in those cases,
+  as the C function would; any other exception still propagates (it is a bug, not a C error path).
+  `LeptCompat.IsCError(e)` tells the two apart.
+- `LeptonicaArgumentException` derives from `ArgumentException`, so existing `catch (ArgumentException)`
+  blocks work as before. Only code that checks the exact type (`GetType() == typeof(ArgumentException)`,
+  xUnit `Assert.Throws<ArgumentException>`) sees the difference; use `Assert.ThrowsAny<ArgumentException>`.
+
 ## 1.0.2
 
 - TIFF output is now byte-identical to native Leptonica with libtiff for 1 bpp images without text (G4, G3, RLE,

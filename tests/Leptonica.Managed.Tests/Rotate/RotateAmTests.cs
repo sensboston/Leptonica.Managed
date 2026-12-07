@@ -124,12 +124,12 @@ public class RotateAmTests
     [Fact]
     public void InvalidDepthsAreRejected()
     {
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 1).RotateAM(Angle, L.L_BRING_IN_WHITE));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).RotateAMColor(Angle, 0));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 32).RotateAMGray(Angle, 0));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).RotateAMColorCorner(Angle, 0));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 32).RotateAMGrayCorner(Angle, 0));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 8).RotateAMColorFast(Angle, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 1).RotateAM(Angle, L.L_BRING_IN_WHITE));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).RotateAMColor(Angle, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 32).RotateAMGray(Angle, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).RotateAMColorCorner(Angle, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 32).RotateAMGrayCorner(Angle, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 8).RotateAMColorFast(Angle, 0));
     }
 
     [Fact]

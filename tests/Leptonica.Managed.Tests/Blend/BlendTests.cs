@@ -119,10 +119,10 @@ public class BlendTests
         // Invalid fract -> 0.5; invalid type -> WITH_INVERSE.
         Pix pixd = Pix.BlendMask(null, Gray(2, 2, 100), mask, 0, 0, 2.0f, 77);
         AssertPixel(pixd, 0, 0, 127);
-        Assert.Throws<ArgumentException>(() => Pix.BlendMask(null, Pix.Create(2, 2, 1), mask, 0, 0, 0.5f, 1));
-        Assert.Throws<ArgumentException>(() => Pix.BlendMask(null, Gray(2, 2, 1), Gray(1, 1, 1), 0, 0, 0.5f, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.BlendMask(null, Pix.Create(2, 2, 1), mask, 0, 0, 0.5f, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.BlendMask(null, Gray(2, 2, 1), Gray(1, 1, 1), 0, 0, 0.5f, 1));
         Pix other = Gray(2, 2, 1);
-        Assert.Throws<ArgumentException>(() => Pix.BlendMask(other, Gray(2, 2, 1), mask, 0, 0, 0.5f, 1));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.BlendMask(other, Gray(2, 2, 1), mask, 0, 0, 0.5f, 1));
     }
 
     [Fact]
@@ -184,13 +184,13 @@ public class BlendTests
     [Fact]
     public void BlendGray_ErrorsAndUnpacking()
     {
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             Pix.BlendGray(null, Pix.Create(2, 2, 1), Gray(1, 1, 1), 0, 0, 0.5f, L.L_BLEND_GRAY, 0, 0));
         Pix cmapped = Pix.Create(2, 2, 8);
         PixColormap cmap = PixColormap.Create(8);
         cmap.AddColor(0, 0, 0);
         cmapped.SetColormap(cmap);
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             Pix.BlendGray(cmapped, cmapped, Gray(1, 1, 1), 0, 0, 0.5f, L.L_BLEND_GRAY, 0, 0));
         // A colormapped blendee is converted when not blending in place.
         Pix pixd = Pix.BlendGray(null, cmapped, Gray(1, 1, 200), 0, 0, 0.5f, L.L_BLEND_GRAY, 0, 0);
@@ -243,7 +243,7 @@ public class BlendTests
     public void BlendColor_InPlaceNeeds32Bpp()
     {
         Pix gray = Gray(2, 2, 100);
-        Assert.Throws<ArgumentException>(() => Pix.BlendColor(gray, gray, Color(1, 1, 0, 0, 0), 0, 0, 0.5f, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.BlendColor(gray, gray, Color(1, 1, 0, 0, 0), 0, 0, 0.5f, 0, 0));
         Pix rgb = Color(2, 2, 100, 100, 100);
         Pix pixd = Pix.BlendColor(rgb, rgb, Color(1, 1, 0, 0, 0), 0, 0, 0.5f, 0, 0);
         Assert.Same(rgb, pixd);
@@ -280,9 +280,9 @@ public class BlendTests
     [Fact]
     public void BlendGrayAdapt_Errors()
     {
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             Pix.BlendGrayAdapt(null, Gray(4, 4, 50), Gray(2, 2, 0), 10, 10, 1.0f, -1));   // no overlap
-        Assert.Throws<ArgumentException>(() =>
+        Assert.ThrowsAny<ArgumentException>(() =>
             Pix.BlendGrayAdapt(null, Pix.Create(4, 4, 1), Gray(2, 2, 0), 0, 0, 1.0f, -1));
     }
 
@@ -325,10 +325,10 @@ public class BlendTests
     {
         Pix pixd = Color(2, 2, 100, 150, 200).FadeWithGray(Gray(2, 2, 1), 127.5f, L.L_BLEND_TO_WHITE);
         AssertRgb(pixd, 0, 0, 177, 202, 227);
-        Assert.Throws<ArgumentException>(() => Gray(2, 2, 1).FadeWithGray(Pix.Create(2, 2, 1), 1.0f, L.L_BLEND_TO_WHITE));
-        Assert.Throws<ArgumentException>(() => Gray(2, 2, 1).FadeWithGray(Gray(2, 2, 1), 300.0f, L.L_BLEND_TO_WHITE));
-        Assert.Throws<ArgumentException>(() => Gray(2, 2, 1).FadeWithGray(Gray(2, 2, 1), 1.0f, L.L_BLEND_GRAY));
-        Assert.Throws<ArgumentException>(() => Pix.Create(2, 2, 1).FadeWithGray(Gray(2, 2, 1), 1.0f, L.L_BLEND_TO_WHITE));
+        Assert.ThrowsAny<ArgumentException>(() => Gray(2, 2, 1).FadeWithGray(Pix.Create(2, 2, 1), 1.0f, L.L_BLEND_TO_WHITE));
+        Assert.ThrowsAny<ArgumentException>(() => Gray(2, 2, 1).FadeWithGray(Gray(2, 2, 1), 300.0f, L.L_BLEND_TO_WHITE));
+        Assert.ThrowsAny<ArgumentException>(() => Gray(2, 2, 1).FadeWithGray(Gray(2, 2, 1), 1.0f, L.L_BLEND_GRAY));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(2, 2, 1).FadeWithGray(Gray(2, 2, 1), 1.0f, L.L_BLEND_TO_WHITE));
     }
 
     /*---------------------------- pixBlendHardLight ---------------------------*/
@@ -368,10 +368,10 @@ public class BlendTests
     [Fact]
     public void BlendHardLight_Errors()
     {
-        Assert.Throws<ArgumentException>(() => Pix.BlendHardLight(null, Pix.Create(2, 2, 1), Gray(1, 1, 1), 0, 0, 1.0f));
-        Assert.Throws<ArgumentException>(() => Pix.BlendHardLight(null, Gray(2, 2, 1), Pix.Create(1, 1, 1), 0, 0, 1.0f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.BlendHardLight(null, Pix.Create(2, 2, 1), Gray(1, 1, 1), 0, 0, 1.0f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.BlendHardLight(null, Gray(2, 2, 1), Pix.Create(1, 1, 1), 0, 0, 1.0f));
         Pix a = Gray(2, 2, 1), b = Gray(2, 2, 1);
-        Assert.Throws<ArgumentException>(() => Pix.BlendHardLight(a, b, Gray(1, 1, 1), 0, 0, 1.0f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.BlendHardLight(a, b, Gray(1, 1, 1), 0, 0, 1.0f));
     }
 
     /*------------------------------ pixBlendCmap ------------------------------*/
@@ -431,8 +431,8 @@ public class BlendTests
         // Only one free slot in a 2 bpp colormap, but two new colors: no room.
         Assert.Throws<LeptonicaException>(() => pixs.BlendCmap(pixb, 0, 0, 0));
         Assert.Equal(3, pixs.Colormap!.Count);
-        Assert.Throws<ArgumentException>(() => Gray(2, 2, 0).BlendCmap(pixb, 0, 0, 0));
-        Assert.Throws<ArgumentException>(() => pixs.BlendCmap(Gray(2, 2, 0), 0, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Gray(2, 2, 0).BlendCmap(pixb, 0, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => pixs.BlendCmap(Gray(2, 2, 0), 0, 0, 0));
     }
 
     /*------------------------- pixBlendWithGrayMask ---------------------------*/
@@ -475,9 +475,9 @@ public class BlendTests
         Naive.SetPixel(pixs2, 0, 0, Rgb(200, 0, 50) | 255u);
         Pix pixd = Gray(2, 2, 100).BlendWithGrayMask(pixs2, null, 1, 1);
         AssertRgb(pixd, 1, 1, 200, 0, 50);
-        Assert.Throws<ArgumentException>(() => Gray(2, 2, 100).BlendWithGrayMask(Color(1, 1, 1, 2, 3), null, 0, 0));
-        Assert.Throws<ArgumentException>(() => Gray(2, 2, 100).BlendWithGrayMask(pixs2, Pix.Create(1, 1, 1), 0, 0));
-        Assert.Throws<ArgumentException>(() => Pix.Create(2, 2, 1).BlendWithGrayMask(pixs2, Gray(1, 1, 1), 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Gray(2, 2, 100).BlendWithGrayMask(Color(1, 1, 1, 2, 3), null, 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Gray(2, 2, 100).BlendWithGrayMask(pixs2, Pix.Create(1, 1, 1), 0, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(2, 2, 1).BlendWithGrayMask(pixs2, Gray(1, 1, 1), 0, 0));
     }
 
     /*-------------------- pixBlendBackgroundToColor and others ----------------*/
@@ -499,7 +499,7 @@ public class BlendTests
         AssertRgb(pixs, 0, 0, 255, 0, 0);
         AssertRgb(pixs, 2, 2, 0, 0, 0);
         AssertRgb(pixs, 4, 4, 255, 255, 255);
-        Assert.Throws<ArgumentException>(() => Pix.BlendBackgroundToColor(null, Gray(2, 2, 0), null, 0, 1.0f, 0, 255));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.BlendBackgroundToColor(null, Gray(2, 2, 0), null, 0, 1.0f, 0, 255));
     }
 
     [Fact]
@@ -517,7 +517,7 @@ public class BlendTests
         AssertRgb(pixs, 2, 2, 0, 0, 0);
         AssertRgb(pixs, 0, 0, 200, 100, 50);
         AssertRgb(pixs, 3, 3, 200, 100, 50);
-        Assert.Throws<ArgumentException>(() => Pix.MultiplyByColor(null, Gray(2, 2, 0), null, 0));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.MultiplyByColor(null, Gray(2, 2, 0), null, 0));
     }
 
     [Fact]
@@ -533,7 +533,7 @@ public class BlendTests
 
         Pix rgb = Color(2, 1, 1, 2, 3);
         Assert.Same(rgb, rgb.AlphaBlendUniform(0xffffff00));
-        Assert.Throws<ArgumentException>(() => Gray(2, 2, 0).AlphaBlendUniform(0));
+        Assert.ThrowsAny<ArgumentException>(() => Gray(2, 2, 0).AlphaBlendUniform(0));
     }
 
     [Fact]
@@ -554,7 +554,7 @@ public class BlendTests
         AssertRgb(inverted, 1, 0, 255, 255, 255);
         Assert.Equal(127u, Naive.GetPixel(inverted, 1, 0) & 0xff);
 
-        Assert.Throws<ArgumentException>(() => gray.AddAlphaToBlend(1.5f, 0));
+        Assert.ThrowsAny<ArgumentException>(() => gray.AddAlphaToBlend(1.5f, 0));
     }
 
     [Fact]
@@ -569,7 +569,7 @@ public class BlendTests
         Assert.Equal(0u, Naive.GetPixel(pixd, 0, 0) & 0xff);       // white: transparent
         Assert.Equal(128u, Naive.GetPixel(pixd, 10, 10) & 0xff);   // distance 1 from white
         Assert.Equal(255u, Naive.GetPixel(pixd, 12, 12) & 0xff);   // distance 3: opaque
-        Assert.Throws<ArgumentException>(() => Gray(2, 2, 0).SetAlphaOverWhite());
+        Assert.ThrowsAny<ArgumentException>(() => Gray(2, 2, 0).SetAlphaOverWhite());
     }
 
     /*---------------------------- pixLinearEdgeFade ---------------------------*/
@@ -635,11 +635,11 @@ public class BlendTests
         pix.LinearEdgeFade(L.L_FROM_LEFT, L.L_BLEND_TO_WHITE, 0.0f, 1.0f);
         for (int x = 0; x < 10; x++)
             AssertPixel(pix, x, 0, 100);
-        Assert.Throws<ArgumentException>(() => pix.LinearEdgeFade(7, L.L_BLEND_TO_WHITE, 0.5f, 1.0f));
-        Assert.Throws<ArgumentException>(() => pix.LinearEdgeFade(L.L_FROM_LEFT, 7, 0.5f, 1.0f));
-        Assert.Throws<ArgumentException>(() => pix.LinearEdgeFade(L.L_FROM_LEFT, L.L_BLEND_TO_WHITE, 0.5f, 1.5f));
-        Assert.Throws<ArgumentException>(() => pix.LinearEdgeFade(L.L_FROM_LEFT, L.L_BLEND_TO_WHITE, 1.5f, 1.0f));
-        Assert.Throws<ArgumentException>(() => Pix.Create(10, 10, 1).LinearEdgeFade(L.L_FROM_LEFT, L.L_BLEND_TO_WHITE, 0.5f, 1.0f));
+        Assert.ThrowsAny<ArgumentException>(() => pix.LinearEdgeFade(7, L.L_BLEND_TO_WHITE, 0.5f, 1.0f));
+        Assert.ThrowsAny<ArgumentException>(() => pix.LinearEdgeFade(L.L_FROM_LEFT, 7, 0.5f, 1.0f));
+        Assert.ThrowsAny<ArgumentException>(() => pix.LinearEdgeFade(L.L_FROM_LEFT, L.L_BLEND_TO_WHITE, 0.5f, 1.5f));
+        Assert.ThrowsAny<ArgumentException>(() => pix.LinearEdgeFade(L.L_FROM_LEFT, L.L_BLEND_TO_WHITE, 1.5f, 1.0f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(10, 10, 1).LinearEdgeFade(L.L_FROM_LEFT, L.L_BLEND_TO_WHITE, 0.5f, 1.0f));
     }
 
     /*--------------------------------- pixBlend -------------------------------*/
@@ -671,7 +671,7 @@ public class BlendTests
         AssertPixel(pixd, 1, 0, 100);
         Assert.Null(pixs1.Blend(Gray(2, 2, 200), 10, 10, 0.5f));
         Assert.Null(pixs1.Blend(Gray(2, 2, 200), -5, 0, 0.5f));
-        Assert.Throws<ArgumentException>(() => Pix.Create(4, 4, 1).Blend(Gray(2, 2, 200), 0, 0, 0.5f));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(4, 4, 1).Blend(Gray(2, 2, 200), 0, 0, 0.5f));
     }
 
     [Fact]

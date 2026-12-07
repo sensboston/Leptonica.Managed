@@ -24,9 +24,9 @@ public class PixTests
     [Fact]
     public void CreateRejectsBadArgs()
     {
-        Assert.Throws<ArgumentException>(() => Pix.Create(10, 10, 3));
-        Assert.Throws<ArgumentException>(() => Pix.Create(0, 10, 8));
-        Assert.Throws<ArgumentException>(() => Pix.Create(1 << 25, 1, 32));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(10, 10, 3));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(0, 10, 8));
+        Assert.ThrowsAny<ArgumentException>(() => Pix.Create(1 << 25, 1, 32));
     }
 
     [Fact]
