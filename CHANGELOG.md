@@ -1,5 +1,38 @@
 # Changelog
 
+## 1.1.1
+
+- TIFF reader robustness (found by fuzzing a program that reads untrusted images). A malformed TIFF now
+  ends in the documented failure of the C functions, `null` from `Pix.ReadMemTiff` and the like, or a
+  `LeptonicaException` where the C function reports an error (so `LeptCompat.CallOrNull` returns null).
+  Before, such files leaked `IndexOutOfRangeException`, `OverflowException`, `InvalidCastException`,
+  `FormatException`, `IOException` and `OutOfMemoryException`, and some allocated by an untrusted tag count
+  or strip size (a 957-byte file asked for gigabytes). Tag counts, the number of directory entries and
+  strips, and the offsets and sizes of strips are now checked against the length of the stream before
+  anything is allocated, and the size of the image is checked against the size of the file for each
+  compression. Valid files read exactly as before.
+- The JPEG marker reader checks the table number of a DHT marker before it uses it as an index, and the
+  Huffman decoder checks the table numbers named by a scan header (the error is the libjpeg "no such table"
+  error, not an index error).
+- A damaged zlib stream in a PNG file ends in the documented failure; before, the runtime inflater's
+  exception could escape.
+- Tests: regression files for the TIFF failures, and deterministic mutation tests (fixed seeds, bounded
+  iterations) of the TIFF, PNG, JPEG, BMP, PNM, GIF and SPIX readers. Known limit: the WebP decoder still
+  allocates the whole image that a damaged header asks for (up to 16383 x 16383), because a valid WebP
+  can be tiny for its size, so the size cannot be checked against the length of the file. The JPEG 2000
+  decoder is bounded by `DecoderLimits` (1 Gpixel by default), and a JPEG header can likewise ask for a
+  large image (hundreds of MB seen in fuzzing).
+- `LeptGpu.CpuOnlyScope()`: runs the current async flow on the CPU only, without a GPU probe, until the
+  scope is disposed. The global `LeptGpu.Mode` is not changed; scopes nest and are thread safe.
+- GPU feature switch for trimmed and NativeAOT applications: set `<LeptonicaGpuSupport>false</LeptonicaGpuSupport>`
+  in the project (the package carries a `buildTransitive` file that maps it to the runtime switch
+  `Leptonica.Managed.Gpu.IsSupported`, with `Trim="true"`). The GPU path and ILGPU are then removed from the
+  output and their trim and AOT warnings go away (a small NativeAOT program: 6.6 MB to 1.8 MB). The default
+  is unchanged. On net8.0 the switch is declared with an embedded `ILLink.Substitutions.xml`, on net9.0 and
+  later with `FeatureSwitchDefinition`. `LeptGpu.IsSupported` reports the state at run time.
+- `GpuMode.Auto` does not probe for a GPU in the browser, on WASI, iOS and tvOS, and in a 32-bit process:
+  `LeptGpu.Mode` returns `CpuOnly` there.
+
 ## 1.1.0
 
 - Overloads that write into an existing image, for code that calls the same function once per

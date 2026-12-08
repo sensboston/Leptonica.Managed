@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    A small NativeAOT program that shows the GPU feature switch: publish it with
+      dotnet publish -c Release -r win-x64                          (the GPU path is part of the program)
+      dotnet publish -c Release -r win-x64 -p:LeptonicaGpuSupport=false   (the GPU path and ILGPU are removed)
+    and compare the size of the output. It is not part of the solution.
+    An application that uses the NuGet package sets LeptonicaGpuSupport in its own project file; the package
+    brings the buildTransitive file that this project imports from the source tree.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Leptonica.Managed\Leptonica.Managed.csproj" />
+  </ItemGroup>
+
+  <Import Project="..\..\src\Leptonica.Managed\buildTransitive\Leptonica.Managed.targets" />
+
+</Project>

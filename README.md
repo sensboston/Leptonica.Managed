@@ -112,6 +112,38 @@ LeptGpu.Mode = GpuMode.CpuOnly;            // never use the GPU (or set LEPT_GPU
 LeptParallel.MaxDegreeOfParallelism = 1;   // single-threaded, like the C library
 ```
 
+**CPU-only scope.** `LeptGpu.CpuOnlyScope()` keeps a part of the program on the CPU without
+changing the global mode: inside the scope, in the current async flow and the threads and tasks it
+starts, `LeptGpu.Mode` is `CpuOnly` and no GPU is probed. Other threads are not affected. Scopes
+nest, and the scope is ended by `Dispose`:
+
+```csharp
+using (LeptGpu.CpuOnlyScope())
+{
+    Pix scaled = pix.ScaleLI(2.0f, 2.0f);   // on the CPU, whatever the global mode is
+}
+```
+
+**Removing the GPU path.** An application that is published trimmed or with NativeAOT can drop the
+GPU code and ILGPU completely (a small NativeAOT program shrinks from 6.6 MB to 1.8 MB, and the
+ILGPU trim and AOT warnings disappear). Add this to the project file; all operations then run on the
+CPU with the same results:
+
+```xml
+<PropertyGroup>
+  <LeptonicaGpuSupport>false</LeptonicaGpuSupport>
+</PropertyGroup>
+```
+
+The package maps the property to the `Leptonica.Managed.Gpu.IsSupported` switch of the runtime
+configuration (`RuntimeHostConfigurationOption` with `Trim="true"`), which is true when it is not set.
+Without the MSBuild package integration, add `<RuntimeHostConfigurationOption Include="Leptonica.Managed.Gpu.IsSupported" Value="false" Trim="true" />`
+to an item group of the project. `LeptGpu.IsSupported` tells at run time whether the GPU path is available.
+
+**Browser and other platforms.** In the browser (WebAssembly), on WASI, iOS and tvOS, and in a 32-bit
+process ILGPU cannot work. There `GpuMode.Auto` behaves as `CpuOnly`: nothing is probed, and
+`LeptGpu.Mode` returns `CpuOnly`.
+
 ## Image formats
 
 | Format | Read | Write |

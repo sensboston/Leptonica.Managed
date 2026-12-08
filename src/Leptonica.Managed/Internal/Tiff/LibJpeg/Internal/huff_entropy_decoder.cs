@@ -316,12 +316,14 @@ namespace BitMiracle.LibJpeg.Classic.Internal
                         {
                             /* DC refinement needs no table */
                             int tbl = compptr.Dc_tbl_no;
+                            CheckTableNumber(tbl);
                             jpeg_make_d_derived_tbl(true, tbl, ref derived_tbls[tbl]);
                         }
                     }
                     else
                     {
                         int tbl = compptr.Ac_tbl_no;
+                        CheckTableNumber(tbl);
                         jpeg_make_d_derived_tbl(false, tbl, ref derived_tbls[tbl]);
 
                         /* remember the single active table */
@@ -368,12 +370,14 @@ namespace BitMiracle.LibJpeg.Classic.Internal
                     /* We may do this more than once for a table, but it's not expensive */
 
                     int tbl = componentInfo.Dc_tbl_no;
+                    CheckTableNumber(tbl);
                     jpeg_make_d_derived_tbl(true, tbl, ref m_dc_derived_tbls[tbl]);
 
                     if (m_cinfo.lim_Se != 0)
                     {
                         /* AC needs no table when not present */
                         tbl = componentInfo.Ac_tbl_no;
+                        CheckTableNumber(tbl);
                         jpeg_make_d_derived_tbl(false, tbl, ref m_ac_derived_tbls[tbl]);
                     }
 
@@ -388,6 +392,7 @@ namespace BitMiracle.LibJpeg.Classic.Internal
                     jpeg_component_info componentInfo = m_cinfo.Comp_info[m_cinfo.m_cur_comp_info[ci]];
 
                     /* Precalculate which table to use for each block */
+                    CheckTableNumber(componentInfo.Ac_tbl_no);
                     m_dc_cur_tbls[blkn] = m_dc_derived_tbls[componentInfo.Dc_tbl_no];
                     m_ac_cur_tbls[blkn] = m_ac_derived_tbls[componentInfo.Ac_tbl_no];
 
@@ -1346,6 +1351,16 @@ namespace BitMiracle.LibJpeg.Classic.Internal
                 get_buffer <<= MIN_GET_BITS - bits_left;
                 bits_left = MIN_GET_BITS;
             }
+        }
+
+        /// <summary>
+        /// Fail like libjpeg when a scan names a Huffman table number outside 0..NUM_HUFF_TBLS-1,
+        /// before the number is used as an array index.
+        /// </summary>
+        private void CheckTableNumber(int tblno)
+        {
+            if (tblno < 0 || tblno >= JpegConstants.NUM_HUFF_TBLS)
+                m_cinfo.ERREXIT(J_MESSAGE_CODE.JERR_NO_HUFF_TABLE, tblno);
         }
 
         /// <summary>

@@ -1,0 +1,18 @@
+<Project>
+
+  <!--
+    Leptonica.Managed GPU feature switch.
+
+    Set <LeptonicaGpuSupport>false</LeptonicaGpuSupport> in the project of an application that is published
+    trimmed or with NativeAOT: the GPU path and ILGPU are then removed from the output. All operations run on
+    the CPU, the results are the same. The property is mapped to the runtime configuration switch
+    Leptonica.Managed.Gpu.IsSupported with Trim="true", so the trimmer sees its value. Without the property,
+    or with true, nothing changes.
+  -->
+  <ItemGroup Condition="'$(LeptonicaGpuSupport)' != ''">
+    <RuntimeHostConfigurationOption Include="Leptonica.Managed.Gpu.IsSupported"
+                                    Value="$(LeptonicaGpuSupport)"
+                                    Trim="true" />
+  </ItemGroup>
+
+</Project>

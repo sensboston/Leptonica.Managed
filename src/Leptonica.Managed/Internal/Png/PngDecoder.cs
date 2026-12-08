@@ -533,7 +533,7 @@ internal static class PngDecoder
                 // A truncated stream makes the inflater ask for input past the end.
                 return input.EofHit ? null : output.ToArray();
             }
-            catch (InvalidDataException)
+            catch (Exception e) when (e is InvalidDataException || e is IOException)
             {
                 return null;
             }
@@ -680,7 +680,7 @@ internal static class PngDecoder
                 if (want == 0) throw new PngException("Not enough image data");
                 int got;
                 try { got = _z.Read(dst.Slice(0, want)); }
-                catch (InvalidDataException e) { throw new PngException("zlib error: " + e.Message); }
+                catch (Exception e) when (e is InvalidDataException || e is IOException) { throw new PngException("zlib error: " + e.Message); }
                 if (got <= 0) throw new PngException("Not enough image data");
                 _remaining -= got;
                 return got;
@@ -750,7 +750,7 @@ internal static class PngDecoder
             {
                 z = new ZLibStream(idat, CompressionMode.Decompress);
             }
-            catch (InvalidDataException e)
+            catch (Exception e) when (e is InvalidDataException || e is IOException)
             {
                 throw new PngException("zlib error: " + e.Message);
             }
@@ -809,7 +809,7 @@ internal static class PngDecoder
                     Span<byte> tail = stackalloc byte[64];
                     while (z.Read(tail) > 0) { }
                 }
-                catch (InvalidDataException e)
+                catch (Exception e) when (e is InvalidDataException || e is IOException)
                 {
                     throw new PngException("zlib error: " + e.Message);
                 }

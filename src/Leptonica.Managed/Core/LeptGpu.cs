@@ -290,10 +290,10 @@ public static class LeptGpu
 
     // Lazily discovered built-in hardware accelerator for GpuMode.Auto (0 = unprobed, 1 = available, -1 = none)
     private static volatile int s_hwProbeState;
-    private static volatile IlGpuAccelerator? s_autoHwAccelerator;
+    private static volatile IGpuAccelerator? s_autoHwAccelerator;
 
     // Lazily created fallback accelerator when GpuMode.ForceGpu is requested on a machine without a hardware GPU
-    private static volatile IlGpuAccelerator? s_forceCpuFallbackAccelerator;
+    private static volatile IGpuAccelerator? s_forceCpuFallbackAccelerator;
     private static bool s_processExitRegistered;
 
     // AsyncLocal scope support for thread-safe isolated testing without affecting concurrent CPU threads
@@ -339,10 +339,20 @@ public static class LeptGpu
     /// Global GPU execution mode. Defaults to <see cref="GpuMode.Auto"/>.
     /// Set to <see cref="GpuMode.CpuOnly"/> at application startup to run exclusively on CPU
     /// without probing CUDA or OpenCL drivers.
+    /// <para>Inside a <see cref="CpuOnlyScope"/> the getter returns <see cref="GpuMode.CpuOnly"/> for the current
+    /// async flow. It also returns <see cref="GpuMode.CpuOnly"/> whatever was set when <see cref="IsSupported"/> is
+    /// false.</para>
     /// </summary>
     public static GpuMode Mode
     {
-        get => s_activeScopes != 0 && s_scopedState.Value is { } scope ? scope.Mode : s_mode;
+        get
+        {
+            if (!GpuSupport.IsFeatureEnabled)
+                return GpuMode.CpuOnly;
+            if (!GpuSupport.IsPlatformSupported)
+                return GpuMode.CpuOnly;
+            return s_activeScopes != 0 && s_scopedState.Value is { } scope ? scope.Mode : s_mode;
+        }
         set => s_mode = value;
     }
 
@@ -408,6 +418,39 @@ public static class LeptGpu
     }
 
     /// <summary>
+    /// True when the GPU path is available: it is part of the application (it was not removed by the
+    /// <c>Leptonica.Managed.Gpu.IsSupported</c> feature switch, see <c>LeptonicaGpuSupport</c> in the package
+    /// documentation) and ILGPU can work on this platform. It is false in the browser (WebAssembly),
+    /// on iOS and tvOS, and in a process that is not 64-bit. When it is false every operation runs on the CPU and
+    /// <see cref="Mode"/> reports <see cref="GpuMode.CpuOnly"/>. It does not look for a GPU: see
+    /// <see cref="IsHardwareGpuAvailable"/>.
+    /// </summary>
+    public static bool IsSupported => GpuSupport.IsFeatureEnabled && GpuSupport.IsPlatformSupported;
+
+    /// <summary>
+    /// Runs the operations of the current async flow on the CPU only until the returned scope is disposed.
+    /// </summary>
+    /// <returns>An object that ends the scope when it is disposed.</returns>
+    /// <remarks>
+    /// <para>Inside the scope <see cref="Mode"/> returns <see cref="GpuMode.CpuOnly"/> and no GPU is probed or used;
+    /// code on other threads and other async flows is not affected, and neither is the global mode that
+    /// was set with <see cref="Mode"/>. The scope follows the execution context, so it also covers the
+    /// continuations and the worker threads that the code in the scope starts.</para>
+    /// <para>Scopes nest: the previous state comes back when the inner scope is disposed. Dispose the scope in the
+    /// same flow that created it, in the reverse order of creation, for example with a <c>using</c> statement;
+    /// disposing it more than once is harmless.</para>
+    /// </remarks>
+    /// <example>
+    /// <code>
+    /// using (LeptGpu.CpuOnlyScope())
+    /// {
+    ///     Pix scaled = pix.ScaleLI(2.0f, 2.0f); // always on the CPU
+    /// }
+    /// </code>
+    /// </example>
+    public static IDisposable CpuOnlyScope() => BeginScope(null, GpuMode.CpuOnly);
+
+    /// <summary>
     /// Creates an <see cref="AsyncLocal{T}"/>-isolated GPU execution scope for the current async/thread flow.
     /// Ideal for deterministic testing without affecting concurrent threads.
     /// </summary>
@@ -426,6 +469,8 @@ public static class LeptGpu
     public static bool IsHardwareGpuAvailable
     {
         get {
+            if (s_activeScopes != 0 && s_scopedState.Value is { Mode: GpuMode.CpuOnly })
+                return false;
             IGpuAccelerator? custom = EffectiveCustomAccelerator;
             if (custom != null)
                 return custom.IsHardwareGpu;
@@ -569,6 +614,16 @@ public static class LeptGpu
             return false;
         }
 
+        if (!GpuSupport.IsFeatureEnabled) {
+            accelerator = null;
+            return false;
+        }
+
+        if (!GpuSupport.IsPlatformSupported) {
+            accelerator = null;
+            return false;
+        }
+
         GpuMode mode;
         IGpuAccelerator? custom;
         if (s_activeScopes != 0 && s_scopedState.Value is { } scope) {
@@ -612,7 +667,7 @@ public static class LeptGpu
             return false;
         }
 
-        IlGpuAccelerator? hw = state > 0 ? s_autoHwAccelerator : EnsureAutoHardwareAccelerator();
+        IGpuAccelerator? hw = state > 0 ? s_autoHwAccelerator : EnsureAutoHardwareAccelerator();
         if (hw != null) {
             accelerator = hw;
             return true;
@@ -627,8 +682,13 @@ public static class LeptGpu
             ? scope.Accelerator
             : s_customAccelerator;
 
-    private static IlGpuAccelerator? EnsureAutoHardwareAccelerator()
+    private static IGpuAccelerator? EnsureAutoHardwareAccelerator()
     {
+        if (!GpuSupport.IsFeatureEnabled)
+            return null;
+        if (!GpuSupport.IsPlatformSupported)
+            return null;
+
         int state = s_hwProbeState;
         if (state > 0)
             return s_autoHwAccelerator;
@@ -654,9 +714,14 @@ public static class LeptGpu
         }
     }
 
-    private static IlGpuAccelerator EnsureForceFallbackAccelerator()
+    private static IGpuAccelerator EnsureForceFallbackAccelerator()
     {
-        IlGpuAccelerator? existing = s_forceCpuFallbackAccelerator;
+        if (!GpuSupport.IsFeatureEnabled)
+            throw new PlatformNotSupportedException("The GPU path is turned off (Leptonica.Managed.Gpu.IsSupported).");
+        if (!GpuSupport.IsPlatformSupported)
+            throw new PlatformNotSupportedException("ILGPU does not work on this platform.");
+
+        IGpuAccelerator? existing = s_forceCpuFallbackAccelerator;
         if (existing != null)
             return existing;
 
@@ -680,8 +745,8 @@ public static class LeptGpu
 
     private static void ResetAutoAcceleratorsNoLock()
     {
-        IlGpuAccelerator? hw = s_autoHwAccelerator;
-        IlGpuAccelerator? cpu = s_forceCpuFallbackAccelerator;
+        IGpuAccelerator? hw = s_autoHwAccelerator;
+        IGpuAccelerator? cpu = s_forceCpuFallbackAccelerator;
         s_autoHwAccelerator = null;
         s_forceCpuFallbackAccelerator = null;
         s_hwProbeState = 0;

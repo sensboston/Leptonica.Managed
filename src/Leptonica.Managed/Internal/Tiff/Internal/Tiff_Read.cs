@@ -44,7 +44,15 @@ namespace BitMiracle.LibTiff.Classic
 
         private long seekFile(long off, SeekOrigin whence)
         {
+            if (whence == SeekOrigin.Begin && off < 0)
+                return -1;
+
             return m_stream.Seek(m_clientdata, off, whence);
+        }
+
+        internal long StreamSize
+        {
+            get { return getFileSize(); }
         }
 
         private long getFileSize()
@@ -160,6 +168,11 @@ namespace BitMiracle.LibTiff.Classic
             {
                  entrySize = sizeof(short) * 2 + sizeof(int) * 2;
             }
+            // The entries must fit in the rest of the file.
+            long remaining = getFileSize() - seekFile(0, SeekOrigin.Current);
+            if (dircount > (ulong)int.MaxValue || (long)dircount * entrySize > remaining)
+                return false;
+
             int totalSize = entrySize * (int)dircount;
             byte[] bytes = new byte[totalSize];
             bool res = readOK(bytes, totalSize);
@@ -480,12 +493,34 @@ namespace BitMiracle.LibTiff.Classic
         /// Read the specified strip and setup for decoding.
         /// The data buffer is expanded, as necessary, to hold the strip's data.
         /// </summary>
+        /// <summary>
+        /// True when the raw data of a strip or tile (offset and byte count of the directory)
+        /// lies inside the file, so a buffer of that size is never allocated for nothing.
+        /// </summary>
+        private bool stripDataInFile(int index)
+        {
+            ulong filesize = (ulong)getFileSize();
+            ulong bytecount = m_dir.td_stripbytecount[index];
+            ulong offset = m_dir.td_stripoffset[index];
+            if (bytecount > filesize || offset > filesize)
+                return false;
+
+            return bytecount <= filesize - offset;
+        }
+
         internal bool fillStrip(int strip)
         {
             const string module = "fillStrip";
 
             if ((m_flags & TiffFlags.NOREADRAW) != TiffFlags.NOREADRAW)
             {
+                if (!stripDataInFile(strip))
+                {
+                    ErrorExt(this, m_clientdata, m_name,
+                        "{0}: Strip {1} lies outside the file", m_name, strip);
+                    return false;
+                }
+
                 int bytecount = (int)m_dir.td_stripbytecount[strip];
                 if (bytecount <= 0)
                 {
@@ -533,6 +568,13 @@ namespace BitMiracle.LibTiff.Classic
 
             if ((m_flags & TiffFlags.NOREADRAW) != TiffFlags.NOREADRAW)
             {
+                if (!stripDataInFile(tile))
+                {
+                    ErrorExt(this, m_clientdata, m_name,
+                        "{0}: Tile {1} lies outside the file", m_name, tile);
+                    return false;
+                }
+
                 int bytecount = (int)m_dir.td_stripbytecount[tile];
                 if (bytecount <= 0)
                 {

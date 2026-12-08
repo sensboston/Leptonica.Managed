@@ -1017,6 +1017,33 @@ namespace BitMiracle.LibTiff.Classic
         /// </remarks>
         public bool ReadDirectory()
         {
+            try
+            {
+                return readDirectoryCore();
+            }
+            catch (Exception e) when (IsMalformedDataException(e))
+            {
+                ErrorExt(this, m_clientdata, "ReadDirectory",
+                    "{0}: Malformed directory ({1})", m_name, e.GetType().Name);
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// True for the exceptions that malformed file data can cause inside the reader (a bad
+        /// count, offset or tag value). The reader reports them as an error, as libtiff does.
+        /// </summary>
+        internal static bool IsMalformedDataException(Exception e)
+        {
+            return e is IndexOutOfRangeException || e is ArithmeticException ||
+                e is InvalidCastException || e is FormatException || e is IOException ||
+                e is OutOfMemoryException || e is NullReferenceException ||
+                e is ArgumentException || e is InvalidOperationException ||
+                e is NotSupportedException || e is KeyNotFoundException;
+        }
+
+        private bool readDirectoryCore()
+        {
             const string module = "ReadDirectory";
 
             m_diroff = m_nextdiroff;
@@ -1084,6 +1111,25 @@ namespace BitMiracle.LibTiff.Classic
 
                     SwabLong(ref dp.tdir_count);
                     SwabBigTiffValue(ref dp.tdir_offset, m_header.tiff_version == TIFF_BIGTIFF_VERSION, false);
+                }
+
+                // A tag value array cannot be longer than the file.
+                if (!tagCountFitsFile(dp))
+                {
+                    if (FindFieldInfo(dp.tdir_tag, TiffType.ANY) != null)
+                    {
+                        ErrorExt(this, m_clientdata, module,
+                            "{0}: Tag {1} has a count ({2}) that does not fit in the file",
+                            m_name, (int)dp.tdir_tag, dp.tdir_count);
+                        return false;
+                    }
+
+                    // An unknown tag is skipped, as before.
+                    WarningExt(this, m_clientdata, module,
+                        "{0}: Tag {1} has a count ({2}) that does not fit in the file; tag ignored",
+                        m_name, (int)dp.tdir_tag, dp.tdir_count);
+                    dp.tdir_tag = TiffTag.IGNORE;
+                    continue;
                 }
 
                 if (dp.tdir_tag == TiffTag.SAMPLESPERPIXEL)
@@ -2742,6 +2788,19 @@ namespace BitMiracle.LibTiff.Classic
         /// <see cref="ReadDirectory"/>.</remarks>
         public bool SetDirectory(short number)
         {
+            try
+            {
+                return setDirectoryCore(number);
+            }
+            catch (Exception e) when (IsMalformedDataException(e))
+            {
+                ErrorExt(this, m_clientdata, "SetDirectory", "{0}: Malformed directory ({1})", m_name, e.GetType().Name);
+                return false;
+            }
+        }
+
+        private bool setDirectoryCore(short number)
+        {
             ulong nextdir = m_header.tiff_diroff;
             short n;
             for (n = number; n > 0 && nextdir != 0; n--)
@@ -2776,6 +2835,12 @@ namespace BitMiracle.LibTiff.Classic
         /// accessing subdirectories linked through a SubIFD tag (e.g. thumbnail images).</remarks>        
         public bool SetSubDirectory(long offset)
         {
+            if (offset < 0)
+            {
+                ErrorExt(this, m_clientdata, "SetSubDirectory", "{0}: Bad directory offset", m_name);
+                return false;
+            }
+
             m_nextdiroff = (ulong)offset;
 
             // Reset m_dirnumber counter and start new list of seen directories.
@@ -3607,6 +3672,19 @@ namespace BitMiracle.LibTiff.Classic
         /// </remarks>
         public bool ReadScanline(byte[] buffer, int offset, int row, short plane)
         {
+            try
+            {
+                return readScanlineCore(buffer, offset, row, plane);
+            }
+            catch (Exception e) when (IsMalformedDataException(e))
+            {
+                ErrorExt(this, m_clientdata, m_name, "ReadScanline: malformed data ({0})", e.GetType().Name);
+                return false;
+            }
+        }
+
+        private bool readScanlineCore(byte[] buffer, int offset, int row, short plane)
+        {
             if (!checkRead(false))
                 return false;
 
@@ -4124,6 +4202,19 @@ namespace BitMiracle.LibTiff.Classic
         /// <seealso cref="ReadRGBATile"/>
         /// <seealso cref="RGBAImageOK"/>
         public bool ReadRGBAImageOriented(int width, int height, int[] raster, Orientation orientation, bool stopOnError)
+        {
+            try
+            {
+                return readRGBAImageOrientedCore(width, height, raster, orientation, stopOnError);
+            }
+            catch (Exception e) when (IsMalformedDataException(e))
+            {
+                ErrorExt(this, m_clientdata, m_name, "ReadRGBAImage: malformed data ({0})", e.GetType().Name);
+                return false;
+            }
+        }
+
+        private bool readRGBAImageOrientedCore(int width, int height, int[] raster, Orientation orientation, bool stopOnError)
         {
             bool ok = false;
             string emsg;

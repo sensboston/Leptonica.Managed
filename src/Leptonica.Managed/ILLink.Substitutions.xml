@@ -1,0 +1,7 @@
+<linker>
+  <assembly fullname="Leptonica.Managed">
+    <type fullname="Leptonica.GpuSupport">
+      <method signature="System.Boolean get_IsFeatureEnabled()" body="stub" value="false" feature="Leptonica.Managed.Gpu.IsSupported" featurevalue="false" />
+    </type>
+  </assembly>
+</linker>
