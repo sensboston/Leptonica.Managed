@@ -43,13 +43,16 @@ public sealed partial class Pix
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static int GetByte(uint[] data, int line, int n)
     {
-        return ArrayAccess.GetDataByte(data.AsSpan(line), n);
+        // Index the array directly (no Span per pixel); (uint)n keeps a negative n out of range.
+        return (int)((data[line + (int)((uint)n >> 2)] >> (8 * (3 - (n & 3)))) & 0xffu);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void SetByte(uint[] data, int line, int n, int val)
     {
-        ArrayAccess.SetDataByte(data.AsSpan(line), n, val);
+        int shift = 8 * (3 - (n & 3));
+        ref uint w = ref data[line + (int)((uint)n >> 2)];
+        w = (w & ~(0xffu << shift)) | ((uint)(byte)val << shift);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -71,13 +74,15 @@ public sealed partial class Pix
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static int GetTwoBytes(uint[] data, int line, int n)
     {
-        return ArrayAccess.GetDataTwoBytes(data.AsSpan(line), n);
+        return (int)((data[line + (int)((uint)n >> 1)] >> (16 * (1 - (n & 1)))) & 0xffffu);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void SetTwoBytes(uint[] data, int line, int n, int val)
     {
-        ArrayAccess.SetDataTwoBytes(data.AsSpan(line), n, val);
+        int shift = 16 * (1 - (n & 1));
+        ref uint w = ref data[line + (int)((uint)n >> 1)];
+        w = (w & ~(0xffffu << shift)) | ((uint)(ushort)val << shift);
     }
 
     // leptonica: seedfillBinaryLow (seedfill.c)
