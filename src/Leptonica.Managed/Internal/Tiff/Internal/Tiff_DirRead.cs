@@ -45,6 +45,22 @@ namespace BitMiracle.LibTiff.Classic
             );
         }
 
+        /// <summary>
+        /// True when the values of a directory entry can lie in the file: the count is not negative
+        /// and count times the width of the type is not larger than the file.
+        /// </summary>
+        private bool tagCountFitsFile(TiffDirEntry dir)
+        {
+            if (dir.tdir_count < 0)
+                return false;
+
+            int width = DataWidth(dir.tdir_type);
+            if (width == 0)
+                return true;
+
+            return (long)dir.tdir_count * width <= getFileSize();
+        }
+
         private static int howMany8(int x)
         {
             return ((x & 0x07) != 0 ? (x >> 3) + 1 : x >> 3);
@@ -53,6 +69,12 @@ namespace BitMiracle.LibTiff.Classic
         private bool estimateStripByteCounts(TiffDirEntry[] dir, long dircount)
         {
             const string module = "estimateStripByteCounts";
+
+            if (m_dir.td_nstrips < 0 || m_dir.td_nstrips > getFileSize())
+            {
+                ErrorExt(this, m_clientdata, module, "{0}: Too many strips ({1}) for the file size", m_name, m_dir.td_nstrips);
+                return false;
+            }
 
             m_dir.td_stripbytecount = new ulong[m_dir.td_nstrips];
 
@@ -1420,6 +1442,13 @@ namespace BitMiracle.LibTiff.Classic
         /// for tiles.</remarks>
         private bool fetchStripThing(TiffDirEntry dir, int nstrips, ref long[] lpp)
         {
+            // Every strip holds at least one byte of the file.
+            if (nstrips < 0 || nstrips > getFileSize())
+            {
+                ErrorExt(this, m_clientdata, m_name, "{0}: Too many strips ({1}) for the file size", m_name, nstrips);
+                return false;
+            }
+
             checkDirCount(dir, nstrips);
 
             // Allocate space for strip information.
@@ -1538,6 +1567,10 @@ namespace BitMiracle.LibTiff.Classic
         {
             ulong bytecount = m_dir.td_stripbytecount[0];
             ulong offset = m_dir.td_stripoffset[0];
+
+            // A strip cannot be larger than the file; a bad count is reported when the strip is read.
+            if (bytecount > (ulong)getFileSize())
+                return;
 
             // Make the rows hold at least one scanline, but fill specified
             // amount of data if possible.

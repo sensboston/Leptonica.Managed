@@ -136,7 +136,14 @@ public sealed partial class Pix
             fp.Position = 0;
         else if (fp.CanSeek && mode == "w")
             fp.Position = 0;
-        return Tiff.ClientOpen("tiffstream", mode, fp, LeaveOpenTiffStream.Instance);
+        try
+        {
+            return Tiff.ClientOpen("tiffstream", mode, fp, LeaveOpenTiffStream.Instance);
+        }
+        catch (Exception e) when (Tiff.IsMalformedDataException(e))
+        {
+            return null;
+        }
     }
 
     internal static Tiff? OpenTiffFile(string filename, string modestr)
@@ -156,7 +163,14 @@ public sealed partial class Pix
             cleanMode = File.Exists(resolvedFilename) ? "a" : "w";
         else
             cleanMode = "r";
-        return Tiff.Open(resolvedFilename, cleanMode);
+        try
+        {
+            return Tiff.Open(resolvedFilename, cleanMode);
+        }
+        catch (Exception e) when (Tiff.IsMalformedDataException(e) && !(e is IOException) && !(e is ArgumentException))
+        {
+            return null;
+        }
     }
 
     internal static bool IsTiffFormatCode(int f)
@@ -235,6 +249,41 @@ public sealed partial class Pix
 
     internal static Pix? ReadFromTiffHandle(Tiff tif)
     {
+        try
+        {
+            return ReadFromTiffHandleCore(tif);
+        }
+        catch (Exception e) when (Tiff.IsMalformedDataException(e))
+        {
+            Log.Error("pixReadFromTiffStream", $"malformed tiff data ({e.GetType().Name})");
+            return null;
+        }
+    }
+
+    // Largest ratio of decoded to encoded bytes that the decoders can produce, with a margin;
+    // a header that asks for more is malformed and must not make the reader allocate the image.
+    private static bool DimensionsFitFileSize(Compression comp, int bytesPerLine, int height, long fileSize)
+    {
+        const long slack = 1 << 16;
+        switch (comp)
+        {
+            case Compression.CCITTFAX3:
+            case Compression.CCITTFAX4:
+            case Compression.CCITTRLE:
+            case Compression.CCITTRLEW:
+                // At least one bit for every line.
+                return height <= fileSize * 8 + slack;
+            case Compression.NONE:
+                return (long)bytesPerLine * height <= fileSize + slack;
+            case Compression.PACKBITS:
+                return (long)bytesPerLine * height <= fileSize * 128 + slack;
+            default:
+                return (long)bytesPerLine * height <= fileSize * (1 << 14) + slack;
+        }
+    }
+
+    private static Pix? ReadFromTiffHandleCore(Tiff tif)
+    {
         const string func = "pixReadFromTiffStream";
         bool readOriented = false;
 
@@ -310,6 +359,12 @@ public sealed partial class Pix
         if (tiffbpl != packedbpl && !halfSize && !twoThirdsSize)
         {
             Log.Error(func, $"invalid tiffbpl: tiffbpl = {tiffbpl}, packedbpl = {packedbpl}");
+            return null;
+        }
+
+        if (!DimensionsFitFileSize(tiffcomp, tiffbpl, h, tif.StreamSize))
+        {
+            Log.Error(func, $"image size {w}x{h} is not plausible for a file of {tif.StreamSize} bytes");
             return null;
         }
 
@@ -1090,6 +1145,20 @@ public sealed partial class Pix
     private static bool TryGetTiffStreamResolution(Tiff tif, out int pxres, out int pyres)
     {
         pxres = pyres = 0;
+        try
+        {
+            return TryGetTiffStreamResolutionCore(tif, out pxres, out pyres);
+        }
+        catch (Exception e) when (Tiff.IsMalformedDataException(e))
+        {
+            pxres = pyres = 0;
+            return false;
+        }
+    }
+
+    private static bool TryGetTiffStreamResolutionCore(Tiff tif, out int pxres, out int pyres)
+    {
+        pxres = pyres = 0;
         FieldValue[]? unitField = tif.GetFieldDefaulted(TiffTag.RESOLUTIONUNIT);
         ResUnit resunit = (unitField != null && unitField.Length > 0)
             ? (ResUnit)unitField[0].ToInt()
@@ -1193,7 +1262,14 @@ public sealed partial class Pix
                     throw Lept.Fail(func, "image n not found in file");
             }
 
-            TiffReadHeaderCore(tif, func, out pw, out ph, out pbps, out pspp, out pres, out pcmap, out pformat);
+            try
+            {
+                TiffReadHeaderCore(tif, func, out pw, out ph, out pbps, out pspp, out pres, out pcmap, out pformat);
+            }
+            catch (Exception e) when (Tiff.IsMalformedDataException(e))
+            {
+                throw Lept.Fail(func, $"malformed tiff data ({e.GetType().Name})");
+            }
         }
         finally
         {

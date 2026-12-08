@@ -1153,10 +1153,17 @@ namespace BitMiracle.LibJpeg.Classic.Internal
                 length -= count;
 
                 JHUFF_TBL htblptr = null;
-                if ((index & 0x10) != 0)
+                bool isAc = (index & 0x10) != 0;
+                if (isAc)
+                    index -= 0x10;
+
+                /* Check the table number before it is used as an index (as libjpeg does). */
+                if (index < 0 || index >= JpegConstants.NUM_HUFF_TBLS)
+                    m_cinfo.ERREXIT(J_MESSAGE_CODE.JERR_DHT_INDEX, index);
+
+                if (isAc)
                 {
                     /* AC table definition */
-                    index -= 0x10;
                     if (m_cinfo.m_ac_huff_tbl_ptrs[index] == null)
                         m_cinfo.m_ac_huff_tbl_ptrs[index] = new JHUFF_TBL();
 
@@ -1170,9 +1177,6 @@ namespace BitMiracle.LibJpeg.Classic.Internal
 
                     htblptr = m_cinfo.m_dc_huff_tbl_ptrs[index];
                 }
-
-                if (index < 0 || index >= JpegConstants.NUM_HUFF_TBLS)
-                    m_cinfo.ERREXIT(J_MESSAGE_CODE.JERR_DHT_INDEX, index);
 
                 Buffer.BlockCopy(bits, 0, htblptr.Bits, 0, htblptr.Bits.Length);
                 Buffer.BlockCopy(huffval, 0, htblptr.Huffval, 0, htblptr.Huffval.Length);
