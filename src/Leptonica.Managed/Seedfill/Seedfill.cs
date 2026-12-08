@@ -947,10 +947,32 @@ public sealed partial class Pix
     /// </remarks>
     public Pix DistanceFunction(int connectivity, int outdepth, int boundcond)
     {
+        return DistanceFunctionCore(null, connectivity, outdepth, boundcond);
+    }
+
+    /// <summary>
+    /// Managed addition: <see cref="DistanceFunction(int, int, int)"/> that writes the result into an existing image.
+    /// </summary>
+    /// <param name="connectivity">4 or 8</param>
+    /// <param name="outdepth">8 or 16 bits for pixd</param>
+    /// <param name="boundcond">L_BOUNDARY_BG, L_BOUNDARY_FG</param>
+    /// <param name="pixd">destination, reshaped with <see cref="Reshape"/> to the size of this pix and depth
+    /// <paramref name="outdepth"/>; any previous content is discarded; it must not be this pix</param>
+    /// <returns><paramref name="pixd"/>, identical to the image the allocating overload returns.
+    /// No allocation happens when <paramref name="pixd"/> already has the same number of raster words.</returns>
+    /// <exception cref="ArgumentException">An argument is invalid, or <paramref name="pixd"/> is this pix.</exception>
+    public Pix DistanceFunction(int connectivity, int outdepth, int boundcond, Pix pixd)
+    {
+        if (pixd == this)
+            throw Lept.Arg("pixDistanceFunction", "pixd is the same as pixs");
+        return DistanceFunctionCore(pixd, connectivity, outdepth, boundcond);
+    }
+
+    private Pix DistanceFunctionCore(Pix? pixd, int connectivity, int outdepth, int boundcond)
+    {
         const string func = "pixDistanceFunction";
         int w, h, wpld;
         uint[] datad;
-        Pix pixd;
 
         if (Depth != 1)
             throw Lept.Arg(func, "!pixs or pixs not 1 bpp");
@@ -962,7 +984,10 @@ public sealed partial class Pix
             throw Lept.Arg(func, "invalid boundcond");
 
         GetDimensions(out w, out h, out _);
-        pixd = Create(w, h, outdepth);
+        if (pixd == null)
+            pixd = Create(w, h, outdepth);
+        else
+            pixd.Reshape(w, h, outdepth);
         datad = pixd.Data;
         wpld = pixd.Wpl;
 
