@@ -2137,7 +2137,7 @@ public sealed partial class Pix
     /// <summary>Converts a 1, 2, 4, 8, 24 or 32 bpp image to 2 bpp gray; a colormap is allowed but is removed.</summary>
     /// <returns>A new 2 bpp image.</returns>
     /// <remarks>
-    /// <para>This is a top-level function, with simple default values used in <see cref="ConvertTo8"/> if unpacking is necessary.</para>
+    /// <para>This is a top-level function, with simple default values used in <see cref="ConvertTo8(bool)"/> if unpacking is necessary.</para>
     /// <para>Any existing colormap is removed; the result is always gray.</para>
     /// <para>If the input image has 2 bpp and no colormap, the operation is lossless and a copy is returned.</para>
     /// </remarks>
@@ -2216,7 +2216,7 @@ public sealed partial class Pix
     /// <summary>Converts a 1, 2, 4, 8, 24 or 32 bpp image to 4 bpp gray; a colormap is allowed but is removed.</summary>
     /// <returns>A new 4 bpp image.</returns>
     /// <remarks>
-    /// <para>This is a top-level function, with simple default values used in <see cref="ConvertTo8"/> if unpacking is necessary.</para>
+    /// <para>This is a top-level function, with simple default values used in <see cref="ConvertTo8(bool)"/> if unpacking is necessary.</para>
     /// <para>Any existing colormap is removed; the result is always gray.</para>
     /// <para>If the input image has 4 bpp and no colormap, the operation is lossless and a copy is returned.</para>
     /// </remarks>
@@ -2337,7 +2337,7 @@ public sealed partial class Pix
     /// <param name="threshold">Threshold for the final binarization, relative to 8 bpp.</param>
     /// <returns>A new 1 bpp image.</returns>
     /// <remarks>
-    /// <para>This is a top-level function, with simple default values used in <see cref="ConvertTo8"/> if unpacking is necessary.</para>
+    /// <para>This is a top-level function, with simple default values used in <see cref="ConvertTo8(bool)"/> if unpacking is necessary.</para>
     /// <para>Any existing colormap is removed.</para>
     /// <para>If the input image has 1 bpp and no colormap, the operation is lossless and a copy is returned.</para>
     /// </remarks>

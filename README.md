@@ -92,6 +92,10 @@ The C documentation applies almost unchanged. Names follow a few simple rules:
 | error code or `NULL` result | `ArgumentException` for invalid arguments, `LeptonicaException` for other failures |
 | `pixDestroy(&pix)` | not needed: the garbage collector releases images |
 
+Some functions have a managed-only overload with a destination image (`pixs.DistanceFunction(4, 8, L.L_BOUNDARY_BG, pixd)`,
+`pixs.ClipRectangle(box, pixd, out _)`, `pixs.ConvertTo8(false, pixd)`) that reuses `pixd` instead of allocating;
+`pixd.Reshape(w, h, d)` resets an image to a new size. The results are identical to the allocating versions.
+
 Each ported function carries a `// leptonica: pixFoo (file.c)` marker in the source, so the C
 name of any C# method is easy to find, and the other way round. Messages that the C library
 prints to stderr go to `Log.Sink` (dropped unless a sink is installed).

@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.1.0
+
+- Overloads that write into an existing image, for code that calls the same function once per
+  connected component or text line and wants to avoid the allocation. They are managed additions
+  (the C functions have no such argument) and give results identical to the allocating versions
+  in every field (pixels, pad bits, resolution, colormap, text):
+  - `Pix.Reshape(width, height, depth)` resets an image to the state of `Pix.Create` with a new
+    size and depth; the raster array is kept when the number of words is unchanged.
+  - `Pix.DistanceFunction(connectivity, outdepth, boundcond, pixd)`.
+  - `Pix.ClipRectangle(box, pixd, out pboxc)`: returns null and leaves `pixd` alone when the box
+    does not overlap the image.
+  - `Pix.ConvertTo8(cmapflag, pixd)`.
+  `pixd` is reshaped as needed and must not be the source image (`ArgumentException`).
+  `Pix.CountPixels` and `Pix.Convert1To8(pixd, ...)` already allocate nothing.
+- Faster foreground scans and pixel counts: `ScanForForeground`, `ClipToForeground`,
+  `ScanForEdge`, `CountByRow`, `CountByColumn` and `CountPixelsInRect` work on whole words, and
+  the gray seedfill and the 16 bpp distance helpers index arrays directly. Results are identical;
+  tests compare them with the previous pixel loops on random images.
+
 ## 1.0.3
 
 - C error semantics for code that ports C programs using Leptonica. Where the C library prints
