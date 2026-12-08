@@ -1712,6 +1712,44 @@ public sealed partial class Pix
         return sum;
     }
 
+    // Number of set pixels in [x0, x1] (inclusive) of a 1 bpp line.
+    internal static int CountBitsInRange(ReadOnlySpan<uint> line, int x0, int x1)
+    {
+        if (x0 > x1)
+            return 0;
+        int w0 = x0 >> 5, w1 = x1 >> 5;
+        uint m0 = 0xFFFFFFFFu >> (x0 & 31);
+        uint m1 = 0xFFFFFFFFu << (31 - (x1 & 31));
+        if (w0 == w1)
+            return BitOperations.PopCount(line[w0] & m0 & m1);
+        int sum = BitOperations.PopCount(line[w0] & m0) + BitOperations.PopCount(line[w1] & m1);
+        if (w1 - w0 > 1)
+            sum += PopCountSpan(line.Slice(w0 + 1, w1 - w0 - 1));
+        return sum;
+    }
+
+    // Adds 1 to counts[x - xbase] for every set pixel x in [x0, x1] (inclusive) of a 1 bpp line.
+    internal static void AddRowBitCounts(ReadOnlySpan<uint> line, int x0, int x1, int[] counts, int xbase)
+    {
+        if (x0 > x1)
+            return;
+        int w0 = x0 >> 5, w1 = x1 >> 5;
+        uint m0 = 0xFFFFFFFFu >> (x0 & 31);
+        uint m1 = 0xFFFFFFFFu << (31 - (x1 & 31));
+        for (int iw = w0; iw <= w1; iw++) {
+            uint word = line[iw];
+            if (iw == w0)
+                word &= m0;
+            if (iw == w1)
+                word &= m1;
+            int bx = (iw << 5) + 31 - xbase;
+            while (word != 0) {
+                counts[bx - BitOperations.TrailingZeroCount(word)]++;
+                word &= word - 1;
+            }
+        }
+    }
+
     // leptonica: pixCountPixels (pix3.c)
     /// <summary>Counts the ON pixels of this 1 bpp pix.</summary>
     /// <param name="tab8">[optional] 8-bit pixel lookup table</param>
@@ -1754,9 +1792,17 @@ public sealed partial class Pix
             GetDimensions(out int w, out int h, out _);
             Box box1 = box.ClipToRectangle(w, h);
             box1.GetGeometry(out int bx, out int by, out int bw, out int bh);
-            Pix pix1 = Create(bw, bh, 1);
-            pix1.Rasterop(0, 0, bw, bh, L.PIX_SRC, this, bx, by);
-            return pix1.CountPixels(tab8);
+            if (bw <= 0 || bh <= 0) {  /* degenerate box: keep the original behavior */
+                Pix pix1 = Create(bw, bh, 1);
+                pix1.Rasterop(0, 0, bw, bh, L.PIX_SRC, this, bx, by);
+                return pix1.CountPixels(tab8);
+            }
+            int wpl = Wpl;
+            uint[] data = Data;
+            int sum = 0;
+            for (int i = by; i < by + bh; i++)
+                sum += CountBitsInRange(data.AsSpan(i * wpl, wpl), bx, bx + bw - 1);
+            return sum;
         }
         return CountPixels(tab8);
     }
@@ -1785,13 +1831,7 @@ public sealed partial class Pix
         uint[] data = Data;
         int wpl = Wpl;
         for (int i = ystart; i < yend; i++) {
-            int count = 0;
-            ReadOnlySpan<uint> line = data.AsSpan(i * wpl, wpl);
-            for (int j = xstart; j < xend; j++) {
-                if (GetDataBit(line, j) != 0)
-                    count++;
-            }
-            na.AddNumber(count);
+            na.AddNumber(CountBitsInRange(data.AsSpan(i * wpl, wpl), xstart, xend - 1));
         }
 
         return na;
@@ -1820,15 +1860,14 @@ public sealed partial class Pix
         na.SetParameters(xstart, 1);
         uint[] data = Data;
         int wpl = Wpl;
-        for (int j = xstart; j < xend; j++) {
-            int count = 0;
-            for (int i = ystart; i < yend; i++) {
-                ReadOnlySpan<uint> line = data.AsSpan(i * wpl, wpl);
-                if (GetDataBit(line, j) != 0)
-                    count++;
-            }
-            na.AddNumber(count);
+            /* Row-major accumulation (cache friendly); counts are exact ints. */
+        int[] counts = new int[bw];
+        for (int i = ystart; i < yend; i++) {
+            ReadOnlySpan<uint> line = data.AsSpan(i * wpl, wpl);
+            AddRowBitCounts(line, xstart, xend - 1, counts, xstart);
         }
+        for (int k = 0; k < bw; k++)
+            na.AddNumber(counts[k]);
 
         return na;
     }

@@ -1163,22 +1163,21 @@ public sealed partial class Pix
                 break;
         }
 
-        for (j = 0, minx = 0; j < w; j++, minx++) {
-            for (i = 0; i < h; i++) {
-                if (ArrayAccess.GetDataBit(data.AsSpan(i * wpl), j) != 0)
-                    goto minx_found;
-            }
+            /* Row-major word scans; same result as scanning column by column.
+             * minx = w and maxx = -1 when no pixel is on, as before. */
+        minx = w;
+        for (i = 0; i < h && minx > 0; i++) {
+            int x = FirstSetBit(data.AsSpan(i * wpl, wpl), 0, minx - 1);
+            if (x >= 0)
+                minx = x;
+        }
+        maxx = -1;
+        for (i = 0; i < h && maxx < w - 1; i++) {
+            int x = LastSetBit(data.AsSpan(i * wpl, wpl), maxx + 1, w - 1);
+            if (x >= 0)
+                maxx = x;
         }
 
-minx_found:
-        for (j = w - 1, maxx = w - 1; j >= 0; j--, maxx--) {
-            for (i = 0; i < h; i++) {
-                if (ArrayAccess.GetDataBit(data.AsSpan(i * wpl), j) != 0)
-                    goto maxx_found;
-            }
-        }
-
-maxx_found:
         Box box = Box.Create(minx, miny, maxx - minx + 1, maxy - miny + 1);
 
         ppixd = ClipRectangle(box, out _);
@@ -1314,41 +1313,39 @@ maxx_found:
         uint[] data = Data;
         int wpl = Wpl;
         if (scanflag == L.L_FROM_LEFT) {
-            for (int x = xstart; x <= xend; x++) {
-                for (int y = ystart; y <= yend; y++) {
-                    if (ArrayAccess.GetDataBit(data.AsSpan(y * wpl), x) != 0) {
-                        ploc = x;
-                        return true;
-                    }
-                }
+            int best = xend + 1;
+            for (int y = ystart; y <= yend && best > xstart; y++) {
+                int x = FirstSetBit(data.AsSpan(y * wpl, wpl), xstart, best - 1);
+                if (x >= 0)
+                    best = x;
+            }
+            if (best <= xend) {
+                ploc = best;
+                return true;
             }
         } else if (scanflag == L.L_FROM_RIGHT) {
-            for (int x = xend; x >= xstart; x--) {
-                for (int y = ystart; y <= yend; y++) {
-                    if (ArrayAccess.GetDataBit(data.AsSpan(y * wpl), x) != 0) {
-                        ploc = x;
-                        return true;
-                    }
-                }
+            int best = xstart - 1;
+            for (int y = ystart; y <= yend && best < xend; y++) {
+                int x = LastSetBit(data.AsSpan(y * wpl, wpl), best + 1, xend);
+                if (x >= 0)
+                    best = x;
+            }
+            if (best >= xstart) {
+                ploc = best;
+                return true;
             }
         } else if (scanflag == L.L_FROM_TOP) {
             for (int y = ystart; y <= yend; y++) {
-                ReadOnlySpan<uint> line = data.AsSpan(y * wpl);
-                for (int x = xstart; x <= xend; x++) {
-                    if (ArrayAccess.GetDataBit(line, x) != 0) {
-                        ploc = y;
-                        return true;
-                    }
+                if (FirstSetBit(data.AsSpan(y * wpl, wpl), xstart, xend) >= 0) {
+                    ploc = y;
+                    return true;
                 }
             }
         } else if (scanflag == L.L_FROM_BOT) {
             for (int y = yend; y >= ystart; y--) {
-                ReadOnlySpan<uint> line = data.AsSpan(y * wpl);
-                for (int x = xstart; x <= xend; x++) {
-                    if (ArrayAccess.GetDataBit(line, x) != 0) {
-                        ploc = y;
-                        return true;
-                    }
+                if (FirstSetBit(data.AsSpan(y * wpl, wpl), xstart, xend) >= 0) {
+                    ploc = y;
+                    return true;
                 }
             }
         } else {
@@ -1356,6 +1353,66 @@ maxx_found:
         }
 
         return false;  /* no fg found */
+    }
+
+    // Position of the first set pixel in [x0, x1] of a 1 bpp line, or -1.
+    // Pixel x is bit (31 - x % 32) of word x / 32 (MSB first).
+    internal static int FirstSetBit(ReadOnlySpan<uint> line, int x0, int x1)
+    {
+        if (x0 > x1)
+            return -1;
+        int w0 = x0 >> 5, w1 = x1 >> 5;
+        uint m0 = 0xFFFFFFFFu >> (x0 & 31);
+        uint m1 = 0xFFFFFFFFu << (31 - (x1 & 31));
+        if (w0 == w1) {
+            uint v = line[w0] & m0 & m1;
+            return v == 0 ? -1 : (w0 << 5) + System.Numerics.BitOperations.LeadingZeroCount(v);
+        }
+        uint f = line[w0] & m0;
+        if (f != 0)
+            return (w0 << 5) + System.Numerics.BitOperations.LeadingZeroCount(f);
+        for (int i = w0 + 1; i < w1; i++) {
+            uint v = line[i];
+            if (v != 0)
+                return (i << 5) + System.Numerics.BitOperations.LeadingZeroCount(v);
+        }
+        uint l = line[w1] & m1;
+        return l == 0 ? -1 : (w1 << 5) + System.Numerics.BitOperations.LeadingZeroCount(l);
+    }
+
+    // Position of the last set pixel in [x0, x1] of a 1 bpp line, or -1.
+    internal static int LastSetBit(ReadOnlySpan<uint> line, int x0, int x1)
+    {
+        if (x0 > x1)
+            return -1;
+        int w0 = x0 >> 5, w1 = x1 >> 5;
+        uint m0 = 0xFFFFFFFFu >> (x0 & 31);
+        uint m1 = 0xFFFFFFFFu << (31 - (x1 & 31));
+        if (w0 == w1) {
+            uint v = line[w0] & m0 & m1;
+            return v == 0 ? -1 : (w0 << 5) + 31 - System.Numerics.BitOperations.TrailingZeroCount(v);
+        }
+        uint l = line[w1] & m1;
+        if (l != 0)
+            return (w1 << 5) + 31 - System.Numerics.BitOperations.TrailingZeroCount(l);
+        for (int i = w1 - 1; i > w0; i--) {
+            uint v = line[i];
+            if (v != 0)
+                return (i << 5) + 31 - System.Numerics.BitOperations.TrailingZeroCount(v);
+        }
+        uint f = line[w0] & m0;
+        return f == 0 ? -1 : (w0 << 5) + 31 - System.Numerics.BitOperations.TrailingZeroCount(f);
+    }
+
+    // Column sums of fg pixels for ScanForEdge, sampling every factor-th row;
+    // one row-major pass instead of a column-major one.
+    private static int[] EdgeColumnSums(uint[] data, int wpl, int xstart, int xend,
+                                        int ystart, int yend, int factor)
+    {
+        int[] colsum = new int[Math.Max(0, xend - xstart + 1)];
+        for (int y = ystart; y <= yend; y += factor)
+            AddRowBitCounts(data.AsSpan(y * wpl, wpl), xstart, xend, colsum, xstart);
+        return colsum;
     }
 
     // leptonica: pixClipBoxToEdges (pix5.c)
@@ -1528,12 +1585,9 @@ maxx_found:
         int loc = 0;
         int sum;
         if (scanflag == L.L_FROM_LEFT) {
+            int[] colsum = EdgeColumnSums(data, wpl, xstart, xend, ystart, yend, factor);
             for (int x = xstart; x <= xend; x++) {
-                sum = 0;
-                for (int y = ystart; y <= yend; y += factor) {
-                    if (ArrayAccess.GetDataBit(data.AsSpan(y * wpl), x) != 0)
-                        sum++;
-                }
+                sum = colsum[x - xstart];
                 if (foundmin == 0 && sum < lowthresh)
                     continue;
                 if (foundmin == 0) {  /* save the loc of the beginning of the edge */
@@ -1550,12 +1604,9 @@ maxx_found:
                 }
             }
         } else if (scanflag == L.L_FROM_RIGHT) {
+            int[] colsum = EdgeColumnSums(data, wpl, xstart, xend, ystart, yend, factor);
             for (int x = xend; x >= xstart; x--) {
-                sum = 0;
-                for (int y = ystart; y <= yend; y += factor) {
-                    if (ArrayAccess.GetDataBit(data.AsSpan(y * wpl), x) != 0)
-                        sum++;
-                }
+                sum = colsum[x - xstart];
                 if (foundmin == 0 && sum < lowthresh)
                     continue;
                 if (foundmin == 0) {
