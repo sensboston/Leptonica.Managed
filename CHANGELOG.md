@@ -11,10 +11,17 @@
   strips, and the offsets and sizes of strips are now checked against the length of the stream before
   anything is allocated, and the size of the image is checked against the size of the file for each
   compression. Valid files read exactly as before.
-- The JPEG marker reader checks the table number of a DHT marker before it uses it as an index.
+- The JPEG marker reader checks the table number of a DHT marker before it uses it as an index, and the
+  Huffman decoder checks the table numbers named by a scan header (the error is the libjpeg "no such table"
+  error, not an index error).
+- A damaged zlib stream in a PNG file ends in the documented failure; before, the runtime inflater's
+  exception could escape.
 - Tests: regression files for the TIFF failures, and deterministic mutation tests (fixed seeds, bounded
-  iterations) of the TIFF, PNG, JPEG, BMP, PNM, GIF and SPIX readers. The WebP and JPEG 2000 decoders
-  still allocate the whole image that a damaged header asks for (up to 16383 x 16383 for WebP).
+  iterations) of the TIFF, PNG, JPEG, BMP, PNM, GIF and SPIX readers. Known limit: the WebP decoder still
+  allocates the whole image that a damaged header asks for (up to 16383 x 16383), because a valid WebP
+  can be tiny for its size, so the size cannot be checked against the length of the file. The JPEG 2000
+  decoder is bounded by `DecoderLimits` (1 Gpixel by default), and a JPEG header can likewise ask for a
+  large image (hundreds of MB seen in fuzzing).
 - `LeptGpu.CpuOnlyScope()`: runs the current async flow on the CPU only, without a GPU probe, until the
   scope is disposed. The global `LeptGpu.Mode` is not changed; scopes nest and are thread safe.
 - GPU feature switch for trimmed and NativeAOT applications: set `<LeptonicaGpuSupport>false</LeptonicaGpuSupport>`

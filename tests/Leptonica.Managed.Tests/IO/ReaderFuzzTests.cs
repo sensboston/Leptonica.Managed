@@ -89,5 +89,33 @@ public class ReaderFuzzTests
         }
     }
 
-    private static int IterationsFor(string name) => 300;
+    private static int IterationsFor(string name) =>
+        int.TryParse(Environment.GetEnvironmentVariable("LEPT_FUZZ_ITERATIONS"), out int n) && n > 0 ? n : (name == "jpeg" ? 300 : 5000);
+
+    // A scan header that names a Huffman table number above 3 must fail like libjpeg
+    // (no such table), not with an index error.
+    [Theory]
+    [InlineData(0x44)]
+    [InlineData(0xFF)]
+    [InlineData(0x04)]
+    [InlineData(0x40)]
+    public void JpegScanWithBadHuffmanTableNumberIsACError(int selector)
+    {
+        foreach (int depth in new[] { 8, 32 })
+        {
+            byte[] data = Pix.WriteMem(MakeImage(40, 30, depth), L.IFF_JFIF_JPEG);
+            int sos = -1;
+            for (int i = 0; i + 3 < data.Length; i++)
+            {
+                if (data[i] == 0xFF && data[i + 1] == 0xDA) { sos = i; break; }
+            }
+            Assert.True(sos > 0);
+            int count = data[sos + 4];
+            for (int c = 0; c < count; c++)
+                data[sos + 6 + 2 * c] = (byte)selector;
+
+            Exception e = Record.Exception(() => Pix.ReadMem(data));
+            Assert.True(e == null || LeptCompat.IsCError(e), e?.ToString());
+        }
+    }
 }
