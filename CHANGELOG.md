@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.1.2
+
+- GPU path thread safety (found in an application that runs many pages in parallel, which crashed with an
+  access violation inside the runtime while the CUDA or OpenCL driver was loaded). The buffer pool
+  allocated, cleared and freed device memory outside the lock that serializes the use of the accelerator,
+  so these driver calls could overlap kernel launches and copies on other threads. Every use of the
+  accelerator and its memory now takes the same lock, and binds the device context to the calling thread
+  first. Disposing an accelerator (`LeptGpu.Shutdown`, a new configuration, process exit) waits for the
+  operation in progress; operations that start later run on the CPU instead of using freed driver objects.
+- `LeptGpu.Shutdown` is safe to call more than once and in any state. At process exit it could throw
+  `ArgumentNullException` for a copy of the library loaded into a collectible `AssemblyLoadContext`. After the
+  exit handler has run no GPU is probed or created again, so threads still working at exit stay on the CPU.
+- A copy of the library in a collectible `AssemblyLoadContext` can be unloaded: the accelerators are released
+  when the context unloads, and the `AppDomain.ProcessExit` handler, which kept the context alive, is removed
+  then.
+- Tests: many threads sharing one accelerator (the ILGPU CPU accelerator, and the hardware GPU when there is
+  one) must get the single-threaded results; disposal and `LeptGpu.Shutdown` while other threads run;
+  `Shutdown` twice and after a torn state; loading into a collectible context, using the GPU path, unloading
+  and checking that the context is collected.
+
 ## 1.1.1
 
 - TIFF reader robustness (found by fuzzing a program that reads untrusted images). A malformed TIFF now

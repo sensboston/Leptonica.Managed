@@ -57,6 +57,7 @@ internal sealed partial class IlGpuAccelerator
         PooledGpuBuffer<uint> dstBuf = _pool.RentUInt32(words);
         try {
             lock (_sync) {
+                BindLocked();
                 if (src.Depth == 1) {
                     _warpBinaryKernel ??= _accelerator.LoadAutoGroupedStreamKernel<
                         Index1D, ArrayView1D<uint, Stride1D.Dense>, ArrayView1D<uint, Stride1D.Dense>,
@@ -95,6 +96,7 @@ internal sealed partial class IlGpuAccelerator
         PooledGpuBuffer<uint> dstBuf = _pool.RentUInt32(words);
         try {
             lock (_sync) {
+                BindLocked();
                 if (src.Depth == 8) {
                     int fillGray = incolor == L.L_BRING_IN_WHITE ? 255 : 0;
                     _rotateAMGrayKernel ??= _accelerator.LoadAutoGroupedStreamKernel<
@@ -166,6 +168,7 @@ internal sealed partial class IlGpuAccelerator
         PooledGpuBuffer<uint> dstBuf = _pool.RentUInt32(wpld * hd);
         try {
             lock (_sync) {
+                BindLocked();
                 if (src.Depth == 8) {
                     _scaleLIGrayKernel ??= _accelerator.LoadAutoGroupedStreamKernel<
                         Index1D, ArrayView1D<uint, Stride1D.Dense>, ArrayView1D<uint, Stride1D.Dense>,
@@ -215,6 +218,7 @@ internal sealed partial class IlGpuAccelerator
         PooledGpuBuffer<uint> dstBuf = _pool.RentUInt32(words);
         try {
             lock (_sync) {
+                BindLocked();
                 using PooledGpuBuffer<float> vBuf = _pool.RentFloat32(vdisp.Data.Length);
                 CopyFromHost(vBuf.View, vdisp.Data, vdisp.Data.Length);
                 using PooledGpuBuffer<float> hBuf = _pool.RentFloat32(hasHoriz ? hdisp!.Data.Length : 1);
@@ -261,6 +265,7 @@ internal sealed partial class IlGpuAccelerator
         PooledGpuBuffer<uint> dstBuf = _pool.RentUInt32(words);
         try {
             lock (_sync) {
+                BindLocked();
                 _applyLocalThreshKernel ??= _accelerator.LoadAutoGroupedStreamKernel<
                     Index1D, ArrayView1D<uint, Stride1D.Dense>, ArrayView1D<uint, Stride1D.Dense>,
                     ArrayView1D<uint, Stride1D.Dense>, int, int, int, int>(GeometryOcrKernels.ApplyLocalThresholdWordKernel);
@@ -407,6 +412,7 @@ internal sealed partial class IlGpuAccelerator
             using PooledGpuBuffer<uint> sdBuf = _pool.RentUInt32(wantsd ? words : 1);
 
             lock (_sync) {
+                BindLocked();
                 _sauvolaThreshKernel ??= _accelerator.LoadAutoGroupedStreamKernel<
                     Index1D, ArrayView1D<uint, Stride1D.Dense>, ArrayView1D<uint, Stride1D.Dense>,
                     ArrayView1D<uint, Stride1D.Dense>, ArrayView1D<uint, Stride1D.Dense>,
@@ -508,6 +514,7 @@ internal sealed partial class IlGpuAccelerator
             float[] scores = new float[nangles];
             using GpuPix gPix = Upload(pix);
             lock (_sync) {
+                BindLocked();
                 using PooledGpuBuffer<float> invBuf = UploadFloatArrayLocked(invAngles);
                 using PooledGpuBuffer<uint> signBuf = _pool.RentUInt32(nangles);
                 CopyFromHost(signBuf.View, signs, nangles);
@@ -566,6 +573,7 @@ internal sealed partial class IlGpuAccelerator
             using GpuPix g1 = Upload(pix1);
             using GpuPix g2 = Upload(pix2);
             lock (_sync) {
+                BindLocked();
                 using PooledGpuBuffer<uint> outBuf = _pool.RentUInt32(totalShifts);
                 _bestCorrelKernel ??= _accelerator.LoadAutoGroupedStreamKernel<
                     Index1D, ArrayView1D<uint, Stride1D.Dense>, ArrayView1D<uint, Stride1D.Dense>,

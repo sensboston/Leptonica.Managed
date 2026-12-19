@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.Loader;
 using System.Threading;
 using Leptonica.Gpu;
 
@@ -294,7 +295,11 @@ public static class LeptGpu
 
     // Lazily created fallback accelerator when GpuMode.ForceGpu is requested on a machine without a hardware GPU
     private static volatile IGpuAccelerator? s_forceCpuFallbackAccelerator;
-    private static bool s_processExitRegistered;
+    private static bool s_exitHandlersRegistered;
+
+    // Set when the process exits or the load context of this assembly unloads: from then on no GPU is
+    // probed or created again, so threads still running at exit stay on the CPU.
+    private static volatile bool s_exiting;
 
     // AsyncLocal scope support for thread-safe isolated testing without affecting concurrent CPU threads
     private static volatile int s_activeScopes;
@@ -410,9 +415,21 @@ public static class LeptGpu
     /// <summary>
     /// Disposes any lazily initialized built-in GPU contexts/buffers and resets auto-discovery state.
     /// </summary>
+    /// <remarks>
+    /// Safe to call more than once and from any thread, also while other threads run GPU operations: they
+    /// finish first, and later operations run on the CPU or create a new accelerator. The library calls it
+    /// itself when the process exits and when the <see cref="AssemblyLoadContext"/> it was loaded into
+    /// unloads.
+    /// </remarks>
     public static void Shutdown()
     {
-        lock (s_initLock) {
+        // When the library was loaded into a collectible AssemblyLoadContext, an exit handler can run for
+        // a copy whose static fields have already been released, and the lock then reads as null. There
+        // is nothing left to release in that case.
+        object? gate = s_initLock;
+        if (gate == null)
+            return;
+        lock (gate) {
             ResetAutoAcceleratorsNoLock();
         }
     }
@@ -624,6 +641,11 @@ public static class LeptGpu
             return false;
         }
 
+        if (s_exiting) {
+            accelerator = null;
+            return false;
+        }
+
         GpuMode mode;
         IGpuAccelerator? custom;
         if (s_activeScopes != 0 && s_scopedState.Value is { } scope) {
@@ -700,8 +722,10 @@ public static class LeptGpu
                 return s_autoHwAccelerator;
             if (s_hwProbeState < 0)
                 return null;
+            if (s_exiting)
+                return null;
 
-            RegisterProcessExitNoLock();
+            RegisterExitHandlersNoLock();
             IlGpuAccelerator? created = IlGpuAccelerator.TryCreateHardwareOnly(s_backendPreference, s_maxPooledVramBytes);
             if (created != null) {
                 s_autoHwAccelerator = created;
@@ -729,17 +753,47 @@ public static class LeptGpu
             if (s_forceCpuFallbackAccelerator != null)
                 return s_forceCpuFallbackAccelerator;
 
-            RegisterProcessExitNoLock();
+            RegisterExitHandlersNoLock();
             s_forceCpuFallbackAccelerator = IlGpuAccelerator.Create(GpuBackendPreference.Cpu, s_maxPooledVramBytes);
             return s_forceCpuFallbackAccelerator;
         }
     }
 
-    private static void RegisterProcessExitNoLock()
+    // The accelerators hold driver contexts and device memory, so they are released when the process exits
+    // and, for a library loaded into a collectible AssemblyLoadContext, when that context unloads. The
+    // ProcessExit handler is removed on unload: the AppDomain would otherwise keep a delegate into this
+    // assembly and the context could never be collected.
+    private static void RegisterExitHandlersNoLock()
     {
-        if (!s_processExitRegistered) {
-            AppDomain.CurrentDomain.ProcessExit += static (_, _) => Shutdown();
-            s_processExitRegistered = true;
+        if (s_exitHandlersRegistered)
+            return;
+        s_exitHandlersRegistered = true;
+        AppDomain.CurrentDomain.ProcessExit += OnProcessExit;
+        AssemblyLoadContext? context = AssemblyLoadContext.GetLoadContext(typeof(LeptGpu).Assembly);
+        if (context != null && context.IsCollectible)
+            context.Unloading += OnUnloading;
+    }
+
+    private static void OnProcessExit(object? sender, EventArgs e) => ShutdownAtExit();
+
+    private static void OnUnloading(AssemblyLoadContext context)
+    {
+        context.Unloading -= OnUnloading;
+        AppDomain.CurrentDomain.ProcessExit -= OnProcessExit;
+        ShutdownAtExit();
+    }
+
+    /// <summary>
+    /// Releases the accelerators for good at process exit or unload. An exception here would only end the
+    /// process with an error after its work is done, so any failure is ignored.
+    /// </summary>
+    private static void ShutdownAtExit()
+    {
+        s_exiting = true;
+        try {
+            Shutdown();
+        } catch (Exception) {
+            // Nothing can be reported or recovered this late.
         }
     }
 

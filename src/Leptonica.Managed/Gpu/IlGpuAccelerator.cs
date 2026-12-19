@@ -35,8 +35,17 @@ internal sealed partial class IlGpuAccelerator : IGpuAccelerator
     private readonly Context _context;
     private readonly Accelerator _accelerator;
     private readonly GpuBufferPool _pool;
+
+    // Serializes every use of _accelerator: kernel loads and launches, copies, synchronization, and the
+    // allocation, clearing and freeing of device memory in _pool. ILGPU accelerators and their default
+    // stream are not thread safe, and overlapping driver calls from several threads crashed the process
+    // inside the CUDA and OpenCL drivers. Dispose takes the same lock, so it waits for the operation in
+    // progress and every later operation sees _disposed and throws ObjectDisposedException, which the
+    // Try* methods turn into a CPU fallback.
     private readonly object _sync = new();
-    private bool _disposed;
+
+    // Written under _sync; read without it by the Try* methods only as an early exit.
+    private volatile bool _disposed;
 
     // Lazily compiled & cached Batch 09 filter kernels
     private Action<Index1D, ArrayView1D<uint, Stride1D.Dense>, ArrayView1D<uint, Stride1D.Dense>, ArrayView1D<float, Stride1D.Dense>, ArrayView1D<float, Stride1D.Dense>, int, int, int, int, int, int, int, int>? _bilateralGrayKernel;
@@ -61,7 +70,7 @@ internal sealed partial class IlGpuAccelerator : IGpuAccelerator
         _accelerator = accelerator;
         BackendKind = backendKind;
         DeviceName = accelerator.Name;
-        _pool = new GpuBufferPool(accelerator, maxPooledVramBytes);
+        _pool = new GpuBufferPool(accelerator, _sync, maxPooledVramBytes);
     }
 
     /// <inheritdoc/>
@@ -244,6 +253,7 @@ internal sealed partial class IlGpuAccelerator : IGpuAccelerator
         PooledGpuBuffer<uint> buf = _pool.RentUInt32(words);
         try {
             lock (_sync) {
+                BindLocked();
                 CopyFromHost(buf.View, pix.Data, words);
                 _accelerator.Synchronize();
             }
@@ -257,6 +267,7 @@ internal sealed partial class IlGpuAccelerator : IGpuAccelerator
     internal void DownloadWords(ArrayView1D<uint, Stride1D.Dense> srcView, uint[] dstHost, int wordCount)
     {
         lock (_sync) {
+            BindLocked();
             CopyToHost(srcView, dstHost, wordCount);
             _accelerator.Synchronize();
         }
@@ -267,6 +278,7 @@ internal sealed partial class IlGpuAccelerator : IGpuAccelerator
         PooledGpuBuffer<uint> dstBuf = _pool.RentUInt32(src.WordCount);
         try {
             lock (_sync) {
+                BindLocked();
                 dstBuf.View.CopyFrom(src.View);
                 _accelerator.Synchronize();
             }
@@ -292,6 +304,16 @@ internal sealed partial class IlGpuAccelerator : IGpuAccelerator
     {
         fixed (T* p = dst)
             src.SubView(0, count).CopyToCPU(ref *p, count);
+    }
+
+    // Called first in every section locked on _sync. The accelerator may have been disposed by another
+    // thread (LeptGpu.Shutdown, a new configuration, process exit) after the caller checked _disposed.
+    // Binding makes the device context current on this thread (a CUDA context is current per thread),
+    // so the driver calls that follow do not depend on which thread used the accelerator last.
+    private void BindLocked()
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        _accelerator.Bind();
     }
 
     private PooledGpuBuffer<float> UploadFloatArrayLocked(float[] values)
@@ -355,6 +377,7 @@ internal sealed partial class IlGpuAccelerator : IGpuAccelerator
         int clearAlpha = (pix.Depth == 32 && pix.Spp == 3) ? 1 : 0;
 
         lock (_sync) {
+            BindLocked();
             _invertWordsKernel ??= _accelerator.LoadAutoGroupedStreamKernel<
                 Index1D, ArrayView1D<uint, Stride1D.Dense>, int, int, int>(FilterKernels.InvertWordsKernel);
             _invertWordsKernel(pix.WordCount, pix.View, pix.Wpl, unchecked((int)lastMask), clearAlpha);
@@ -385,6 +408,7 @@ internal sealed partial class IlGpuAccelerator : IGpuAccelerator
         PooledGpuBuffer<uint> dstBuf = _pool.RentUInt32(wpld * src.Height);
         try {
             lock (_sync) {
+                BindLocked();
                 using PooledGpuBuffer<float> sKelBuf = UploadFloatArrayLocked(flatSpatial);
                 using PooledGpuBuffer<float> rKelBuf = UploadFloatArrayLocked(flatRange);
 
@@ -432,6 +456,7 @@ internal sealed partial class IlGpuAccelerator : IGpuAccelerator
         PooledGpuBuffer<uint> dstBuf = _pool.RentUInt32(wpld * hd);
         try {
             lock (_sync) {
+                BindLocked();
                 using PooledGpuBuffer<float> kelBuf = UploadFloatArrayLocked(flatKel);
                 DispatchConvolveLocked(
                     src.View, dstBuf.View, kelBuf.View,
@@ -493,6 +518,7 @@ internal sealed partial class IlGpuAccelerator : IGpuAccelerator
         PooledGpuBuffer<uint> dstBuf = _pool.RentUInt32(wpld * hd);
         try {
             lock (_sync) {
+                BindLocked();
                 using PooledGpuBuffer<uint> tmpBuf = _pool.RentUInt32(wt * ht);
                 using PooledGpuBuffer<float> kxBuf = UploadFloatArrayLocked(flatKx);
                 using PooledGpuBuffer<float> kyBuf = UploadFloatArrayLocked(flatKy);
@@ -529,6 +555,7 @@ internal sealed partial class IlGpuAccelerator : IGpuAccelerator
         PooledGpuBuffer<uint> dstBuf = _pool.RentUInt32(wpld * hd);
         try {
             lock (_sync) {
+                BindLocked();
                 using PooledGpuBuffer<float> kelBuf = UploadFloatArrayLocked(flatKel);
                 _convRgbKernel ??= _accelerator.LoadAutoGroupedStreamKernel<
                     Index1D, ArrayView1D<uint, Stride1D.Dense>, ArrayView1D<uint, Stride1D.Dense>, ArrayView1D<float, Stride1D.Dense>,
@@ -564,6 +591,7 @@ internal sealed partial class IlGpuAccelerator : IGpuAccelerator
         PooledGpuBuffer<uint> dstBuf = _pool.RentUInt32(wpld * hd);
         try {
             lock (_sync) {
+                BindLocked();
                 using PooledGpuBuffer<uint> tmpR = _pool.RentUInt32(wt * ht);
                 using PooledGpuBuffer<uint> tmpG = _pool.RentUInt32(wt * ht);
                 using PooledGpuBuffer<uint> tmpB = _pool.RentUInt32(wt * ht);
@@ -613,6 +641,7 @@ internal sealed partial class IlGpuAccelerator : IGpuAccelerator
         PooledGpuBuffer<uint> dstBuf = _pool.RentUInt32(wpld * src.Height);
         try {
             lock (_sync) {
+                BindLocked();
                 if (src.Depth == 8) {
                     _rankGrayKernel ??= _accelerator.LoadAutoGroupedStreamKernel<
                         Index1D, ArrayView1D<uint, Stride1D.Dense>, ArrayView1D<uint, Stride1D.Dense>,
@@ -651,6 +680,7 @@ internal sealed partial class IlGpuAccelerator : IGpuAccelerator
         PooledGpuBuffer<uint> dstBuf = _pool.RentUInt32(words);
         try {
             lock (_sync) {
+                BindLocked();
                 if (src.Depth == 8) {
                     _morphGrayHKernel ??= _accelerator.LoadAutoGroupedStreamKernel<
                         Index1D, ArrayView1D<uint, Stride1D.Dense>, ArrayView1D<uint, Stride1D.Dense>,
@@ -1013,15 +1043,19 @@ internal sealed partial class IlGpuAccelerator : IGpuAccelerator
         TrackDispatch(TryBestCorrelationCore(pix1, pix2, area1, area2, etransx, etransy, maxshift, tab8, out delx, out dely, out score));
 
     /// <summary>Releases the ILGPU context, the accelerator, the buffer pool and all compiled kernels.</summary>
+    /// <remarks>Safe to call from any thread while other threads use the accelerator, and more than once: it
+    /// waits for the operation in progress, and later operations fall back to the CPU.</remarks>
     public void Dispose()
     {
-        if (_disposed) return;
-        _disposed = true;
+        lock (_sync) {
+            if (_disposed) return;
+            _disposed = true;
+            DisposeGeometryKernels();
+            _pool.Dispose();
+            _accelerator.Dispose();
+            _context.Dispose();
+        }
         if (ReferenceEquals(LeptGpu.Accelerator, this))
             LeptGpu.Accelerator = null;
-        DisposeGeometryKernels();
-        _pool.Dispose();
-        _accelerator.Dispose();
-        _context.Dispose();
     }
 }

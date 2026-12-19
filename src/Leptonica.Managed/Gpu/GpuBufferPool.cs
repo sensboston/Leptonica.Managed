@@ -50,6 +50,14 @@ internal sealed class PooledGpuBuffer<T> : IDisposable
 /// Thread-safe power-of-two bucketed VRAM pool for <c>uint</c> and <c>float</c> device buffers.
 /// Eliminates repeated <c>cudaMalloc</c> / <c>clCreateBuffer</c> allocations across OCR pipelines.
 /// </summary>
+/// <remarks>
+/// ILGPU accelerators are not thread safe: allocating, clearing and freeing device memory issue driver
+/// calls on the accelerator's default stream, the same stream the kernels run on. The pool therefore
+/// takes the lock of the owning accelerator (<c>sync</c>) for every such call, so pool work never runs
+/// at the same time as a kernel launch, a copy or the disposal of the accelerator on another thread.
+/// The lock is a monitor and may be taken again by a thread that already holds it, so buffers can be
+/// rented and returned inside the accelerator's own locked sections.
+/// </remarks>
 internal sealed class GpuBufferPool : IDisposable
 {
     private const int MinBucketShift = 10; // 1024 elements min bucket
@@ -58,15 +66,20 @@ internal sealed class GpuBufferPool : IDisposable
 
     private readonly Accelerator _accelerator;
     private readonly long _maxPooledBytes;
-    private readonly object _lock = new();
+    private readonly object _sync;
     private readonly Stack<MemoryBuffer1D<uint, Stride1D.Dense>>[] _uintBuckets;
     private readonly Stack<MemoryBuffer1D<float, Stride1D.Dense>>[] _floatBuckets;
     private long _pooledBytes;
     private bool _disposed;
 
-    public GpuBufferPool(Accelerator accelerator, long maxPooledBytes = 256L * 1024 * 1024)
+    /// <summary>Creates a pool for the device memory of <paramref name="accelerator"/>.</summary>
+    /// <param name="accelerator">The accelerator that owns the buffers.</param>
+    /// <param name="sync">The lock that serializes every use of <paramref name="accelerator"/>.</param>
+    /// <param name="maxPooledBytes">The most bytes kept in the pool; larger returns are freed.</param>
+    public GpuBufferPool(Accelerator accelerator, object sync, long maxPooledBytes = 256L * 1024 * 1024)
     {
         _accelerator = accelerator;
+        _sync = sync;
         _maxPooledBytes = Math.Max(0, maxPooledBytes);
         _uintBuckets = new Stack<MemoryBuffer1D<uint, Stride1D.Dense>>[BucketCount];
         _floatBuckets = new Stack<MemoryBuffer1D<float, Stride1D.Dense>>[BucketCount];
@@ -76,70 +89,73 @@ internal sealed class GpuBufferPool : IDisposable
         }
     }
 
+    /// <summary>Rents a zeroed buffer of at least <paramref name="length"/> <c>uint</c> elements.</summary>
+    /// <exception cref="ObjectDisposedException">The pool (and so its accelerator) has been disposed.</exception>
     public PooledGpuBuffer<uint> RentUInt32(long length)
     {
         if (length <= 0) length = 1;
         int bucket = GetBucketIndex(length, out long capacity);
-        MemoryBuffer1D<uint, Stride1D.Dense>? buf = null;
-        if (bucket >= 0) {
-            lock (_lock) {
-                if (!_disposed && _uintBuckets[bucket].Count > 0) {
-                    buf = _uintBuckets[bucket].Pop();
-                    _pooledBytes -= capacity * sizeof(uint);
-                }
+        lock (_sync) {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            _accelerator.Bind();
+            MemoryBuffer1D<uint, Stride1D.Dense>? buf = null;
+            if (bucket >= 0 && _uintBuckets[bucket].Count > 0) {
+                buf = _uintBuckets[bucket].Pop();
+                _pooledBytes -= capacity * sizeof(uint);
             }
+            buf ??= _accelerator.Allocate1D<uint>(capacity);
+            // Pooled and freshly allocated device memory is not guaranteed to be zero. Kernels that leave
+            // padding bits or unused words untouched would otherwise expose data left by earlier operations.
+            buf.MemSetToZero();
+            return new PooledGpuBuffer<uint>(this, buf, length, bucket);
         }
-        buf ??= _accelerator.Allocate1D<uint>(capacity);
-        // Pooled and freshly allocated device memory is not guaranteed to be zero. Kernels that leave
-        // padding bits or unused words untouched would otherwise expose data left by earlier operations.
-        buf.MemSetToZero();
-        return new PooledGpuBuffer<uint>(this, buf, length, bucket);
     }
 
+    /// <summary>Rents a zeroed buffer of at least <paramref name="length"/> <c>float</c> elements.</summary>
+    /// <exception cref="ObjectDisposedException">The pool (and so its accelerator) has been disposed.</exception>
     public PooledGpuBuffer<float> RentFloat32(long length)
     {
         if (length <= 0) length = 1;
         int bucket = GetBucketIndex(length, out long capacity);
-        MemoryBuffer1D<float, Stride1D.Dense>? buf = null;
-        if (bucket >= 0) {
-            lock (_lock) {
-                if (!_disposed && _floatBuckets[bucket].Count > 0) {
-                    buf = _floatBuckets[bucket].Pop();
-                    _pooledBytes -= capacity * sizeof(float);
-                }
+        lock (_sync) {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            _accelerator.Bind();
+            MemoryBuffer1D<float, Stride1D.Dense>? buf = null;
+            if (bucket >= 0 && _floatBuckets[bucket].Count > 0) {
+                buf = _floatBuckets[bucket].Pop();
+                _pooledBytes -= capacity * sizeof(float);
             }
+            buf ??= _accelerator.Allocate1D<float>(capacity);
+            buf.MemSetToZero();
+            return new PooledGpuBuffer<float>(this, buf, length, bucket);
         }
-        buf ??= _accelerator.Allocate1D<float>(capacity);
-        buf.MemSetToZero();
-        return new PooledGpuBuffer<float>(this, buf, length, bucket);
     }
 
     internal void Return<T>(MemoryBuffer1D<T, Stride1D.Dense> buffer, int bucketIndex)
         where T : unmanaged
     {
-        if (bucketIndex < 0) {
-            buffer.Dispose();
-            return;
-        }
-
         long bytes = buffer.LengthInBytes;
-        bool returned = false;
-        lock (_lock) {
-            if (!_disposed && _pooledBytes + bytes <= _maxPooledBytes) {
+        lock (_sync) {
+            if (bucketIndex >= 0 && !_disposed && _pooledBytes + bytes <= _maxPooledBytes) {
                 if (typeof(T) == typeof(uint)) {
                     _uintBuckets[bucketIndex].Push((MemoryBuffer1D<uint, Stride1D.Dense>)(object)buffer);
                     _pooledBytes += bytes;
-                    returned = true;
-                } else if (typeof(T) == typeof(float)) {
+                    return;
+                }
+                if (typeof(T) == typeof(float)) {
                     _floatBuckets[bucketIndex].Push((MemoryBuffer1D<float, Stride1D.Dense>)(object)buffer);
                     _pooledBytes += bytes;
-                    returned = true;
+                    return;
                 }
             }
-        }
 
-        if (!returned)
+            // Freed under the lock: the driver call must not overlap a kernel or a copy on another
+            // thread. After the accelerator is disposed ILGPU has already released the buffer and a
+            // second Dispose does nothing.
+            if (!_disposed)
+                _accelerator.Bind();
             buffer.Dispose();
+        }
     }
 
     private static int GetBucketIndex(long length, out long capacity)
@@ -160,11 +176,13 @@ internal sealed class GpuBufferPool : IDisposable
         return shift - MinBucketShift;
     }
 
+    /// <summary>Frees the pooled buffers; later rentals throw and later returns free the buffer.</summary>
     public void Dispose()
     {
-        lock (_lock) {
+        lock (_sync) {
             if (_disposed) return;
             _disposed = true;
+            _accelerator.Bind();
             for (int i = 0; i < BucketCount; i++) {
                 while (_uintBuckets[i].Count > 0)
                     _uintBuckets[i].Pop().Dispose();
