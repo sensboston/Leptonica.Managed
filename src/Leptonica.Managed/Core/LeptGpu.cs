@@ -419,7 +419,8 @@ public static class LeptGpu
     /// Safe to call more than once and from any thread, also while other threads run GPU operations: they
     /// finish first, and later operations run on the CPU or create a new accelerator. The library calls it
     /// itself when the process exits and when the <see cref="AssemblyLoadContext"/> it was loaded into
-    /// unloads.
+    /// unloads; after that no accelerator is created again. Because it waits for the GPU operation in
+    /// progress, a device that hangs also holds up the shutdown, and with it the exit of the process.
     /// </remarks>
     public static void Shutdown()
     {
@@ -507,7 +508,7 @@ public static class LeptGpu
             if (custom != null)
                 return custom.DeviceName;
             if (Mode == GpuMode.ForceGpu)
-                return (EnsureAutoHardwareAccelerator() ?? EnsureForceFallbackAccelerator()).DeviceName;
+                return (EnsureAutoHardwareAccelerator() ?? EnsureForceFallbackAccelerator())?.DeviceName;
             return s_autoHwAccelerator?.DeviceName;
         }
     }
@@ -525,7 +526,7 @@ public static class LeptGpu
             if (custom != null)
                 return custom.BackendKind;
             if (Mode == GpuMode.ForceGpu)
-                return (EnsureAutoHardwareAccelerator() ?? EnsureForceFallbackAccelerator()).BackendKind;
+                return (EnsureAutoHardwareAccelerator() ?? EnsureForceFallbackAccelerator())?.BackendKind ?? GpuBackendKind.None;
             return s_autoHwAccelerator?.BackendKind ?? GpuBackendKind.None;
         }
     }
@@ -559,10 +560,8 @@ public static class LeptGpu
         if (custom != null)
             return mode == GpuMode.ForceGpu || custom.IsHardwareGpu;
 
-        if (mode == GpuMode.ForceGpu) {
-            _ = EnsureAutoHardwareAccelerator() ?? EnsureForceFallbackAccelerator();
-            return true;
-        }
+        if (mode == GpuMode.ForceGpu)
+            return (EnsureAutoHardwareAccelerator() ?? EnsureForceFallbackAccelerator()) != null;
 
         return EnsureAutoHardwareAccelerator() != null;
     }
@@ -665,7 +664,7 @@ public static class LeptGpu
             accelerator = custom
                 ?? (IGpuAccelerator?)EnsureAutoHardwareAccelerator()
                 ?? EnsureForceFallbackAccelerator();
-            return true;
+            return accelerator != null;
         }
 
         // GpuMode.Auto: check cost thresholds FIRST so lightweight calls never trigger GPU driver probing!
@@ -738,7 +737,8 @@ public static class LeptGpu
         }
     }
 
-    private static IGpuAccelerator EnsureForceFallbackAccelerator()
+    // Returns null only after the exit handler has run: no accelerator is created any more then.
+    private static IGpuAccelerator? EnsureForceFallbackAccelerator()
     {
         if (!GpuSupport.IsFeatureEnabled)
             throw new PlatformNotSupportedException("The GPU path is turned off (Leptonica.Managed.Gpu.IsSupported).");
@@ -752,6 +752,8 @@ public static class LeptGpu
         lock (s_initLock) {
             if (s_forceCpuFallbackAccelerator != null)
                 return s_forceCpuFallbackAccelerator;
+            if (s_exiting)
+                return null;
 
             RegisterExitHandlersNoLock();
             s_forceCpuFallbackAccelerator = IlGpuAccelerator.Create(GpuBackendPreference.Cpu, s_maxPooledVramBytes);
@@ -804,8 +806,12 @@ public static class LeptGpu
         s_autoHwAccelerator = null;
         s_forceCpuFallbackAccelerator = null;
         s_hwProbeState = 0;
-        hw?.Dispose();
-        cpu?.Dispose();
+        // Both are released even when the first disposal throws.
+        try {
+            hw?.Dispose();
+        } finally {
+            cpu?.Dispose();
+        }
     }
 }
 

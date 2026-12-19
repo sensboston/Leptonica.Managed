@@ -97,16 +97,21 @@ internal sealed class GpuBufferPool : IDisposable
         int bucket = GetBucketIndex(length, out long capacity);
         lock (_sync) {
             ObjectDisposedException.ThrowIf(_disposed, this);
-            _accelerator.Bind();
+            using ScopedAcceleratorBinding binding = _accelerator.BindScoped();
             MemoryBuffer1D<uint, Stride1D.Dense>? buf = null;
             if (bucket >= 0 && _uintBuckets[bucket].Count > 0) {
                 buf = _uintBuckets[bucket].Pop();
                 _pooledBytes -= capacity * sizeof(uint);
             }
             buf ??= _accelerator.Allocate1D<uint>(capacity);
-            // Pooled and freshly allocated device memory is not guaranteed to be zero. Kernels that leave
-            // padding bits or unused words untouched would otherwise expose data left by earlier operations.
-            buf.MemSetToZero();
+            try {
+                // Pooled and freshly allocated device memory is not guaranteed to be zero. Kernels that leave
+                // padding bits or unused words untouched would otherwise expose data left by earlier operations.
+                buf.MemSetToZero();
+            } catch {
+                buf.Dispose();
+                throw;
+            }
             return new PooledGpuBuffer<uint>(this, buf, length, bucket);
         }
     }
@@ -119,14 +124,19 @@ internal sealed class GpuBufferPool : IDisposable
         int bucket = GetBucketIndex(length, out long capacity);
         lock (_sync) {
             ObjectDisposedException.ThrowIf(_disposed, this);
-            _accelerator.Bind();
+            using ScopedAcceleratorBinding binding = _accelerator.BindScoped();
             MemoryBuffer1D<float, Stride1D.Dense>? buf = null;
             if (bucket >= 0 && _floatBuckets[bucket].Count > 0) {
                 buf = _floatBuckets[bucket].Pop();
                 _pooledBytes -= capacity * sizeof(float);
             }
             buf ??= _accelerator.Allocate1D<float>(capacity);
-            buf.MemSetToZero();
+            try {
+                buf.MemSetToZero();
+            } catch {
+                buf.Dispose();
+                throw;
+            }
             return new PooledGpuBuffer<float>(this, buf, length, bucket);
         }
     }
@@ -152,8 +162,11 @@ internal sealed class GpuBufferPool : IDisposable
             // Freed under the lock: the driver call must not overlap a kernel or a copy on another
             // thread. After the accelerator is disposed ILGPU has already released the buffer and a
             // second Dispose does nothing.
-            if (!_disposed)
-                _accelerator.Bind();
+            if (_disposed) {
+                buffer.Dispose();
+                return;
+            }
+            using ScopedAcceleratorBinding binding = _accelerator.BindScoped();
             buffer.Dispose();
         }
     }
@@ -182,7 +195,7 @@ internal sealed class GpuBufferPool : IDisposable
         lock (_sync) {
             if (_disposed) return;
             _disposed = true;
-            _accelerator.Bind();
+            using ScopedAcceleratorBinding binding = _accelerator.BindScoped();
             for (int i = 0; i < BucketCount; i++) {
                 while (_uintBuckets[i].Count > 0)
                     _uintBuckets[i].Pop().Dispose();

@@ -78,6 +78,28 @@ public sealed class GpuShutdownTests
         }
     }
 
+    [Fact]
+    public void AfterTheExitHandler_NoAcceleratorIsCreated_EvenInForceGpu()
+    {
+        // The flag the exit handler sets; it is cleared again so that the other tests can use the GPU.
+        GpuMode original = LeptGpu.Mode;
+        FieldInfo exiting = StaticField("s_exiting");
+        try {
+            LeptGpu.Shutdown();
+            exiting.SetValue(null, true);
+            LeptGpu.Mode = GpuMode.ForceGpu;
+            Assert.False(LeptGpu.Warmup());
+            Assert.False(LeptGpu.ShouldOffload(pixelCount: 1, opsPerPixel: 1));
+            Assert.Null(LeptGpu.ActiveDeviceName);
+            Assert.Null(StaticField("s_autoHwAccelerator").GetValue(null));
+            Assert.Null(StaticField("s_forceCpuFallbackAccelerator").GetValue(null));
+        } finally {
+            exiting.SetValue(null, false);
+            LeptGpu.Mode = original;
+            LeptGpu.Shutdown();
+        }
+    }
+
     /// <summary>Loads the library and ILGPU from the test output folder, as a plugin host does.</summary>
     private sealed class PluginLoadContext : AssemblyLoadContext
     {

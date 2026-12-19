@@ -253,7 +253,7 @@ internal sealed partial class IlGpuAccelerator : IGpuAccelerator
         PooledGpuBuffer<uint> buf = _pool.RentUInt32(words);
         try {
             lock (_sync) {
-                BindLocked();
+                using ScopedAcceleratorBinding binding = BindLocked();
                 CopyFromHost(buf.View, pix.Data, words);
                 _accelerator.Synchronize();
             }
@@ -267,7 +267,7 @@ internal sealed partial class IlGpuAccelerator : IGpuAccelerator
     internal void DownloadWords(ArrayView1D<uint, Stride1D.Dense> srcView, uint[] dstHost, int wordCount)
     {
         lock (_sync) {
-            BindLocked();
+            using ScopedAcceleratorBinding binding = BindLocked();
             CopyToHost(srcView, dstHost, wordCount);
             _accelerator.Synchronize();
         }
@@ -278,7 +278,7 @@ internal sealed partial class IlGpuAccelerator : IGpuAccelerator
         PooledGpuBuffer<uint> dstBuf = _pool.RentUInt32(src.WordCount);
         try {
             lock (_sync) {
-                BindLocked();
+                using ScopedAcceleratorBinding binding = BindLocked();
                 dstBuf.View.CopyFrom(src.View);
                 _accelerator.Synchronize();
             }
@@ -289,38 +289,51 @@ internal sealed partial class IlGpuAccelerator : IGpuAccelerator
         }
     }
 
-    // The managed array is pinned for the whole transfer: ILGPU copies from the raw address of the
-    // first element, and without pinning a compacting GC can move a small-object-heap array while the
-    // driver still reads or writes it.
-    internal static unsafe void CopyFromHost<T>(ArrayView1D<T, Stride1D.Dense> dst, T[] src, long count)
+    // ILGPU copies from and to the raw address of the first element, and the copy may still be in
+    // progress when CopyFromCPU or CopyToCPU returns: on OpenCL (ILGPU 1.5.3) they enqueue a non-blocking
+    // clEnqueueWriteBuffer or clEnqueueReadBuffer. The array is therefore pinned until the stream has
+    // been synchronized; otherwise a compacting GC could move a small-object-heap array while the driver
+    // still reads it (stale data) or writes it (corrupting whatever the GC put there). Synchronizing also
+    // waits for the kernels queued before the copy, which every caller does next anyway.
+    private unsafe void CopyFromHost<T>(ArrayView1D<T, Stride1D.Dense> dst, T[] src, long count)
         where T : unmanaged
     {
-        fixed (T* p = src)
+        fixed (T* p = src) {
             dst.SubView(0, count).CopyFromCPU(ref *p, count);
+            _accelerator.Synchronize();
+        }
     }
 
-    internal static unsafe void CopyToHost<T>(ArrayView1D<T, Stride1D.Dense> src, T[] dst, long count)
+    private unsafe void CopyToHost<T>(ArrayView1D<T, Stride1D.Dense> src, T[] dst, long count)
         where T : unmanaged
     {
-        fixed (T* p = dst)
+        fixed (T* p = dst) {
             src.SubView(0, count).CopyToCPU(ref *p, count);
+            _accelerator.Synchronize();
+        }
     }
 
     // Called first in every section locked on _sync. The accelerator may have been disposed by another
     // thread (LeptGpu.Shutdown, a new configuration, process exit) after the caller checked _disposed.
-    // Binding makes the device context current on this thread (a CUDA context is current per thread),
-    // so the driver calls that follow do not depend on which thread used the accelerator last.
-    private void BindLocked()
+    // The binding makes the device context current on this thread for the section (a CUDA context is
+    // current per thread) and restores the previous binding when it is disposed, so no context stays
+    // bound to a thread pool thread afterwards.
+    private ScopedAcceleratorBinding BindLocked()
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        _accelerator.Bind();
+        return _accelerator.BindScoped();
     }
 
     private PooledGpuBuffer<float> UploadFloatArrayLocked(float[] values)
     {
         PooledGpuBuffer<float> buf = _pool.RentFloat32(values.Length);
-        CopyFromHost(buf.View, values, values.Length);
-        return buf;
+        try {
+            CopyFromHost(buf.View, values, values.Length);
+            return buf;
+        } catch {
+            buf.Dispose();
+            throw;
+        }
     }
 
     internal static int ComputeWpl(int width, int depth) => ((width * depth) + 31) >> 5;
@@ -377,7 +390,7 @@ internal sealed partial class IlGpuAccelerator : IGpuAccelerator
         int clearAlpha = (pix.Depth == 32 && pix.Spp == 3) ? 1 : 0;
 
         lock (_sync) {
-            BindLocked();
+            using ScopedAcceleratorBinding binding = BindLocked();
             _invertWordsKernel ??= _accelerator.LoadAutoGroupedStreamKernel<
                 Index1D, ArrayView1D<uint, Stride1D.Dense>, int, int, int>(FilterKernels.InvertWordsKernel);
             _invertWordsKernel(pix.WordCount, pix.View, pix.Wpl, unchecked((int)lastMask), clearAlpha);
@@ -408,7 +421,7 @@ internal sealed partial class IlGpuAccelerator : IGpuAccelerator
         PooledGpuBuffer<uint> dstBuf = _pool.RentUInt32(wpld * src.Height);
         try {
             lock (_sync) {
-                BindLocked();
+                using ScopedAcceleratorBinding binding = BindLocked();
                 using PooledGpuBuffer<float> sKelBuf = UploadFloatArrayLocked(flatSpatial);
                 using PooledGpuBuffer<float> rKelBuf = UploadFloatArrayLocked(flatRange);
 
@@ -456,7 +469,7 @@ internal sealed partial class IlGpuAccelerator : IGpuAccelerator
         PooledGpuBuffer<uint> dstBuf = _pool.RentUInt32(wpld * hd);
         try {
             lock (_sync) {
-                BindLocked();
+                using ScopedAcceleratorBinding binding = BindLocked();
                 using PooledGpuBuffer<float> kelBuf = UploadFloatArrayLocked(flatKel);
                 DispatchConvolveLocked(
                     src.View, dstBuf.View, kelBuf.View,
@@ -518,7 +531,7 @@ internal sealed partial class IlGpuAccelerator : IGpuAccelerator
         PooledGpuBuffer<uint> dstBuf = _pool.RentUInt32(wpld * hd);
         try {
             lock (_sync) {
-                BindLocked();
+                using ScopedAcceleratorBinding binding = BindLocked();
                 using PooledGpuBuffer<uint> tmpBuf = _pool.RentUInt32(wt * ht);
                 using PooledGpuBuffer<float> kxBuf = UploadFloatArrayLocked(flatKx);
                 using PooledGpuBuffer<float> kyBuf = UploadFloatArrayLocked(flatKy);
@@ -555,7 +568,7 @@ internal sealed partial class IlGpuAccelerator : IGpuAccelerator
         PooledGpuBuffer<uint> dstBuf = _pool.RentUInt32(wpld * hd);
         try {
             lock (_sync) {
-                BindLocked();
+                using ScopedAcceleratorBinding binding = BindLocked();
                 using PooledGpuBuffer<float> kelBuf = UploadFloatArrayLocked(flatKel);
                 _convRgbKernel ??= _accelerator.LoadAutoGroupedStreamKernel<
                     Index1D, ArrayView1D<uint, Stride1D.Dense>, ArrayView1D<uint, Stride1D.Dense>, ArrayView1D<float, Stride1D.Dense>,
@@ -591,7 +604,7 @@ internal sealed partial class IlGpuAccelerator : IGpuAccelerator
         PooledGpuBuffer<uint> dstBuf = _pool.RentUInt32(wpld * hd);
         try {
             lock (_sync) {
-                BindLocked();
+                using ScopedAcceleratorBinding binding = BindLocked();
                 using PooledGpuBuffer<uint> tmpR = _pool.RentUInt32(wt * ht);
                 using PooledGpuBuffer<uint> tmpG = _pool.RentUInt32(wt * ht);
                 using PooledGpuBuffer<uint> tmpB = _pool.RentUInt32(wt * ht);
@@ -641,7 +654,7 @@ internal sealed partial class IlGpuAccelerator : IGpuAccelerator
         PooledGpuBuffer<uint> dstBuf = _pool.RentUInt32(wpld * src.Height);
         try {
             lock (_sync) {
-                BindLocked();
+                using ScopedAcceleratorBinding binding = BindLocked();
                 if (src.Depth == 8) {
                     _rankGrayKernel ??= _accelerator.LoadAutoGroupedStreamKernel<
                         Index1D, ArrayView1D<uint, Stride1D.Dense>, ArrayView1D<uint, Stride1D.Dense>,
@@ -680,7 +693,7 @@ internal sealed partial class IlGpuAccelerator : IGpuAccelerator
         PooledGpuBuffer<uint> dstBuf = _pool.RentUInt32(words);
         try {
             lock (_sync) {
-                BindLocked();
+                using ScopedAcceleratorBinding binding = BindLocked();
                 if (src.Depth == 8) {
                     _morphGrayHKernel ??= _accelerator.LoadAutoGroupedStreamKernel<
                         Index1D, ArrayView1D<uint, Stride1D.Dense>, ArrayView1D<uint, Stride1D.Dense>,
@@ -1044,16 +1057,23 @@ internal sealed partial class IlGpuAccelerator : IGpuAccelerator
 
     /// <summary>Releases the ILGPU context, the accelerator, the buffer pool and all compiled kernels.</summary>
     /// <remarks>Safe to call from any thread while other threads use the accelerator, and more than once: it
-    /// waits for the operation in progress, and later operations fall back to the CPU.</remarks>
+    /// waits for the operation in progress (so a device that hangs also holds up the disposal), and later
+    /// operations fall back to the CPU. Every part is released even when an earlier part throws.</remarks>
     public void Dispose()
     {
         lock (_sync) {
             if (_disposed) return;
             _disposed = true;
-            DisposeGeometryKernels();
-            _pool.Dispose();
-            _accelerator.Dispose();
-            _context.Dispose();
+            try {
+                DisposeGeometryKernels();
+                _pool.Dispose();
+            } finally {
+                try {
+                    _accelerator.Dispose();
+                } finally {
+                    _context.Dispose();
+                }
+            }
         }
         if (ReferenceEquals(LeptGpu.Accelerator, this))
             LeptGpu.Accelerator = null;
