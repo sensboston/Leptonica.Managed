@@ -50,7 +50,7 @@ public sealed partial class Pix
         if (data.Length == words)
             Array.Clear(data);
         else
-            data = new uint[words];
+            data = AllocateRaster(words, true);
 
         w = width;
         h = height;

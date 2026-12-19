@@ -23,6 +23,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The canary allocator of the bounds audit tool, for the raster bounds tests. -->
+    <Compile Include="..\..\tools\RasterGuard\CanaryRasters.cs" Link="Core\CanaryRasters.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\Leptonica.Managed\Leptonica.Managed.csproj" />
   </ItemGroup>
 
