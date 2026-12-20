@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.4
+
+- Reading a 1 bpp (P4) PNM image failed with "read error in 4" when the first raster byte had the value of a
+  whitespace character (0x09 to 0x0d or 0x20). P4 has no maxval, so the reader took that byte for part of the
+  header and the raster came up one byte short. The reader now takes exactly one whitespace byte after the
+  height, as the format says.
+- `Pix.RasteropHip`, `Pix.RasteropIP` and `Pix.Translate` threw `IndexOutOfRangeException` when the horizontal shift was a
+  whole line or more. The band is now filled with the color brought in, as the shift implies.
+- Tests: the rasterop tests now cover shifts of any size.
+
 ## 1.1.3
 
 - `Pix.Convolve` with an 8 bpp source, 8 bpp output and a normalized kernel (the fast path, taken on every
