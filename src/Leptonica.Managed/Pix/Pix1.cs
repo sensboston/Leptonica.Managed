@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Threading;
 
 namespace Leptonica;
 
@@ -49,7 +50,7 @@ public sealed partial class Pix
     public static Pix Create(int width, int height, int depth)
     {
         Pix pixd = CreateHeader(width, height, depth);
-        pixd.SetData(new uint[(int)((long)pixd.Wpl * height)]);
+        pixd.SetData(AllocateRaster((int)((long)pixd.Wpl * height), true));
         return pixd;
     }
 
@@ -62,7 +63,7 @@ public sealed partial class Pix
     public static Pix CreateNoInit(int width, int height, int depth)
     {
         Pix pixd = CreateHeader(width, height, depth);
-        pixd.SetData(GC.AllocateUninitializedArray<uint>((int)((long)pixd.Wpl * height)));
+        pixd.SetData(AllocateRaster((int)((long)pixd.Wpl * height), false));
         if (depth < 32 && ((width * depth) & 31) != 0)
             pixd.SetPadBits(0);
         return pixd;
@@ -75,7 +76,7 @@ public sealed partial class Pix
     internal static Pix CreateRawNoInit(int width, int height, int depth)
     {
         Pix pixd = CreateHeader(width, height, depth);
-        pixd.SetData(GC.AllocateUninitializedArray<uint>((int)((long)pixd.Wpl * height)));
+        pixd.SetData(AllocateRaster((int)((long)pixd.Wpl * height), false));
         return pixd;
     }
 
@@ -155,6 +156,33 @@ public sealed partial class Pix
         else  /* L_SET_WHITE */
             cmap.AddColor(255, 255, 255);
         return pix;
+    }
+
+    /// <summary>
+    /// Allocator of the rasters of new images in the current flow, or null for the managed heap.
+    /// Tests set it to place each raster in front of memory that they check after an operation,
+    /// so that a write past the end of a raster is found where it happens.
+    /// </summary>
+    private static readonly AsyncLocal<Func<int, bool, uint[]>?> s_rasterAllocator = new();
+
+    /// <summary>
+    /// Replaces the allocator of the rasters of new images in the current flow (the calling
+    /// thread and the tasks it starts); null restores the managed heap. The allocator gets
+    /// the number of words and whether they must be zeroed, and must return an array of exactly
+    /// that length. For tests only.
+    /// </summary>
+    internal static void SetRasterAllocator(Func<int, bool, uint[]>? allocator)
+    {
+        s_rasterAllocator.Value = allocator;
+    }
+
+    /// <summary>Allocates a raster of the given number of words, zeroed if <paramref name="clear"/> is true.</summary>
+    private static uint[] AllocateRaster(int words, bool clear)
+    {
+        Func<int, bool, uint[]>? allocator = s_rasterAllocator.Value;
+        if (allocator != null)
+            return allocator(words, clear);
+        return clear ? new uint[words] : GC.AllocateUninitializedArray<uint>(words);
     }
 
     // leptonica: pixCreateHeader (pix1.c)
@@ -267,7 +295,7 @@ public sealed partial class Pix
             /* Make sure we can copy the data */
         pixs.GetDimensions(out int w, out int h, out int d);
         int wpl = pixs.Wpl;
-        uint[] data = new uint[(int)((long)wpl * h)];
+        uint[] data = AllocateRaster((int)((long)wpl * h), true);
 
             /* OK, do it */
         Width = w;
@@ -285,7 +313,7 @@ public sealed partial class Pix
 
         pixs.GetDimensions(out int w, out int h, out int d);
         int wpl = pixs.Wpl;
-        uint[] data = GC.AllocateUninitializedArray<uint>((int)((long)wpl * h));
+        uint[] data = AllocateRaster((int)((long)wpl * h), false);
 
         Width = w;
         Height = h;

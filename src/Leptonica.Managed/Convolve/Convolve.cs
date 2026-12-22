@@ -242,6 +242,34 @@ public sealed partial class Pix
     internal static bool BlockconvSimdEnabled = true;  // test hook
     internal static bool ConvolveSimdEnabled = true;  // test hook
 
+    /// <summary>
+    /// Copies the words of an 8 bpp raster into bytes in pixel order, by reversing the bytes of
+    /// each word; for the fast path of <see cref="Convolve(L_Kernel, int, int)"/> on a little-endian
+    /// machine.
+    /// </summary>
+    /// <param name="src">The raster words.</param>
+    /// <param name="dst">The pixel bytes: exactly 4 per word of <paramref name="src"/>.</param>
+    /// <exception cref="ArgumentException"><paramref name="dst"/> is not 4 times as long as <paramref name="src"/>.</exception>
+    internal static void WordsToPixelOrder(ReadOnlySpan<uint> src, Span<byte> dst)
+    {
+        ReadOnlySpan<byte> sb = MemoryMarshal.AsBytes(src);
+        if (dst.Length != sb.Length)
+            throw new ArgumentException("dst must hold 4 bytes per word of src", nameof(dst));
+        int n = 0;
+        if (Vector128.IsHardwareAccelerated) {
+            var rv = Vector128.Create((byte)3, 2, 1, 0, 7, 6, 5, 4, 11, 10, 9, 8, 15, 14, 13, 12);
+            ref byte s = ref MemoryMarshal.GetReference(sb);
+            ref byte d = ref MemoryMarshal.GetReference(dst);
+            for (; n + 16 <= sb.Length; n += 16)
+                Vector128.StoreUnsafe(Vector128.Shuffle(Vector128.LoadUnsafe(ref s, (nuint)n), rv), ref d, (nuint)n);
+        }
+            /* The raster need not be a multiple of 16 bytes long: the last 1 to 3
+             * words are done one byte at a time, so that nothing is read or written
+             * past the end of either array. */
+        for (; n < sb.Length; n++)
+            dst[n] = sb[n ^ 3];
+    }
+
     // leptonica: blockconvLow (convolve.c)
     /// <summary>Computes the block convolution of an image from its accumulator image, in place.</summary>
     /// <param name="data">The data of the image to be convolved; it is overwritten with the result.</param>
@@ -1686,12 +1714,7 @@ public sealed partial class Pix
         byte[]? lin = null;
         if (fast) {
             lin = new byte[datat.Length * 4];
-            ReadOnlySpan<byte> sb = MemoryMarshal.AsBytes<uint>(datat);
-            var rv = Vector128.Create((byte)3, 2, 1, 0, 7, 6, 5, 4, 11, 10, 9, 8, 15, 14, 13, 12);
-            for (int n = 0; n < lin.Length; n += 16)
-                Vector128.StoreUnsafe(Vector128.Shuffle(
-                    Vector128.LoadUnsafe(ref MemoryMarshal.GetReference(sb), (nuint)n), rv),
-                    ref lin[0], (nuint)n);
+            WordsToPixelOrder(datat, lin);
         }
 
         LeptParallel.ForRows(hd, (long)wd * sy * sx * 3L, (idStart, idEnd) => {

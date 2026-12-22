@@ -196,6 +196,11 @@ stored in the repository; `tools/native/build.ps1` builds the C library (Windows
 and vcpkg) and `tools/native/goldens.ps1` generates them. Without them the regression tests are
 skipped and the other tests run.
 
+`tools/RasterGuard` checks that operations write only inside their images: it runs the operations
+that write pixel data on images of many sizes, with every raster placed between canary arrays, and
+reports any write past the end (`dotnet run -c Release --project tools/RasterGuard`; see
+`Program.cs` for the options).
+
 ## License
 
 BSD 2-Clause, the same license as Leptonica; see [LICENSE](LICENSE). The package also contains

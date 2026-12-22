@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.1.3
+
+- `Pix.Convolve` with an 8 bpp source, 8 bpp output and a normalized kernel (the fast path, taken on every
+  x64 and ARM64 machine with 128-bit SIMD) wrote up to 12 bytes past the end of a scratch array, and read as
+  many past the end of the bordered source raster, when the bordered raster was not a multiple of 4 words
+  long. The bytes written landed in the header of the next object on the managed heap. The last 1 to 3 words
+  are now converted one byte at a time; the results are unchanged.
+- Tests: a bounds audit. Every raster made by an operation can be placed between canary arrays on the pinned
+  object heap (an internal allocator hook, `Pix.SetRasterAllocator`), which are checked after the operation.
+  The new tests run morphology (rasterop and DWA), seedfill, scaling, rotation, conversion, thresholding,
+  rasterops and the PNG, JPEG and TIFF decoders this way on images 1 to 70 pixels wide. The `tools/RasterGuard`
+  console tool runs the full sweep: about 140 operations on 1, 8 and 32 bpp images of every width from 1 to
+  200 and height from 1 to 50 and on larger images, in worker processes that are restarted after a crash,
+  with the canaries or with the runtime's heap verification (`DOTNET_HeapVerify=1`) for buffers that are not
+  rasters.
+
 ## 1.1.2
 
 - Host copies keep the managed array pinned until the transfer has finished. On OpenCL, ILGPU 1.5.3 enqueues
