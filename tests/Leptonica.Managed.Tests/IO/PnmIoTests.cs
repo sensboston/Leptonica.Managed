@@ -104,6 +104,29 @@ public class PnmIoTests
         Assert.Equal(p1, a1);
     }
 
+    [Theory]
+    [InlineData(0x09)]
+    [InlineData(0x0a)]
+    [InlineData(0x0d)]
+    [InlineData(0x20)]
+    public void PackedOneBppWhoseFirstByteIsAWhitespaceValueIsReadWhole(int first)
+    {
+        /* P4 has no maxval: the single whitespace after the height ends the
+         * header, and the raster may start with a byte that is a whitespace
+         * character.  That byte is raster data, not more header. */
+        Pix src = Pix.Create(16, 2, 1);
+        for (int x = 0; x < 8; x++) {
+            if ((first & (0x80 >> x)) != 0)
+                src.SetPixel(x, 0, 1);
+        }
+        src.SetPixel(9, 1, 1);
+
+        byte[] raw = Pix.WriteMemPnm(src);
+        Pix fromRaw = Pix.ReadMemPnm(raw);
+
+        Assert.True(Pix.Equal(src, fromRaw));
+    }
+
     [Fact]
     public void HeaderParsingAndComments()
     {

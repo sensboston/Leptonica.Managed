@@ -316,9 +316,6 @@ public class RopTests
 
             Pix src = NaiveRop.RandomPix(rng, w, h, d);
             int wpl = src.Wpl;
-            // see NOTE(upstream) in shiftDataHorizontalLow
-            if ((long)Math.Abs(shift) * d > 32L * wpl)
-                continue;
             checkedCases++;
 
             Pix expected = Pix.Copy(null, src);
@@ -380,8 +377,6 @@ public class RopTests
             int incolor = (iter % 2 == 0) ? L.L_BRING_IN_WHITE : L.L_BRING_IN_BLACK;
 
             Pix pixs = NaiveRop.RandomPix(rng, w, h, d);
-            if ((long)Math.Abs(hshift) * d > 32L * pixs.Wpl)
-                continue;   // see NOTE(upstream) in shiftDataHorizontalLow
             checkedCases++;
             Pix orig = Pix.Copy(null, pixs);
             uint fill = InColor(d, incolor);

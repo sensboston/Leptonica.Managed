@@ -2313,9 +2313,12 @@ public sealed partial class Pix
     ///     outside the image.  This can be overridden by the
     ///     incolor parameter in higher-level functions that call this.
     /// </remarks>
-    // NOTE(upstream): if the shift is so large that firstdw >= wpld, the C code
-    // touches words outside the line (here: IndexOutOfRangeException for the
-    // first line).  Callers must keep |shift| below the line width.
+    // NOTE(upstream): when the shift is a whole line or more (firstdw >= wpld
+    // for a shift to the right, firstdw >= wpls to the left), the C code reads
+    // and writes words of the lines next to this one, and past the raster for
+    // the first or the last line.  Here every pixel of such a line comes from
+    // outside the image, so the line is cleared, as a shift of exactly the
+    // line's words already does.
     private static void shiftDataHorizontalLow(uint[] datad, int lined0, int wpld,
                                                uint[] datas, int lines0, int wpls, int shift)
     {
@@ -2324,6 +2327,12 @@ public sealed partial class Pix
 
         lined = lined0;
         lines = lines0;
+
+        firstdw = (shift >= 0 ? shift : -shift) / 32;
+        if (firstdw >= (shift >= 0 ? wpld : wpls)) {
+            Array.Clear(datad, lined0, wpld);
+            return;
+        }
 
         if (shift >= 0) {   /* src shift to right; data flows to
                              * right, starting at right edge and

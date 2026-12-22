@@ -569,7 +569,21 @@ public sealed partial class Pix
                 Log.Error(func, "invalid read for w,h");
                 return false;
             }
-            r.SkipSpaces();
+                /* NOTE(upstream): the "\n" of the C format skips every whitespace
+                 * byte that follows.  P4 has no maxval, so its raster starts
+                 * right after the single whitespace that ends the height, and
+                 * a first raster byte of 0x09-0x0d or 0x20 was taken for more
+                 * header ("read error in 4").  For P4 exactly one whitespace
+                 * byte is consumed; the other types read maxval next, which
+                 * skips the whitespace before it. */
+            if (type == 4) {
+                if (!PnmByteReader.IsSpace(r.ReadByte())) {
+                    Log.Error(func, "no whitespace after the height");
+                    return false;
+                }
+            } else {
+                r.SkipSpaces();
+            }
             if (w <= 0 || h <= 0 || w > MAX_PNM_WIDTH || h > MAX_PNM_HEIGHT) {
                 Log.Info(func, $"invalid size: w = {w}, h = {h}\n");
                 return false;
