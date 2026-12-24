@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- The general (unaligned) low-level rasterop, called with a source and dest that are both word aligned, gave
+  wrong words for `PIX_SRC`, `PIX_SRC | PIX_DST`, `PIX_SRC & PIX_DST` and `PIX_SRC ^ PIX_DST` on machines with
+  128- or 256-bit SIMD: with a shift of 0 its vector loops ORed the next source word in, which the scalar
+  loops mask out. `rasteropLow` never sends such rectangles there (they go to the aligned blitters), so no
+  public call was affected. A shift of 0 now keeps to the scalar loops.
+- Tests: the general rasterop with a shift of 0, for every op that reads the source, at widths that are not a
+  multiple of the vector size.
+
 ## 1.1.4
 
 - Reading a 1 bpp (P4) PNM image failed with "read error in 4" when the first raster byte had the value of a
