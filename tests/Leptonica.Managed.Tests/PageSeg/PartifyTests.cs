@@ -4,6 +4,7 @@ using Xunit;
 
 namespace Leptonica.Managed.Tests;
 
+[Collection("LeptDebugOK")]
 public class PartifyTests
 {
     [Fact]
@@ -29,10 +30,15 @@ public class PartifyTests
         single.GetBoxGeometry(0, out int sx, out int sy, out int sw, out int sh);
         Assert.Equal((10, 20, 100, 50), (sx, sy, sw, sh));
 
-            /* Partify.Pixac runs full preprocessing, stave extraction, and G4 PDF assembly */
+            /* Partify.Pixac runs full preprocessing, stave extraction, and G4 PDF assembly.
+             * As in the C library, it writes the files where it is told and makes no
+             * directory, so the test makes its own subdirectory of /tmp first, the way the
+             * regression tests do with lept_mkdir (a fresh temp directory has no lept/). */
+        using var debug = new LeptDebugScope(true);
+        Assert.Equal(0, Utils.LeptMkdir("lept/partify"));
         Pixacomp pixac = Pixacomp.Create(1);
         pixac.AddPix(score, L.IFF_PNG);
-        Partify.Pixac(pixac, 1, "/tmp/lept/partify_test", null);
-        Assert.Equal(2, PdfIo.GetPageCount("/tmp/lept/partify_test-0.pdf"));
+        Partify.Pixac(pixac, 1, "/tmp/lept/partify/partify_test", null);
+        Assert.Equal(2, PdfIo.GetPageCount("/tmp/lept/partify/partify_test-0.pdf"));
     }
 }
