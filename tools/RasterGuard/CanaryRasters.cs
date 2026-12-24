@@ -46,6 +46,7 @@ internal sealed unsafe class CanaryRasters
 
     private readonly object _lock = new();
     private readonly List<Guarded> _rasters = new();
+    private readonly List<uint[]> _all = new();
     private readonly List<object> _rejected = new();
 
     /// <summary>Rasters allocated without canaries because no adjacent placement was found.</summary>
@@ -66,6 +67,7 @@ internal sealed unsafe class CanaryRasters
                     if (!clear)
                         data.AsSpan().Fill(UninitializedValue);
                     _rasters.Add(new Guarded(lead, data, tail, *(nint*)(Address(tail) - ObjectHeaderSize), *End(data)));
+                    _all.Add(data);
                     Allocated++;
                     return data;
                 }
@@ -79,6 +81,7 @@ internal sealed unsafe class CanaryRasters
             uint[] plain = new uint[words];
             if (!clear)
                 plain.AsSpan().Fill(UninitializedValue);
+            _all.Add(plain);
             return plain;
         }
     }
@@ -94,9 +97,24 @@ internal sealed unsafe class CanaryRasters
             foreach (Guarded g in _rasters)
                 Check(g, damage);
             _rasters.Clear();
+            _all.Clear();
             _rejected.Clear();
         }
         return damage;
+    }
+
+    /// <summary>
+    /// The length and an FNV-1a hash of the words of every raster allocated since the last
+    /// <see cref="CheckAndReset"/>, guarded or not, in the order they were allocated.
+    /// </summary>
+    public List<(int Words, ulong Hash)> Contents()
+    {
+        lock (_lock) {
+            var contents = new List<(int, ulong)>(_all.Count);
+            foreach (uint[] data in _all)
+                contents.Add((data.Length, Fnv.Hash(System.Runtime.InteropServices.MemoryMarshal.AsBytes(data.AsSpan()))));
+            return contents;
+        }
     }
 
     private static uint[] NewCanary()
@@ -156,4 +174,22 @@ internal sealed unsafe class CanaryRasters
     }
 
     private sealed record Guarded(uint[] Lead, uint[] Data, uint[] Tail, nint TailHeader, uint Padding);
+}
+
+/// <summary>The 64-bit FNV-1a hash, enough to tell two byte sequences apart in a report.</summary>
+internal static class Fnv
+{
+    /// <summary>The FNV-1a offset basis.</summary>
+    public const ulong Basis = 14695981039346656037UL;
+
+    /// <summary>The FNV-1a prime.</summary>
+    private const ulong Prime = 1099511628211UL;
+
+    /// <summary>The hash of the bytes, continuing from <paramref name="hash"/>.</summary>
+    public static ulong Hash(ReadOnlySpan<byte> bytes, ulong hash = Basis)
+    {
+        foreach (byte b in bytes)
+            hash = (hash ^ b) * Prime;
+        return hash;
+    }
 }
