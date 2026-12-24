@@ -28,8 +28,8 @@ namespace RasterGuard;
 /// case hashes every raster made during it, and the other results it records (encoded files, float
 /// images), and reports each case where the two runs differ. Its default sizes are widths 1 to 130 and
 /// odd heights. The first run takes the environment of the tool, so <c>DOTNET_EnableAVX2=0</c> on the tool
-/// compares the 128-bit paths with the scalar ones. The canaries guard the rasters only; other buffers
-/// are for the heap mode.</para>
+/// compares the 128-bit paths with the scalar ones. The canaries guard the rasters and the data of FPix
+/// and DPix images; other buffers, such as line buffers, are for the heap mode.</para>
 /// </remarks>
 internal static class Program
 {
@@ -142,7 +142,7 @@ internal static class Program
             all.Add(c);
         long unguarded = results.Sum(r => r.Unguarded), allocated = results.Sum(r => r.Allocated);
         Console.WriteLine($"{"total",-34} {all.Ran,8} {all.Threw,8} {all.Damaged,8} {all.Crashed,8}");
-        Console.WriteLine($"guarded rasters: {allocated}, unguarded (no adjacent placement): {unguarded}, time {watch.Elapsed:hh\\:mm\\:ss}");
+        Console.WriteLine($"guarded arrays (rasters, FPix and DPix data): {allocated}, unguarded (no adjacent placement): {unguarded}, time {watch.Elapsed:hh\\:mm\\:ss}");
         foreach (string line in results.SelectMany(r => r.Findings).Take(400))
             Console.WriteLine(line);
         return all.Damaged + all.Crashed == 0 ? 0 : 1;
@@ -336,8 +336,8 @@ internal static class Worker
     }
 
     /// <summary>
-    /// Operations that write one word just past the end or before the start of a raster, to show that
-    /// the canaries catch it (run with <c>--filter selftest</c>; every case must be reported).
+    /// Operations that write one word just past the end or before the start of a raster, or one element
+    /// past the end of the data of a FPix or a DPix, to show that the canaries catch it (run with <c>--filter selftest</c>; every case must be reported).
     /// </summary>
     private static readonly List<Operation> SelfTest = new() {
         new Operation("selftest word n", 8, c => Poke(c.P, c.P.Data.Length)),
@@ -350,7 +350,24 @@ internal static class Worker
             for (int k = 0; k < 4; k++)
                 Poke(c.P, c.P.Data.Length + k);
         }),
+        new Operation("selftest float n", 8, c => {
+            FPix f = c.P.ConvertToFPix(1);
+            Poke(f.Data, f.Data.Length);
+        }),
+        new Operation("selftest double n", 8, c => {
+            DPix d = c.P.ConvertToDPix(1);
+            Poke(d.Data, d.Data.Length);
+        }),
     };
+
+    /// <summary>Flips every bit of the element at <paramref name="index"/>, inside the array or not.</summary>
+    private static void Poke<T>(T[] data, int index) where T : unmanaged
+    {
+        ref byte first = ref System.Runtime.CompilerServices.Unsafe.As<T, byte>(ref System.Runtime.InteropServices.MemoryMarshal.GetArrayDataReference(data));
+        ref byte element = ref System.Runtime.CompilerServices.Unsafe.Add(ref first, (nint)index * System.Runtime.CompilerServices.Unsafe.SizeOf<T>());
+        for (int b = 0; b < System.Runtime.CompilerServices.Unsafe.SizeOf<T>(); b++)
+            System.Runtime.CompilerServices.Unsafe.Add(ref element, b) ^= 0xFF;
+    }
 
     private static void Poke(Pix pix, int index)
     {
@@ -408,7 +425,11 @@ internal static class Worker
             c.Ran++;
 
             if (canaryMode)
+            {
                 Pix.SetRasterAllocator(canaries.Allocate);
+                FPix.SetDataAllocator(canaries.AllocateFloats);
+                DPix.SetDataAllocator(canaries.AllocateDoubles);
+            }
             Inputs? inputs = null;
             string thrown = "";
             try {
@@ -429,6 +450,8 @@ internal static class Worker
                 Console.WriteLine($"EXCEPTION case {index}: {op.Name}, {w} x {h} x {op.Depth}: {e}");
             } finally {
                 Pix.SetRasterAllocator(null);
+                FPix.SetDataAllocator(null);
+                DPix.SetDataAllocator(null);
             }
 
             if (simdMode)

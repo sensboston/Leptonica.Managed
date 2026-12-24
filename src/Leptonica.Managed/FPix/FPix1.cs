@@ -102,6 +102,33 @@ public sealed partial class FPix
         Data = Array.Empty<float>();
     }
 
+    /// <summary>
+    /// Allocator of the data of new FPixes in the current flow, or null for the managed heap.
+    /// Tests set it to place each data array in front of memory that they check after an
+    /// operation, as <see cref="Pix.SetRasterAllocator"/> does for rasters.
+    /// </summary>
+    private static readonly System.Threading.AsyncLocal<Func<int, bool, float[]>?> s_dataAllocator = new();
+
+    /// <summary>
+    /// Replaces the allocator of the data of new FPixes in the current flow (the calling thread
+    /// and the tasks it starts); null restores the managed heap. The allocator gets the number of
+    /// floats and whether they must be zeroed, and must return an array of exactly that length.
+    /// For tests only.
+    /// </summary>
+    internal static void SetDataAllocator(Func<int, bool, float[]>? allocator)
+    {
+        s_dataAllocator.Value = allocator;
+    }
+
+    /// <summary>Allocates the data of the given number of floats, zeroed if <paramref name="clear"/> is true.</summary>
+    private static float[] AllocateData(int count, bool clear)
+    {
+        Func<int, bool, float[]>? allocator = s_dataAllocator.Value;
+        if (allocator != null)
+            return allocator(count, clear);
+        return clear ? new float[count] : GC.AllocateUninitializedArray<float>(count);
+    }
+
     /*--------------------------------------------------------------------*
      *                     FPix Create/copy/destroy                       *
      *--------------------------------------------------------------------*/
@@ -131,8 +158,7 @@ public sealed partial class FPix
         fpixd.SetDimensions(width, height);
         fpixd.Wpl = width;  /* 4-byte words */
 
-        float[] data = new float[(int)((long)width * height)];
-        fpixd.Data = data;
+        fpixd.Data = AllocateData((int)npix64, true);
         return fpixd;
     }
 
@@ -153,7 +179,7 @@ public sealed partial class FPix
         FPix fpixd = new FPix();
         fpixd.SetDimensions(width, height);
         fpixd.Wpl = width;
-        fpixd.Data = GC.AllocateUninitializedArray<float>((int)npix64);
+        fpixd.Data = AllocateData((int)npix64, false);
         return fpixd;
     }
 
@@ -711,6 +737,33 @@ public sealed partial class DPix
         Data = Array.Empty<double>();
     }
 
+    /// <summary>
+    /// Allocator of the data of new DPixes in the current flow, or null for the managed heap.
+    /// Tests set it to place each data array in front of memory that they check after an
+    /// operation, as <see cref="Pix.SetRasterAllocator"/> does for rasters.
+    /// </summary>
+    private static readonly System.Threading.AsyncLocal<Func<int, bool, double[]>?> s_dataAllocator = new();
+
+    /// <summary>
+    /// Replaces the allocator of the data of new DPixes in the current flow (the calling thread
+    /// and the tasks it starts); null restores the managed heap. The allocator gets the number of
+    /// doubles and whether they must be zeroed, and must return an array of exactly that length.
+    /// For tests only.
+    /// </summary>
+    internal static void SetDataAllocator(Func<int, bool, double[]>? allocator)
+    {
+        s_dataAllocator.Value = allocator;
+    }
+
+    /// <summary>Allocates the data of the given number of doubles, zeroed if <paramref name="clear"/> is true.</summary>
+    private static double[] AllocateData(int count, bool clear)
+    {
+        Func<int, bool, double[]>? allocator = s_dataAllocator.Value;
+        if (allocator != null)
+            return allocator(count, clear);
+        return clear ? new double[count] : GC.AllocateUninitializedArray<double>(count);
+    }
+
     /*--------------------------------------------------------------------*
      *                     DPix Create/copy/destroy                       *
      *--------------------------------------------------------------------*/
@@ -740,8 +793,7 @@ public sealed partial class DPix
         dpix.SetDimensions(width, height);
         dpix.Wpl = width;  /* 8 byte words */
 
-        double[] data = new double[(int)((long)width * height)];
-        dpix.Data = data;
+        dpix.Data = AllocateData((int)npix64, true);
         return dpix;
     }
 
@@ -762,7 +814,7 @@ public sealed partial class DPix
         DPix dpix = new DPix();
         dpix.SetDimensions(width, height);
         dpix.Wpl = width;
-        dpix.Data = GC.AllocateUninitializedArray<double>((int)npix64);
+        dpix.Data = AllocateData((int)npix64, false);
         return dpix;
     }
 

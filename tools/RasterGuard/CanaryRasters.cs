@@ -5,7 +5,8 @@ using System.Runtime.CompilerServices;
 namespace RasterGuard;
 
 /// <summary>
-/// Raster allocator that surrounds every raster with canary arrays and checks them later.
+/// Allocator of rasters and of FPix and DPix data that surrounds every array with canary arrays
+/// and checks them later.
 /// </summary>
 /// <remarks>
 /// Each raster is allocated on the pinned object heap between two canary arrays, so that the
@@ -46,7 +47,7 @@ internal sealed unsafe class CanaryRasters
 
     private readonly object _lock = new();
     private readonly List<Guarded> _rasters = new();
-    private readonly List<uint[]> _all = new();
+    private readonly List<Array> _all = new();
     private readonly List<object> _rejected = new();
 
     /// <summary>Rasters allocated without canaries because no adjacent placement was found.</summary>
@@ -56,17 +57,27 @@ internal sealed unsafe class CanaryRasters
     public long Allocated { get; private set; }
 
     /// <summary>Allocates a raster of exactly <paramref name="words"/> words between two canaries.</summary>
-    public uint[] Allocate(int words, bool clear)
+    public uint[] Allocate(int words, bool clear) => Allocate<uint>(words, clear);
+
+    /// <summary>Allocates the data of a FPix, <paramref name="count"/> floats, between two canaries.</summary>
+    public float[] AllocateFloats(int count, bool clear) => Allocate<float>(count, clear);
+
+    /// <summary>Allocates the data of a DPix, <paramref name="count"/> doubles, between two canaries.</summary>
+    public double[] AllocateDoubles(int count, bool clear) => Allocate<double>(count, clear);
+
+    /// <summary>Allocates an array of exactly <paramref name="count"/> elements between two canaries.</summary>
+    private T[] Allocate<T>(int count, bool clear) where T : unmanaged
     {
         lock (_lock) {
             for (int attempt = 0; attempt < MaxPlacementAttempts; attempt++) {
                 uint[] lead = NewCanary();
-                uint[] data = GC.AllocateArray<uint>(words, pinned: true);
+                T[] data = GC.AllocateArray<T>(count, pinned: true);
                 uint[] tail = NewCanary();
                 if (Address(data) == NextObject(lead) && Address(tail) == NextObject(data)) {
                     if (!clear)
-                        data.AsSpan().Fill(UninitializedValue);
-                    _rasters.Add(new Guarded(lead, data, tail, *(nint*)(Address(tail) - ObjectHeaderSize), *End(data)));
+                        FillUninitialized(data);
+                    _rasters.Add(new Guarded(lead, data, typeof(T).Name, count, sizeof(T), typeof(T[]).TypeHandle.Value, tail,
+                        *(nint*)(Address(tail) - ObjectHeaderSize), *End(data)));
                     _all.Add(data);
                     Allocated++;
                     return data;
@@ -78,9 +89,9 @@ internal sealed unsafe class CanaryRasters
                 _rejected.Add(tail);
             }
             Unguarded++;
-            uint[] plain = new uint[words];
+            T[] plain = GC.AllocateArray<T>(count, pinned: true);
             if (!clear)
-                plain.AsSpan().Fill(UninitializedValue);
+                FillUninitialized(plain);
             _all.Add(plain);
             return plain;
         }
@@ -111,8 +122,8 @@ internal sealed unsafe class CanaryRasters
     {
         lock (_lock) {
             var contents = new List<(int, ulong)>(_all.Count);
-            foreach (uint[] data in _all)
-                contents.Add((data.Length, Fnv.Hash(System.Runtime.InteropServices.MemoryMarshal.AsBytes(data.AsSpan()))));
+            foreach (Array data in _all)
+                contents.Add((data.Length, Fnv.Hash(Bytes(data))));
             return contents;
         }
     }
@@ -124,28 +135,38 @@ internal sealed unsafe class CanaryRasters
         return canary;
     }
 
+    /// <summary>Gives every 4 bytes of a new array the value of an uninitialized word.</summary>
+    private static void FillUninitialized<T>(T[] data) where T : unmanaged =>
+        System.Runtime.InteropServices.MemoryMarshal.Cast<T, uint>(data.AsSpan()).Fill(UninitializedValue);
+
+    /// <summary>The bytes of the elements of a pinned array of unmanaged values.</summary>
+    private static ReadOnlySpan<byte> Bytes(Array data) =>
+        new((void*)(Address(data) + ElementsOffset), checked((int)Buffer.ByteLength(data)));
+
     private static void Check(Guarded g, List<string> damage)
     {
-        int n = g.Data.Length;
+        // The length is that of the request: the length field itself may be damaged.
+        int n = g.Length;
         nint data = Address(g.Data);
         nint tail = Address(g.Tail);
-        string where = $"raster of {n} words";
+        // The type is taken from the record: a damaged method table would crash GetType.
+        string where = $"{g.ElementType} array of {n} elements";
 
         for (int i = 0; i < CanaryWords; i++) {
             if (g.Lead[i] != CanaryValue) {
-                damage.Add($"{where}: word {i - CanaryWords} before the header of the raster (lead canary) is 0x{g.Lead[i]:X8}");
+                damage.Add($"{where}: word {i - CanaryWords} before the header of the array (lead canary) is 0x{g.Lead[i]:X8}");
                 break;
             }
         }
-        if (*(nint*)data != UIntArrayMethodTable)
-            damage.Add($"{where}: method table of the raster is 0x{*(nint*)data:X}");
+        if (*(nint*)data != g.MethodTable)
+            damage.Add($"{where}: method table of the array is 0x{*(nint*)data:X}");
         if (*(long*)(data + 8) != n)
-            damage.Add($"{where}: length field of the raster is 0x{*(long*)(data + 8):X}");
+            damage.Add($"{where}: length field of the array is 0x{*(long*)(data + 8):X}");
 
-        // The padding to 8 bytes after the last word, if any, is one word.
-        uint* end = End(g.Data);
-        if ((n & 1) != 0 && *end != g.Padding)
-            damage.Add($"{where}: word {n} (alignment padding after the last word) is 0x{*end:X8}");
+        // The padding to 8 bytes after the last element, if any, is one word.
+        uint* end = (uint*)(data + ElementsOffset + (nint)((long)n * g.ElementSize));
+        if ((long)n * g.ElementSize % 8 != 0 && *end != g.Padding)
+            damage.Add($"{where}: the 4 bytes after the last element (alignment padding) are 0x{*end:X8}");
         if (*(nint*)(tail - ObjectHeaderSize) != g.TailHeader)
             damage.Add($"{where}: object header of the next array is 0x{*(nint*)(tail - ObjectHeaderSize):X}");
         if (*(nint*)tail != UIntArrayMethodTable)
@@ -160,20 +181,20 @@ internal sealed unsafe class CanaryRasters
         }
     }
 
-    /// <summary>The address of the word after the last element of a pinned array.</summary>
-    private static uint* End(uint[] array) => (uint*)(Address(array) + ElementsOffset) + array.Length;
+    /// <summary>The address of the 4 bytes after the last element of a pinned array.</summary>
+    private static uint* End(Array array) => (uint*)(Address(array) + ElementsOffset + (nint)Buffer.ByteLength(array));
 
     /// <summary>The address of an object reference, that is of its method table pointer.</summary>
     private static nint Address(object o) => Unsafe.As<object, nint>(ref o);
 
-    /// <summary>Where the reference of the object allocated right after a uint[] would be.</summary>
-    private static nint NextObject(uint[] array)
+    /// <summary>Where the reference of the object allocated right after an array would be.</summary>
+    private static nint NextObject(Array array)
     {
-        long bytes = ((long)array.Length * sizeof(uint) + 7) & ~7L;
+        long bytes = (Buffer.ByteLength(array) + 7) & ~7L;
         return Address(array) + ElementsOffset + (nint)bytes + ObjectHeaderSize;
     }
 
-    private sealed record Guarded(uint[] Lead, uint[] Data, uint[] Tail, nint TailHeader, uint Padding);
+    private sealed record Guarded(uint[] Lead, Array Data, string ElementType, int Length, int ElementSize, nint MethodTable, uint[] Tail, nint TailHeader, uint Padding);
 }
 
 /// <summary>The 64-bit FNV-1a hash, enough to tell two byte sequences apart in a report.</summary>
