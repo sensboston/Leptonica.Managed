@@ -1260,6 +1260,11 @@ public sealed partial class Pix
             srightmask = rmask32[sleftshift];
         }
 
+            /* The vector loops shift the next src word in without srightmask, which
+             * is 0 for a shift of 0 (srightshift is then 0 too, not 32): there they
+             * would OR the next word in, so a shift of 0 keeps to the scalar loops. */
+        bool vectorShift = sleftshift != 0;
+
             /* Is the first dest word partial? */
         dfwmask = 0;
         if ((dx & 31) == 0) {  /* if not */
@@ -1350,7 +1355,7 @@ public sealed partial class Pix
 
                 /* do the full words */
             if (dfwfullb != 0) {
-                bool canVectorize = !ReferenceEquals(datad, datas) &&
+                bool canVectorize = vectorShift && !ReferenceEquals(datad, datas) &&
                                     (Vector256.IsHardwareAccelerated || Vector128.IsHardwareAccelerated);
                 for (i = 0; i < dh; i++) {
                     j = 0;
@@ -1482,7 +1487,7 @@ public sealed partial class Pix
                 for (i = 0; i < dh; i++) {
                     j = 0;
                     // Aliased rasterops retain their original scalar traversal.
-                    if (!ReferenceEquals(datad, datas)) {
+                    if (vectorShift && !ReferenceEquals(datad, datas)) {
                         if (Vector256.IsHardwareAccelerated) {
                             for (; j <= dnfullw - Vector256<uint>.Count; j += Vector256<uint>.Count) {
                                 var left = Vector256.LoadUnsafe(ref datas[psfwfull + j]);
@@ -1558,7 +1563,7 @@ public sealed partial class Pix
                 for (i = 0; i < dh; i++) {
                     j = 0;
                     // Aliased rasterops retain their original scalar traversal.
-                    if (!ReferenceEquals(datad, datas)) {
+                    if (vectorShift && !ReferenceEquals(datad, datas)) {
                         if (Vector256.IsHardwareAccelerated) {
                             for (; j <= dnfullw - Vector256<uint>.Count; j += Vector256<uint>.Count) {
                                 var left = Vector256.LoadUnsafe(ref datas[psfwfull + j]);
@@ -1635,7 +1640,7 @@ public sealed partial class Pix
                     j = 0;
                     // Preserve the scalar traversal for aliased images: stores may
                     // affect subsequent source words in an overlapping rasterop.
-                    if (!ReferenceEquals(datad, datas)) {
+                    if (vectorShift && !ReferenceEquals(datad, datas)) {
                         if (Vector256.IsHardwareAccelerated) {
                             for (; j <= dnfullw - Vector256<uint>.Count; j += Vector256<uint>.Count) {
                                 var left = Vector256.LoadUnsafe(ref datas[psfwfull + j]);
