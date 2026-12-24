@@ -25,6 +25,8 @@
   <ItemGroup>
     <!-- The canary allocator of the bounds audit tool, for the raster bounds tests. -->
     <Compile Include="..\..\tools\RasterGuard\CanaryRasters.cs" Link="Core\CanaryRasters.cs" />
+    <!-- Built first, for the test that runs it in its simd mode (VectorScalarTests). -->
+    <ProjectReference Include="..\..\tools\RasterGuard\RasterGuard.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
   <ItemGroup>

@@ -16,6 +16,18 @@ internal sealed record Operation(string Name, int Depth, Action<Inputs> Run);
 /// <param name="Rng">Random source seeded from the case number.</param>
 internal sealed record Inputs(Pix P, Pix Q, Random Rng)
 {
+    /// <summary>Hashes of the results that are not rasters (encoded files, float images), in the order recorded.</summary>
+    public List<ulong> Records { get; } = new();
+
+    /// <summary>Records the bytes of a result that is not a raster, for the comparison of the simd mode.</summary>
+    public void Record(ReadOnlySpan<byte> bytes) => Records.Add(Fnv.Hash(bytes));
+
+    /// <summary>Records the values of a result that is not a raster, for the comparison of the simd mode.</summary>
+    public void Record(float[] values) => Record(System.Runtime.InteropServices.MemoryMarshal.AsBytes(values.AsSpan()));
+
+    /// <summary>Records the values of a result that is not a raster, for the comparison of the simd mode.</summary>
+    public void Record(double[] values) => Record(System.Runtime.InteropServices.MemoryMarshal.AsBytes(values.AsSpan()));
+
     /// <summary>A random integer in [lo, hi].</summary>
     public int Next(int lo, int hi) => Rng.Next(lo, hi + 1);
 
@@ -77,6 +89,12 @@ internal static class Operations
     };
 
     /// <summary>All operations of the audit.</summary>
+    /// <summary>The depths the operations of <see cref="AddCommon"/> run at.</summary>
+    private static readonly int[] CommonDepths = { 1, 2, 4, 8, 16, 32 };
+
+    /// <summary>Sizes of the 3x3 gray morphology: its only sizes, each with its own vector loop.</summary>
+    private static readonly (int H, int V)[] Gray3Sizes = { (1, 3), (3, 1), (3, 3) };
+
     public static IReadOnlyList<Operation> All { get; } = Build();
 
     private static int[] BuildRopCodes()
@@ -95,8 +113,9 @@ internal static class Operations
         AddBinary(ops);
         AddGray(ops);
         AddColor(ops);
-        foreach (int depth in new[] { 1, 8, 32 })
+        foreach (int depth in CommonDepths)
             AddCommon(ops, depth);
+        AddVectorPaths(ops);
         return ops;
     }
 
@@ -240,7 +259,7 @@ internal static class Operations
         AddCodec(Op, "WebP (32)", p => Pix.WriteMem(p, L.IFF_WEBP));
     }
 
-    /// <summary>Operations that take any of the three depths.</summary>
+    /// <summary>Operations that take any depth (those that do not take one turn it down).</summary>
     private static void AddCommon(List<Operation> ops, int depth)
     {
         void Op(string name, Action<Inputs> run) => ops.Add(new Operation($"{name} ({depth})", depth, run));
@@ -308,8 +327,14 @@ internal static class Operations
             c.Try(() => c.P.RotateShear(c.Next(0, c.P.Width), c.Next(0, c.P.Height), a * 0.3f, L.L_BRING_IN_WHITE));
             c.Try(() => c.P.RotateShearCenter(a * 0.3f, L.L_BRING_IN_BLACK));
         });
-        if (depth != 1)
+        if (depth != 1) {
             Op("RotateAM", c => c.P.RotateAM(c.Pick(Angles), L.L_BRING_IN_WHITE));
+            Op("RasteropHip/Vip", c => {
+                Pix d = Pix.Copy(null, c.P);
+                c.Try(() => d.RasteropHip(c.Next(-2, d.Height), c.Next(0, d.Height + 2), c.Next(-70, 70), L.L_BRING_IN_BLACK));
+                c.Try(() => d.RasteropVip(c.Next(-2, d.Width), c.Next(0, d.Width + 2), c.Next(-10, 10), L.L_BRING_IN_WHITE));
+            });
+        }
         Op("Scale", c => c.P.Scale(c.Pick(ScaleFactors), c.Pick(ScaleFactors)));
         Op("ScaleBySampling", c => c.P.ScaleBySampling(c.Pick(ScaleFactors), c.Pick(ScaleFactors)));
         Op("ScaleToSize", c => c.P.ScaleToSize(c.Next(1, 2 * c.P.Width), c.Next(1, 2 * c.P.Height)));
@@ -331,6 +356,106 @@ internal static class Operations
         AddCodec(Op, "Pnm", p => Pix.WriteMem(p, L.IFF_PNM));
     }
 
+    /// <summary>
+    /// The functions with a vector path that no other group reaches, for the simd mode; each records the results that
+    /// are not rasters (float images, a yes or no) so that the two runs compare them too.
+    /// </summary>
+    private static void AddVectorPaths(List<Operation> ops)
+    {
+        void Op(int depth, string name, Action<Inputs> run) => ops.Add(new Operation($"{name} ({depth})", depth, run));
+
+        Op(1, "Convert1To8", c => { c.Try(() => Pix.Convert1To8(null, c.P, 0, 255)); c.Try(() => Pix.Convert1To8(null, c.P, 200, 7)); });
+        Op(1, "ScaleToGray3/6/16", c => { c.Try(() => c.P.ScaleToGray3()); c.Try(() => c.P.ScaleToGray6()); c.Try(() => c.P.ScaleToGray16()); });
+        Op(1, "AffineSampled", c => c.P.AffineSampled(RandomAffine(c), L.L_BRING_IN_WHITE));
+
+        Op(8, "SobelEdgeFilter", c => {
+            c.Try(() => c.P.SobelEdgeFilter(L.L_HORIZONTAL_EDGES));
+            c.Try(() => c.P.SobelEdgeFilter(L.L_VERTICAL_EDGES));
+            c.Try(() => c.P.SobelEdgeFilter(L.L_ALL_EDGES));
+        });
+        Op(8, "UnsharpMaskingGray2D", c => c.P.UnsharpMaskingGray2D(c.Next(1, 4), 0.4f));
+        Op(8, "Gray3 morphology", c => {
+            foreach ((int h, int v) in Gray3Sizes) {
+                c.Try(() => c.P.DilateGray3(h, v));
+                c.Try(() => c.P.ErodeGray3(h, v));
+                c.Try(() => c.P.OpenGray3(h, v));
+                c.Try(() => c.P.CloseGray3(h, v));
+            }
+        });
+        Op(8, "Gray arithmetic", c => {
+            c.Try(() => Pix.AddGray(null, c.P, c.Q));
+            c.Try(() => Pix.SubtractGray(null, c.P, c.Q));
+            c.Try(() => Pix.MinOrMax(null, c.P, c.Q, L.L_CHOOSE_MIN));
+            c.Try(() => Pix.MinOrMax(null, c.P, c.Q, L.L_CHOOSE_MAX));
+            c.Try(() => c.P.AbsDifference(c.Q));
+            Pix d = Pix.Copy(null, c.P);
+            c.Try(() => d.AddConstantGray(c.Next(-80, 80)));
+            c.Try(() => d.MultConstantGray(1.7f));
+        });
+        Op(8, "Convert8To32/16", c => {
+            c.Try(() => c.P.Convert8To32());
+            c.Try(() => c.P.Convert8To16(c.Next(0, 8)));
+            c.Try(() => c.P.ConvertTo16());
+            c.Try(() => c.P.ConvertGrayToFalseColor(1.0f));
+        });
+        Op(8, "FPix", c => {
+            FPix f = c.P.ConvertToFPix(1), g = c.Q.ConvertToFPix(1);
+            c.Record(f.Data);
+            c.Try(() => c.Record(FPix.LinearCombination(null, f, g, 0.7f, -1.3f).Data));
+            FPix h = c.P.ConvertToFPix(1);
+            c.Try(() => { h.AddMultConstant(3.5f, 0.25f); c.Record(h.Data); });
+            c.Try(() => c.Record(f.Convolve(L_Kernel.CreateFromString(3, 3, 1, 1, "1 2 1 2 4 2 1 2 1"), 1).Data));
+            c.Try(() => f.ConvertToPix(8, L.L_CLIP_TO_ZERO, 0));
+            c.Try(() => f.ConvertToPix(16, L.L_TAKE_ABSVAL, 0));
+            c.Try(() => c.Record(c.P.ConvertToDPix(1).Data));
+        });
+        Op(8, "Equal", c => {
+            Pix copy = Pix.Copy(null, c.P);
+            c.Record(new[] { (byte)(Pix.Equal(c.P, copy) ? 1 : 0), (byte)(Pix.Equal(c.P, c.Q) ? 1 : 0) });
+        });
+        Op(8, "AffineSampled", c => c.P.AffineSampled(RandomAffine(c), L.L_BRING_IN_BLACK));
+        Op(8, "ScaleGray4xLI", c => c.P.ScaleGray4xLI());
+        Op(16, "Convert16To8", c => {
+            c.Try(() => c.P.Convert16To8(L.L_LS_BYTE));
+            c.Try(() => c.P.Convert16To8(L.L_MS_BYTE));
+            c.Try(() => c.P.Convert16To8(L.L_CLIP_TO_FF));
+        });
+
+        Op(32, "RGB to gray and value", c => {
+            c.Try(() => c.P.ConvertRGBToValue());
+            c.Try(() => c.P.ConvertRGBToGrayFast());
+            c.Try(() => c.P.ConvertRGBToGrayArb(0.25f, 0.6f, 0.15f));
+        });
+        Op(32, "RGB components", c => {
+            Pix d = Pix.Copy(null, c.P);
+            foreach (int comp in new[] { L.COLOR_RED, L.COLOR_GREEN, L.COLOR_BLUE, L.L_ALPHA_CHANNEL }) {
+                Pix? part = null;
+                c.Try(() => part = c.Q.GetRGBComponent(comp));
+                if (part != null)
+                    c.Try(() => d.SetRGBComponent(part, comp));
+            }
+        });
+        Op(32, "RGB arithmetic", c => { c.Try(() => c.P.AddRGB(c.Q)); c.Try(() => c.P.AbsDifference(c.Q)); });
+        Op(32, "RGB colour spaces", c => { c.Try(() => Pix.ConvertRGBToHSV(null, c.P)); c.Try(() => Pix.ConvertRGBToYUV(null, c.P)); });
+        Op(32, "EqualWithAlpha", c => {
+            Pix copy = Pix.Copy(null, c.P);
+            c.Record(new[] { (byte)(Pix.EqualWithAlpha(c.P, copy, true) ? 1 : 0), (byte)(Pix.EqualWithAlpha(c.P, c.Q, false) ? 1 : 0) });
+        });
+        Op(32, "AffineSampled", c => c.P.AffineSampled(RandomAffine(c), L.L_BRING_IN_WHITE));
+        Op(32, "ScaleColor2x/4xLI", c => { c.Try(() => c.P.ScaleColor2xLI()); c.Try(() => c.P.ScaleColor4xLI()); });
+        Op(32, "ColorMorph", c => c.P.ColorMorph(c.Pick(new[] { L.L_MORPH_DILATE, L.L_MORPH_ERODE, L.L_MORPH_OPEN, L.L_MORPH_CLOSE }), c.Pick(OddSizes), c.Pick(OddSizes)));
+        AddCodec((name, run) => ops.Add(new Operation(name, 32, run)), "Jp2k (32)", p => Pix.WriteMemJp2k(p));
+        AddCodec((name, run) => ops.Add(new Operation(name, 8, run)), "Jp2k (8)", p => Pix.WriteMemJp2k(p));
+    }
+
+    /// <summary>A random affine transform near the identity, with a shift and a small turn.</summary>
+    private static float[] RandomAffine(Inputs c)
+    {
+        double a = (c.Rng.NextDouble() - 0.5) * 0.4;
+        float cos = (float)Math.Cos(a), sin = (float)Math.Sin(a);
+        return new[] { cos, -sin, c.Next(-5, 5), sin, cos, c.Next(-5, 5) };
+    }
+
     private static void AddBrick(Action<string, Action<Inputs>> op, string name, Func<Pix?, Pix, int, int, Pix> brick)
     {
         op(name, c => {
@@ -348,6 +473,7 @@ internal static class Operations
     {
         op("decode " + name, c => {
             byte[] data = encode(c.P);
+            c.Record(data);
             c.Try(() => Pix.ReadMem(data));
         });
     }

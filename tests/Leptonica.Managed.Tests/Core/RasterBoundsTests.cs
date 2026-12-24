@@ -126,18 +126,63 @@ public class RasterBoundsTests
         }
     }
 
+    /// <summary>
+    /// The vector paths of the float images write only inside their data: every FPix and DPix made
+    /// during the operations is placed between canary arrays too, for widths 1..70.
+    /// </summary>
+    [Fact]
+    public void FloatImageOperations_WriteOnlyInsideTheirData()
+    {
+        var rng = new Random(29);
+        L_Kernel kel = L_Kernel.CreateFromString(3, 3, 1, 1, "1 2 1 2 4 2 1 2 1");
+        foreach (int h in new[] { 1, 2, 3, 7 }) {
+            for (int w = 1; w <= 70; w++) {
+                Pix p = RandomPix(rng, w, h, 8), q = RandomPix(rng, w, h, 8);
+                WithCanaries(() => {
+                    FPix f = p.ConvertToFPix(1), g = q.ConvertToFPix(1);
+                    FPix.LinearCombination(null, f, g, 0.7f, -1.3f);
+                    g.AddMultConstant(3.5f, 0.25f);
+                    if (h >= 2)
+                        f.Convolve(kel, 1);
+                    p.ConvertToDPix(1);
+                    return f.ConvertToPix(8, L.L_CLIP_TO_ZERO, 0);
+                }, $"float images on {w} x {h}");
+            }
+        }
+    }
+
+    /// <summary>A write of one float past the end of the data of a FPix is reported, so the check above is real.</summary>
+    [Fact]
+    public void AWritePastTheEndOfAFloatImageIsCaught()
+    {
+        var canaries = new CanaryRasters();
+        FPix.SetDataAllocator(canaries.AllocateFloats);
+        try {
+            FPix f = FPix.Create(7, 3);
+            ref float first = ref System.Runtime.InteropServices.MemoryMarshal.GetArrayDataReference(f.Data);
+            System.Runtime.CompilerServices.Unsafe.Add(ref first, f.Data.Length) = 1.0f;
+        } finally {
+            FPix.SetDataAllocator(null);
+        }
+        Assert.NotEmpty(canaries.CheckAndReset());
+    }
+
     private static object[] Op(string name, int depth, Func<Pix, Pix, Pix> op) => new object[] { name, depth, op };
 
-    /// <summary>Runs <paramref name="run"/> with canaries around every raster it makes and checks them.</summary>
+    /// <summary>Runs <paramref name="run"/> with canaries around every raster and float image it makes and checks them.</summary>
     private static Pix WithCanaries(Func<Pix> run, string? what = null)
     {
         var canaries = new CanaryRasters();
         Pix result;
         Pix.SetRasterAllocator(canaries.Allocate);
+        FPix.SetDataAllocator(canaries.AllocateFloats);
+        DPix.SetDataAllocator(canaries.AllocateDoubles);
         try {
             result = run();
         } finally {
             Pix.SetRasterAllocator(null);
+            FPix.SetDataAllocator(null);
+            DPix.SetDataAllocator(null);
         }
         List<string> damage = canaries.CheckAndReset();
         Assert.True(damage.Count == 0, $"{what}: {string.Join("; ", damage)}");
